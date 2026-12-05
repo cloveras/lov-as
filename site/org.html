@@ -1092,7 +1092,7 @@ const RANDOM_DOTTED = 40;
   Graph.cameraPosition({ x: 0, y: 220 * Math.sin(TILT), z: 220 * Math.cos(TILT) }, { x: 0, y: 0, z: 0 });
   let busy = false, autoFit = true, flightEnds = 0, restTimer = 0, homeR = 800; // homeR = the distance that last held the whole cloud
   const hint = document.getElementById("hint");
-  function touched() { busy = true; autoFit = false; clearTimeout(restTimer); hint.style.display = "none"; }
+  function touched() { busy = true; autoFit = false; flight = null; clearTimeout(restTimer); hint.style.display = "none"; }
   function rest() { clearTimeout(restTimer); restTimer = setTimeout(() => { busy = false; }, 3500); }
   controls.addEventListener("start", touched);
   // A finger leaves no pointer behind, but the library keeps the spot it last touched as hovered.
@@ -1137,6 +1137,12 @@ const RANDOM_DOTTED = 40;
     setTimeout(() => { decree(root); setInterval(() => { if (!focus && !document.hidden) decree(root); }, 18000); }, 5000);
   }
 
+  // A flight starts and ends at rest. The library's own starts at full speed, so the page moves the camera itself; with reduced motion it jumps.
+  let flight = null;
+  function fly(to, at) {
+    if (reduce) { Graph.cameraPosition(to, at, 0); return; }
+    flight = { from: cam.position.clone(), to: new THREE.Vector3(to.x, to.y, to.z), sees: controls.target.clone(), willSee: new THREE.Vector3(at.x, at.y, at.z), t0: performance.now() };
+  }
   function setFocus(n) {
     focus = n; autoFit = false; hint.style.display = "none";
     relight();
@@ -1146,12 +1152,12 @@ const RANDOM_DOTTED = 40;
       n.near.forEach(m => { reach = Math.max(reach, Math.hypot(m.x - n.x, m.y - n.y, m.z - n.z)); });
       const half = cam.fov * Math.PI / 360, narrow = Math.min(Math.tan(half), Math.tan(half) * W / H); // the tighter of the two view angles
       const d = Math.max(160, Math.min(700 / Math.min(1, W / H), reach * 0.75 / narrow + 40)), o = cam.position.clone().sub(new THREE.Vector3(n.x, n.y, n.z)).normalize().multiplyScalar(d);
-      Graph.cameraPosition({ x: n.x + o.x, y: n.y + o.y, z: n.z + o.z }, { x: n.x, y: n.y, z: n.z }, reduce ? 0 : 1600);
+      fly({ x: n.x + o.x, y: n.y + o.y, z: n.z + o.z }, { x: n.x, y: n.y, z: n.z });
       if (!reduce) setTimeout(() => focus === n && decree(n), 700);
     } else {
       // Back out along the line of sight to where the whole cloud was in view, and let the camera frame it again.
       const o = cam.position.clone().sub(controls.target).normalize().multiplyScalar(homeR);
-      Graph.cameraPosition({ x: o.x, y: o.y, z: o.z }, { x: 0, y: 0, z: 0 }, reduce ? 0 : 1600);
+      fly({ x: o.x, y: o.y, z: o.z }, { x: 0, y: 0, z: 0 });
       autoFit = true;
     }
     flightEnds = performance.now() + 1700;
@@ -1226,14 +1232,14 @@ const RANDOM_DOTTED = 40;
 
   // ---- Every frame ----
   const GAIN = 1.8, NOD = 0.1, HALF_TURN = Array.from({ length: 13 }, (_, i) => [Math.cos(i * Math.PI / 12), Math.sin(i * Math.PI / 12)]);
-  let last = performance.now(), frames = 0, since = last, lean = 0;
+  let last = performance.now(), frames = 0, since = last, lean = 0, spin = 0;
   requestAnimationFrame(function frame(now) {
     const dt = Math.min(50, now - last); last = now;
     if (++frames === 45) Graph.linkDirectionalParticleSpeed((now - since) / 45 / TRAVEL);
 
     // Brightness eases towards its target; a pulse that arrives leaves a flash.
     for (const n of nodes) {
-      const target = lit ? (lit.has(n) ? Math.max(n.base, 0.8) : n.base * 0.008) : n.base; // the screen shows the square root of this, roughly: 0.008 is a tenth of white for the largest ball
+      const target = lit ? (lit.has(n) ? Math.max(n.base, 0.8) : n.base * 0.02) : n.base; // the screen shows the square root of this, roughly: 0.02 is a sixth of white for the largest ball
       n.b += (target - n.b) * (1 - Math.exp(-dt / 130));
       n.glow *= Math.exp(-dt / 420);
       // A pulse through a title outside the chosen ones is turned down with it, or the pulses light the background up again.
@@ -1248,14 +1254,24 @@ const RANDOM_DOTTED = 40;
       if (!n.pop) popping.delete(n);
     }
 
+    if (flight) {
+      const t = Math.min(1, (now - flight.t0) / 1600), e = t * t * (3 - 2 * t);
+      cam.position.lerpVectors(flight.from, flight.to, e);
+      controls.target.lerpVectors(flight.sees, flight.willSee, e);
+      cam.lookAt(controls.target);
+      if (t === 1) flight = null;
+    }
+
     cam.updateMatrixWorld();
     // Fog follows the camera, whatever the distance: the near side is fully lit and the far side fades to a tenth.
     // GAIN on the balls and brighter lines make up for what the thicker fog takes from the middle.
     // The cap is what a close-up gets: thicker than 0.003 and the line of bosses up to the owner fades out.
     scene.fog.density = Math.min(0.003, 1.25 / cam.position.distanceTo(controls.target));
     const idle = !busy && now > flightEnds;
-    controls.autoRotate = !reduce && idle && !hover;
-    controls.autoRotateSpeed = focus ? -0.5 : -60 / 45; // 60 / speed = seconds per turn; negative: the near side moves to the left
+    // The turning speeds up and slows down gently. 60 / speed = seconds per turn; negative: the near side moves to the left.
+    spin += ((!reduce && idle && !hover ? (focus ? -0.5 : -60 / 45) : 0) - spin) * (1 - Math.exp(-dt / 900));
+    controls.autoRotate = Math.abs(spin) > 0.004;
+    controls.autoRotateSpeed = spin;
     if (idle && (autoFit || !reduce)) {
       // A slow nod up and down on top of the turning, and breathing: the cloud comes a little closer and glows, then backs off and dims.
       // With reduced motion only the framing below runs.
@@ -1306,7 +1322,7 @@ const RANDOM_DOTTED = 40;
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05e  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05f  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
