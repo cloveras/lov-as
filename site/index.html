@@ -114,8 +114,6 @@
   /* Animatable custom properties: the light source drifts, the sheen sweeps. */
   @property --x { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
   @property --y { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
-  @property --mx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
-  @property --my { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
   @property --s { syntax: "<percentage>"; inherits: false; initial-value: -20%; }
 
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -146,19 +144,22 @@
     transition: opacity 1.4s ease;
   }
 
-  /* While the mouse is on the page, or a finger on the screen, the drifting light fades out and one that trails the pointer fades in. */
-  html::before {
-    content: "";
-    position: fixed;
-    inset: 12px;
-    background: radial-gradient(46vmax 36vmax at var(--mx) var(--my), rgba(255, 255, 255, 0.13), transparent 70%); /* tighter and lighter than the drifting one, so it is seen to follow */
-    opacity: 0;
-    transition: opacity 1.4s ease, --mx 0.7s cubic-bezier(.2, .8, .2, 1), --my 0.7s cubic-bezier(.2, .8, .2, 1);
+  /* While the mouse is on the page, or a finger on the screen, the drifting light fades out and one that trails the pointer fades in.
+     The light is a layer of its own that is only moved, never redrawn, so the graphics chip carries it and it keeps up with a finger on a phone. */
+  #spot { position: fixed; inset: 12px; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+  #spot i {
+    position: absolute; left: 0; top: 0;
+    width: 92vmax; height: 72vmax; margin: -36vmax 0 0 -46vmax;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.13), transparent 70%); /* tighter and lighter than the drifting one, so it is seen to follow */
+    transform: translate3d(calc(50vw - 12px), calc(50vh - 12px), 0);
+    will-change: transform;
+    transition: transform 0.7s cubic-bezier(.2, .8, .2, 1);
   }
-  html.pointer::before { opacity: 1; }
-  html.pointer body::before { opacity: 0; }
-  /* A finger is on the screen for a moment only: the light comes at once and keeps close. */
-  html.finger::before, html.finger body::before { transition-duration: 0.2s; }
+  html.pointer #spot { opacity: 1; }
+  html.pointer body::before { opacity: 0; animation-play-state: paused; } /* the drift is out of sight: no need to redraw it every frame */
+  /* A finger is on the screen for a moment only: the light comes at once and sits under the finger. */
+  html.finger #spot, html.finger body::before { transition-duration: 0.2s; }
+  html.finger #spot i { transition: none; }
   @keyframes drift {
     25%  { --x: 70%; --y: 30%; }
     50%  { --x: 60%; --y: 75%; }
@@ -269,6 +270,7 @@
 <script src="stats.js"></script>
 </head>
 <body>
+<div id="spot" aria-hidden="true"><i></i></div>
 <main>
   <h1>LØV AS</h1>
   <p>Privat investeringsselskap</p>
@@ -281,15 +283,14 @@
   (() => {
     try { if (localStorage.lovMotion === "1") document.documentElement.classList.add("moves"); } catch (e) {} // no storage (private mode), no wink
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const root = document.documentElement, frame = 12;
+    const root = document.documentElement, frame = 12, spot = document.querySelector("#spot i");
     let lift;
     const leave = () => root.classList.remove("pointer", "finger");
     const follow = e => {
       clearTimeout(lift);
-      root.style.setProperty("--mx", (e.clientX - frame) / (innerWidth - 2 * frame) * 100 + "%");
-      root.style.setProperty("--my", (e.clientY - frame) / (innerHeight - 2 * frame) * 100 + "%");
+      root.classList.toggle("finger", e.pointerType !== "mouse"); // first, so a finger's first touch moves the light at once instead of sliding it there
+      spot.style.transform = `translate3d(${e.clientX - frame}px, ${e.clientY - frame}px, 0)`;
       root.classList.add("pointer");
-      root.classList.toggle("finger", e.pointerType !== "mouse");
     };
     // A mouse is gone when it leaves the page. A finger is gone when it lifts, and the light stays where it was for two seconds first.
     const gone = e => {
