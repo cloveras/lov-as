@@ -63,13 +63,13 @@ Kartet ligger på [løv.net/org.html](https://xn--lv-lka.net/org.html). Hver kul
 
 | | |
 |---|---|
-| Titler | 809 |
-| Ulike titler | 692 |
+| Titler | 810 |
+| Ulike titler | 693 |
 | Ledere, altså titler med noen under seg | 178 |
-| Titler uten noen under seg | 631 |
+| Titler uten noen under seg | 632 |
 | Nivåer fra Eier og ned | 9 |
-| Rapporteringslinjer | 808 |
-| Stiplede forbindelser på tvers | 224 |
+| Rapporteringslinjer | 809 |
+| Stiplede forbindelser på tvers | 226 |
 | Titler med forbehold i parentes | 99 |
 
 Forbeholdene i parentes er slike som `(vikar)`, `(fungerende)`, `(påtroppende)`, `(i permisjon)`, `(på prøve)`, `(innleid)`, `(avviklet)`, `(med opprykk)`, `(med nedrykk)`, `(på papiret)`, `(i teorien)` og `(uten portefølje)`. Lengst ned i hierarkiet, på niende nivå, sitter Troisième secrétaire og Omgangsskolelærer.
@@ -89,7 +89,7 @@ flowchart LR
   styreleder --> styret["Styret: 8"]
   styreleder --> ceo["Administrerende direktør (CEO)"]
   ceo --> oldermann["Oldermann: 125"]
-  ceo --> cto["Teknologidirektør (CTO): 109"]
+  ceo --> cto["Teknologidirektør (CTO): 110"]
   ceo --> gruve["Gruvedirektør: 70"]
   ceo --> coo["Driftsdirektør (COO): 57"]
   ceo --> cfo["Finansdirektør (CFO): 47"]
@@ -105,7 +105,7 @@ flowchart LR
 | Leder | Titler under | Direkte under | Noen av dem |
 |---|---:|---:|---|
 | Oldermann | 125 | 56 | Bergmester, Havnefogd, Grovsmed, Boktrykker, Husholderske, Laugsmester, Skipper |
-| Teknologidirektør (CTO) | 109 | 24 | Chief AI Officer (CAIO), Sikkerhetsdirektør (CISO), Utviklingssjef, Plattformsjef, Distinguished Engineer |
+| Teknologidirektør (CTO) | 110 | 24 | Chief AI Officer (CAIO), Sikkerhetsdirektør (CISO), Utviklingssjef, Plattformsjef, Distinguished Engineer |
 | Gruvedirektør | 70 | 10 | Sjefsgeolog, Gruvesjef, Sjef for sjeldne jordarter, Oppredningssjef, Batterimineralsjef |
 | Driftsdirektør (COO) | 57 | 8 | Ekspedisjonssjef, Mellomleder, Vaktmester, Chauffør, Resepsjonist, Direksjonssekretær |
 | Finansdirektør (CFO) | 47 | 15 | Regnskapsfører, Controller, Kapitalforvalter, Sjeføkonom, Skattefut, Myntmester |
@@ -154,7 +154,7 @@ Teknologidirektør (CTO) har den største moderne avdelingen. Chief AI Officer (
   <img src="docs/img/org-chief-ai-officer.jpg" alt="Chief AI Officer valgt" width="49%">
 </p>
 
-Utviklingssjef har tre Prosjektledere med hvert sitt team av Utviklere og innleide Konsulenter, og dessuten Overtrykker, som har Undertrykker over Tastaturtrykker og Knapptrykker. Plattformsjef har Chaos Gorilla med Chaos Monkey, Brannslukker, Flaskehals og Syndebukk. Produktdirektør (CPO) rapporterer rett til administrerende direktør og har Senior produktsjef med tre Produktsjefer.
+Utviklingssjef har tre Prosjektledere med hvert sitt team av Utviklere og innleide Konsulenter, der det første teamet også har en Innvikler, og dessuten Overtrykker, som har Undertrykker over Tastaturtrykker og Knapptrykker. Plattformsjef har Chaos Gorilla med Chaos Monkey, Brannslukker, Flaskehals og Syndebukk. Produktdirektør (CPO) rapporterer rett til administrerende direktør og har Senior produktsjef med tre Produktsjefer.
 
 ![Utviklingssjef valgt, med tre prosjektledere](docs/img/org-utviklingssjef.jpg)
 
@@ -213,7 +213,7 @@ Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet so
 
 ### Forbindelser på tvers
 
-De stiplede linjene kommer fra tre kilder. Av 226 som er definert, tegnes 224. De to siste faller bort fordi de treffer en forbindelse som finnes fra før, eller går fra en tittel til den selv.
+De stiplede linjene kommer fra tre kilder. Alle 226 som er definert, tegnes. En linje som treffer en forbindelse som finnes fra før, eller går fra en tittel til den selv, ville falt bort.
 
 **59 par som er valgt for hånd.** Noen av dem:
 
