@@ -49,7 +49,7 @@ try {
   const titles = [["Gruvedirektør", "org-gruvedirektor"], ["Gruvesjef", "org-gruvesjef"], ["Sjef for sjeldne jordarter", "org-sjeldne-jordarter"], ["Teknologidirektør (CTO)", "org-teknologidirektor"],
     ["Chief AI Officer (CAIO)", "org-chief-ai-officer"], ["Utviklingssjef", "org-utviklingssjef"], ["Sjeføkonom", "org-sjefokonom"], ["People and Operations", "org-people-and-operations"],
     ["Oldermann", "org-oldermann"], ["Hoffmarskalk", "org-hoffmarskalk"], ["Rector magnificus", "org-rector-magnificus"], ["Sportssjef", "org-sportssjef"],
-    ["Innovasjonsdirektør (CINO)", "org-innovasjonsdirektor"], ["Investeringsdirektør (CIO)", "org-investeringsdirektor"], ["Eiendomsdirektør", "org-eiendomsdirektor"]];
+    ["Innovasjonsdirektør (CINO)", "org-innovasjonsdirektor"], ["Investeringsdirektør (CIO)", "org-investeringsdirektor"], ["Eiendomsdirektør", "org-eiendomsdirektor"], ["Arrangementsdirektør (CEvO)", "org-arrangementsdirektor"]];
 
   await view(1440, 900, 2, false);
   {
