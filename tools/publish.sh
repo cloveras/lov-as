@@ -18,19 +18,21 @@ if [ $# -gt 0 ]; then
     fi
   done
   (cd site && scp -q -o BatchMode=yes -o ConnectTimeout=15 "$@" "$host:www-lov/")
-  sleep 10 # a fetch during the copy can catch half a file
+  sleep 10
   files="$*"
 else
   files=$(cd site && ls -A)
 fi
 
 bad=0
+web() { curl -s -A "$ua" -H 'Accept: */*' -H 'Accept-Language: nb,en;q=0.8' "https://xn--lv-lka.net/$1?v=$$-$2" | sum; }
 for f in $files; do
   here=$(sum < "site/$f")
   case $f in
-    .*) web=$(ssh -o BatchMode=yes -o ConnectTimeout=15 "$(cat .publish-host)" "cat www-lov/$f" | sum) ;; # the web server refuses dot files, so ask the host
-    *) web=$(curl -s -A "$ua" -H 'Accept: */*' -H 'Accept-Language: nb,en;q=0.8' "https://xn--lv-lka.net/$f?v=$$" | sum) ;;
+    .*) there=$(ssh -o BatchMode=yes -o ConnectTimeout=15 "$(cat .publish-host)" "cat www-lov/$f" | sum) ;; # the web server refuses dot files, so ask the host
+    *) there=$(web "$f" 1)
+       if [ "$here" != "$there" ] && [ $# -gt 0 ]; then sleep 10; there=$(web "$f" 2); fi ;; # right after a copy the web server can still hand out half a file
   esac
-  [ "$here" = "$web" ] && echo "same     $f" || { echo "DIFFERS  $f  local $here  web $web"; bad=1; }
+  [ "$here" = "$there" ] && echo "same     $f" || { echo "DIFFERS  $f  local $here  web $there"; bad=1; }
 done
 exit $bad
