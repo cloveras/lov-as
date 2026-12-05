@@ -91,6 +91,48 @@
     font-size: 11px;
     color: rgba(255, 255, 255, 0.45);
   }
+  /* The search box borrows the look of the box with the chosen title, and sits at the top, clear of a phone's keyboard. */
+  #find {
+    position: fixed;
+    z-index: 6;
+    top: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(300px, calc(100vw - 56px));
+    background: rgba(0, 0, 0, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  #find[hidden] { display: none; }
+  #find input, #find button {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 9px 12px 10px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  #find input::placeholder { color: rgba(255, 255, 255, 0.35); }
+  #find input::-webkit-search-cancel-button { display: none; }
+  #find button, #find p { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+  #find button { padding: 7px 12px 8px; cursor: pointer; }
+  #find button.on, #find button:hover { background: rgba(255, 255, 255, 0.12); }
+  #find small, #find p { font-size: 11px; color: rgba(255, 255, 255, 0.45); }
+  #find small { margin-left: 0.7em; }
+  #find p { margin: 0; padding: 7px 12px 8px; }
   #hint, footer {
     position: fixed;
     left: 0;
@@ -124,6 +166,11 @@
   @media (max-width: 500px) {
     #tip { max-width: calc(100vw - 56px); padding: 12px 16px 14px; font-size: 20px; line-height: 1.25; }
     #tip small { margin-top: 6px; font-size: 13px; line-height: 1.4; }
+    #find { width: calc(100vw - 56px); font-size: 18px; } /* 16 px or more also keeps iOS from zooming in on the field */
+    #find input { padding: 12px 16px 13px; }
+    #find button { padding: 10px 16px 11px; font-size: 16px; }
+    #find small { display: block; margin: 2px 0 0; font-size: 13px; }
+    #find p { padding: 10px 16px 11px; font-size: 13px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; }
@@ -136,7 +183,11 @@
 <canvas id="labels"></canvas>
 <div id="tip"><b></b><small></small></div>
 <p id="hint"></p>
-<footer><a class="quiet" href="./">Løv AS</a></footer>
+<form id="find" role="search" hidden>
+  <input type="search" aria-label="Søk etter tittel" placeholder="Søk etter tittel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+  <div id="hits"></div>
+</form>
+<footer><a class="quiet" href="./">Løv AS</a> · <a class="quiet" href="#" id="seek">Søk</a></footer>
 
 <script src="graph3d.min.js"></script>
 <script>
@@ -1097,7 +1148,7 @@ const RANDOM_DOTTED = 40;
   controls.addEventListener("start", touched);
   // A finger leaves no pointer behind, but the library keeps the spot it last touched as hovered.
   // That title would stay lit and the turning would stay off for good, so a touch never counts as hovering.
-  stage.addEventListener("pointerdown", e => { finger = e.pointerType === "touch"; if (finger && hover) { hover = null; relight(); } }, true);
+  stage.addEventListener("pointerdown", e => { closeFind(); finger = e.pointerType === "touch"; if (finger && hover) { hover = null; relight(); } }, true);
   stage.addEventListener("pointermove", e => { if (e.pointerType === "mouse") finger = false; }, true);
   controls.addEventListener("end", rest);
 
@@ -1162,7 +1213,50 @@ const RANDOM_DOTTED = 40;
     }
     flightEnds = performance.now() + 1700;
   }
-  addEventListener("keydown", e => { if (e.key === "Escape" && focus) setFocus(null); });
+  addEventListener("keydown", e => {
+    if (e.key === "Escape") { if (!closeFind() && focus) setFocus(null); }
+    else if (e.key === "/" && find.hidden) { e.preventDefault(); openFind(); }
+  });
+
+  // ---- Search: "Søk" in the footer, or the / key, opens a box at the top. Up to six titles match as you type, and choosing one flies there. ----
+  const find = document.getElementById("find"), ask = find.querySelector("input"), hits = document.getElementById("hits");
+  const plain = s => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, ""); // secretaire finds secrétaire
+  const held = new Map(); // how many hold each title: a title several hold is listed with its boss
+  nodes.forEach(n => { n.plain = plain(n.name); held.set(n.name, (held.get(n.name) || 0) + 1); });
+  let found = [], at = 0;
+  function search() {
+    const q = plain(ask.value.trim());
+    // Best first: a title that starts with what is typed, then one with a word that does, then the rest; the best connected first within each.
+    const rank = n => { const i = n.plain.indexOf(q); return i === 0 ? 0 : /[\s(-]/.test(n.plain[i - 1]) ? 1 : 2; };
+    // Several with the same title under the same boss are one line: nothing tells them apart.
+    const seen = new Set(), once = n => { const k = n.name + "|" + (n.boss && n.boss.id); return !seen.has(k) && seen.add(k); };
+    found = q ? nodes.filter(n => n.plain.includes(q)).sort((a, b) => rank(a) - rank(b) || b.deg - a.deg).filter(once).slice(0, 6) : [];
+    at = 0;
+    list();
+  }
+  function list() {
+    hits.replaceChildren(...found.map((n, i) => {
+      const hit = document.createElement("button");
+      hit.type = "button"; hit.className = i === at ? "on" : "";
+      hit.append(Object.assign(document.createElement("b"), { textContent: n.name }));
+      if (held.get(n.name) > 1 && n.boss) hit.append(Object.assign(document.createElement("small"), { textContent: "under " + n.boss.name }));
+      hit.onclick = () => pick(n);
+      return hit;
+    }));
+    if (ask.value.trim() && !found.length) hits.append(Object.assign(document.createElement("p"), { textContent: "Ingen treff" }));
+  }
+  function openFind() { find.hidden = false; hint.style.display = "none"; ask.value = ""; search(); ask.focus(); }
+  function closeFind() { if (find.hidden) return false; find.hidden = true; ask.blur(); return true; }
+  function pick(n) { closeFind(); setFocus(n); }
+  ask.addEventListener("input", search);
+  ask.addEventListener("keydown", e => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp" || !found.length) return;
+    e.preventDefault();
+    at = (at + (e.key === "ArrowDown" ? 1 : found.length - 1)) % found.length;
+    list();
+  });
+  find.addEventListener("submit", e => { e.preventDefault(); if (found[at]) pick(found[at]); });
+  document.getElementById("seek").onclick = e => { e.preventDefault(); openFind(); };
 
   // ---- Tooltip ----
   let mouse = null;
@@ -1322,7 +1416,7 @@ const RANDOM_DOTTED = 40;
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05f  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05g  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;

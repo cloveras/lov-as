@@ -132,7 +132,7 @@
   controls.addEventListener("start", touched);
   // A finger leaves no pointer behind, but the library keeps the spot it last touched as hovered.
   // That title would stay lit and the turning would stay off for good, so a touch never counts as hovering.
-  stage.addEventListener("pointerdown", e => { finger = e.pointerType === "touch"; if (finger && hover) { hover = null; relight(); } }, true);
+  stage.addEventListener("pointerdown", e => { closeFind(); finger = e.pointerType === "touch"; if (finger && hover) { hover = null; relight(); } }, true);
   stage.addEventListener("pointermove", e => { if (e.pointerType === "mouse") finger = false; }, true);
   controls.addEventListener("end", rest);
 
@@ -197,7 +197,50 @@
     }
     flightEnds = performance.now() + 1700;
   }
-  addEventListener("keydown", e => { if (e.key === "Escape" && focus) setFocus(null); });
+  addEventListener("keydown", e => {
+    if (e.key === "Escape") { if (!closeFind() && focus) setFocus(null); }
+    else if (e.key === "/" && find.hidden) { e.preventDefault(); openFind(); }
+  });
+
+  // ---- Search: "Søk" in the footer, or the / key, opens a box at the top. Up to six titles match as you type, and choosing one flies there. ----
+  const find = document.getElementById("find"), ask = find.querySelector("input"), hits = document.getElementById("hits");
+  const plain = s => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, ""); // secretaire finds secrétaire
+  const held = new Map(); // how many hold each title: a title several hold is listed with its boss
+  nodes.forEach(n => { n.plain = plain(n.name); held.set(n.name, (held.get(n.name) || 0) + 1); });
+  let found = [], at = 0;
+  function search() {
+    const q = plain(ask.value.trim());
+    // Best first: a title that starts with what is typed, then one with a word that does, then the rest; the best connected first within each.
+    const rank = n => { const i = n.plain.indexOf(q); return i === 0 ? 0 : /[\s(-]/.test(n.plain[i - 1]) ? 1 : 2; };
+    // Several with the same title under the same boss are one line: nothing tells them apart.
+    const seen = new Set(), once = n => { const k = n.name + "|" + (n.boss && n.boss.id); return !seen.has(k) && seen.add(k); };
+    found = q ? nodes.filter(n => n.plain.includes(q)).sort((a, b) => rank(a) - rank(b) || b.deg - a.deg).filter(once).slice(0, 6) : [];
+    at = 0;
+    list();
+  }
+  function list() {
+    hits.replaceChildren(...found.map((n, i) => {
+      const hit = document.createElement("button");
+      hit.type = "button"; hit.className = i === at ? "on" : "";
+      hit.append(Object.assign(document.createElement("b"), { textContent: n.name }));
+      if (held.get(n.name) > 1 && n.boss) hit.append(Object.assign(document.createElement("small"), { textContent: "under " + n.boss.name }));
+      hit.onclick = () => pick(n);
+      return hit;
+    }));
+    if (ask.value.trim() && !found.length) hits.append(Object.assign(document.createElement("p"), { textContent: "Ingen treff" }));
+  }
+  function openFind() { find.hidden = false; hint.style.display = "none"; ask.value = ""; search(); ask.focus(); }
+  function closeFind() { if (find.hidden) return false; find.hidden = true; ask.blur(); return true; }
+  function pick(n) { closeFind(); setFocus(n); }
+  ask.addEventListener("input", search);
+  ask.addEventListener("keydown", e => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp" || !found.length) return;
+    e.preventDefault();
+    at = (at + (e.key === "ArrowDown" ? 1 : found.length - 1)) % found.length;
+    list();
+  });
+  find.addEventListener("submit", e => { e.preventDefault(); if (found[at]) pick(found[at]); });
+  document.getElementById("seek").onclick = e => { e.preventDefault(); openFind(); };
 
   // ---- Tooltip ----
   let mouse = null;
@@ -357,7 +400,7 @@
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05f  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05g  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
