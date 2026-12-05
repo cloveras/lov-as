@@ -63,20 +63,20 @@ Kartet ligger på [løv.net/org.html](https://xn--lv-lka.net/org.html). Hver kul
 
 | | |
 |---|---|
-| Titler | 912 |
-| Ulike titler | 793 |
-| Ledere, altså titler med noen under seg | 199 |
-| Titler uten noen under seg | 713 |
+| Titler | 1007 |
+| Ulike titler | 885 |
+| Ledere, altså titler med noen under seg | 223 |
+| Titler uten noen under seg | 784 |
 | Nivåer fra Eier og ned | 9 |
-| Rapporteringslinjer | 911 |
-| Stiplede forbindelser på tvers | 239 |
-| Titler med forbehold i parentes | 106 |
+| Rapporteringslinjer | 1006 |
+| Stiplede forbindelser på tvers | 254 |
+| Titler med forbehold i parentes | 123 |
 
-Forbeholdene i parentes er slike som `(vikar)`, `(fungerende)`, `(påtroppende)`, `(i permisjon)`, `(på prøve)`, `(innleid)`, `(avviklet)`, `(med opprykk)`, `(med nedrykk)`, `(på papiret)`, `(i teorien)` og `(uten portefølje)`. Lengst ned i hierarkiet, på niende nivå, sitter Troisième secrétaire og Omgangsskolelærer.
+Forbeholdene i parentes er slike som `(vikar)`, `(fungerende)`, `(påtroppende)`, `(i permisjon)`, `(på prøve)`, `(innleid)`, `(avviklet)`, `(med opprykk)`, `(med nedrykk)`, `(på papiret)`, `(i teorien)` og `(uten portefølje)`. Lengst ned i hierarkiet, på niende nivå, sitter Troisième secrétaire, Omgangsskolelærer, Praktikant (ulønnet) og én Analytiker.
 
 ### Toppen
 
-Eier sitter øverst og har egen Sjåfør, Åndelig veileder og Personlig assistent. Under Eier står Tyrann, Eierens nevø med Arving (påtroppende), Eier (på papiret) og Styreleder. Styret har Styreleder (påtroppende), Nestleder i styret (fungerende), Styremedlem (sovende), Styremedlem (våken), Varamedlem og Æresmedlem, og dessuten Ordstyrer og Protokollfører. Alt annet ligger under Administrerende direktør (CEO), som har 26 ledere under seg, og i tillegg egen Sjåfør, Mental trener og Personlig assistent.
+Eier sitter øverst og har egen Sjåfør, Åndelig veileder og Personlig assistent. Under Eier står Tyrann, Eierens nevø med Arving (påtroppende), Eier (på papiret) og Styreleder. Styret har Styreleder (påtroppende), Nestleder i styret (fungerende), Styremedlem (sovende), Styremedlem (våken), Varamedlem og Æresmedlem, og dessuten Ordstyrer og Protokollfører. Alt annet ligger under Administrerende direktør (CEO), som har 27 ledere under seg, og i tillegg egen Sjåfør, Mental trener og Personlig assistent.
 
 Tallene i figuren er antall titler under hver leder.
 
@@ -90,6 +90,7 @@ flowchart LR
   styreleder --> ceo["Administrerende direktør (CEO)"]
   ceo --> oldermann["Oldermann: 125"]
   ceo --> cto["Teknologidirektør (CTO): 110"]
+  ceo --> cio["Investeringsdirektør (CIO): 94"]
   ceo --> cino["Innovasjonsdirektør (CINO): 78"]
   ceo --> gruve["Gruvedirektør: 70"]
   ceo --> coo["Driftsdirektør (COO): 64"]
@@ -107,6 +108,7 @@ flowchart LR
 |---|---:|---:|---|
 | Oldermann | 125 | 56 | Bergmester, Havnefogd, Grovsmed, Boktrykker, Husholderske, Laugsmester, Skipper |
 | Teknologidirektør (CTO) | 110 | 24 | Chief AI Officer (CAIO), Sikkerhetsdirektør (CISO), Utviklingssjef, Plattformsjef, Distinguished Engineer |
+| Investeringsdirektør (CIO) | 94 | 11 | Managing Partner, Engleinvestor, Såkorninvestor, Fondsforvalter, Due diligence-leder, Porteføljeforvalter, Exit-ansvarlig |
 | Innovasjonsdirektør (CINO) | 78 | 19 | Innovasjonssjef, Head of Innovation, Corporate Venture Lead, Tjenestedesigner, Fremtidsforsker, Chief Disruption Officer |
 | Gruvedirektør | 70 | 10 | Sjefsgeolog, Gruvesjef, Sjef for sjeldne jordarter, Oppredningssjef, Batterimineralsjef |
 | Driftsdirektør (COO) | 64 | 8 | Ekspedisjonssjef, Mellomleder, Vaktmester, Chauffør, Resepsjonist, Direksjonssekretær |
@@ -132,7 +134,7 @@ flowchart LR
 | Produktdirektør (CPO) | 6 | 3 | Senior produktsjef, Veikartansvarlig, Kravspesifikatør |
 | Supreme Ruler, Dogbert's New Ruling Class | 4 | 4 | Network Administrator (hund), Tech Support (hund) |
 
-Flest direkte under seg har Oldermann (56), Administrerende direktør (29) og Teknologidirektør (24). Innovasjonsdirektør har 19. Rector magnificus, Markedsdirektør og Hoffmarskalk har 18 hver.
+Flest direkte under seg har Oldermann (56), Administrerende direktør (30) og Teknologidirektør (24). Innovasjonsdirektør har 19. Rector magnificus, Markedsdirektør og Hoffmarskalk har 18 hver.
 
 ### Gruver og sjeldne jordarter
 
@@ -173,6 +175,10 @@ Sjeføkonom har to Seniorøkonomer med tre Økonomer hver. People and Operations
 
 Innovasjonsdirektør (CINO) har 78 titler under seg. Innovasjonssjef og Head of Innovation har samme jobb på hvert sitt språk, og Leder for digital transformasjon har Head of Digital Transformation under seg. Corporate Venture Lead har Inkubatorleder, Akseleratorleder og Enhjørningsrøkter. Tjenestedesigner har Design Thinking-fasilitator med Forvalter av gule lapper, Tusjansvarlig og Isbryter. Chief Disruption Officer har både Disruptør og Disruptør (disruptert), og Leder for innovasjonslaben har Pilotprosjektleder (evig), Sakkosekkforvalter og Bordtennisansvarlig.
 
+### Venture og oppstart
+
+Investeringsdirektør (CIO) har 94 titler under seg. Managing Partner har General Partner, Limited Partner og Kommandittist, og nederst en Praktikant (ulønnet). Engleinvestor har Superengel, Erkeengel, Skytsengel og Engel (fallen). Såkorninvestor har Pre-såkorninvestor med Pre-pre-såkorninvestor, og dessuten Rik onkel. Porteføljeforvalter har selskapene: Gründer (lovende) med Medgründer (utvannet), Seriegründer (fjerde forsøk) med Pivotør, Sologründer med Kontorhund, og Daglig leder i zombieselskap med Siste ansatt. Rundt dem står Pitchetrener med Hockeykølletegner og Økosystembygger med Mentor (uoppfordret) og LinkedIn-profet.
+
 ### Laug, hoff, universitet og sport
 
 Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet som har flest under seg.
@@ -188,17 +194,17 @@ Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet so
 
 ### Titler som flere har
 
-24 titler finnes flere steder i kartet. Til sammen har 143 kuler en slik tittel. Alle andre titler er unike.
+24 titler finnes flere steder i kartet. Til sammen har 146 kuler en slik tittel. Alle andre titler er unike.
 
 | Tittel | Antall | Hvor |
 |---|---:|---|
-| Analytiker | 11 | Tre under Senioranalytiker, resten én og én rundt i avdelingene |
+| Analytiker | 12 | Tre under Senioranalytiker, resten én og én rundt i avdelingene |
 | Utvikler | 9 | Tre team under hver sin Prosjektleder |
 | Forsker | 8 | Under tre Seniorforskere |
 | Gruvearbeider | 8 | Fire på dagskift, fire på nattskift |
+| Optimist | 8 | Markedsdirektør, Chief Happiness Officer, Chief Vision Officer, Innovasjonsdirektør og Investeringsdirektør |
+| Personlig assistent | 8 | Eier, Styreleder og seks direktører |
 | Konsulent | 7 | Fire under Seniorkonsulent, tre innleid i utviklerteamene |
-| Optimist | 7 | Markedsdirektør, Chief Happiness Officer, Chief Vision Officer og Innovasjonsdirektør |
-| Personlig assistent | 7 | Eier, Styreleder og fem direktører |
 | Sekretær | 7 | Tre under Direksjonssekretær, resten hos hver sin leder |
 | Sjåfør | 7 | Fire under Chauffør, og én hver for Eier, administrerende direktør og Mekaniker i følgebilen |
 | Assistent | 6 | Én hver hos seks ledere |
@@ -219,9 +225,9 @@ Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet so
 
 ### Forbindelser på tvers
 
-De stiplede linjene kommer fra tre kilder. Av 243 som er definert, tegnes 239. De fire andre faller bort fordi de treffer en forbindelse som finnes fra før, eller går fra en tittel til den selv.
+De stiplede linjene kommer fra tre kilder. Av 256 som er definert, tegnes 254. De to andre faller bort fordi de treffer en forbindelse som finnes fra før, eller går fra en tittel til den selv.
 
-**76 par som er valgt for hånd.** Noen av dem:
+**89 par som er valgt for hånd.** Noen av dem:
 
 | Fra | Til |
 |---|---|
@@ -239,6 +245,8 @@ De stiplede linjene kommer fra tre kilder. Av 243 som er definert, tegnes 239. D
 | Soussjef | Souschef |
 | Enhjørningsrøkter | Stallmester |
 | Idéknuser | Finansdirektør (CFO) |
+| Rik onkel | Eierens nevø |
+| Kontorhund | Kontorkatt |
 | Chaos Monkey | Site Reliability Engineer (på vakt) |
 | Accounting Troll | Kreativ bokfører |
 | Sufflør | Den som alltid sitter på mute |
