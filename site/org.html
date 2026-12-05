@@ -645,6 +645,8 @@ Eier
         Evil Director of Human Resources
           Misantrop
           Misantrop
+          Chief Bearer of Grudge (CBG)
+            Holder of the Negatives from Last Year's Christmas Party
         Personalsjef
           Soussjef
           Assistent
@@ -989,6 +991,8 @@ Eier
           Ambassaderåd
           Legasjonsråd
           Diplomat
+          Aspirant
+          Aspirant (aspirerende)
           Spesialutsending
           Generalkonsul
             Konsul (æres-)
@@ -1094,6 +1098,8 @@ Eier
           Svenn
             Lærling
               Læregutt
+          Ufaglært
+          Ufaglært (med fagbrev)
         Bøkker
         Hjulmaker
         Salmaker
@@ -1348,6 +1354,8 @@ const DOTTED_PAIRS = [
   ["LinkedIn-profet", "Thought leader"],
   ["Kontorhund", "Kontorkatt"],
   ["Mentor (uoppfordret)", "Besserwisser"],
+  ["Holder of the Negatives from Last Year's Christmas Party", "Juleborddirektør"],
+  ["Chief Bearer of Grudge (CBG)", "Kverulant"],
 ];
 /* Titles that several people hold. */
 const SEVERAL = new Set([
@@ -1918,7 +1926,7 @@ const RANDOM_DOTTED = 40;
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05l  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05m  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;

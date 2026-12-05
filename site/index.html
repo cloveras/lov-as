@@ -134,15 +134,15 @@
     overflow: hidden;
   }
 
-  /* A faint light that drifts across the dark over 90 seconds. */
+  /* A soft light that drifts across the dark, one round in 40 seconds. */
   body::before {
     content: "";
     position: fixed;
     inset: 12px; /* the 12px of pure black left around this panel is the frame */
     background:
-      radial-gradient(60vmax 45vmax at var(--x) var(--y), rgba(255, 255, 255, 0.04), transparent 70%),
-      radial-gradient(80vmax 60vmax at calc(100% - var(--x)) calc(100% - var(--y)), rgba(255, 255, 255, 0.016), transparent 70%);
-    animation: drift 90s ease-in-out infinite alternate;
+      radial-gradient(60vmax 45vmax at var(--x) var(--y), rgba(255, 255, 255, 0.1), transparent 70%),
+      radial-gradient(80vmax 60vmax at calc(100% - var(--x)) calc(100% - var(--y)), rgba(255, 255, 255, 0.035), transparent 70%);
+    animation: drift 40s ease-in-out infinite alternate;
     transition: opacity 1.4s ease;
   }
 
@@ -151,9 +151,9 @@
     content: "";
     position: fixed;
     inset: 12px;
-    background: radial-gradient(60vmax 45vmax at var(--mx) var(--my), rgba(255, 255, 255, 0.04), transparent 70%);
+    background: radial-gradient(46vmax 36vmax at var(--mx) var(--my), rgba(255, 255, 255, 0.13), transparent 70%); /* tighter and lighter than the drifting one, so it is seen to follow */
     opacity: 0;
-    transition: opacity 1.4s ease, --mx 1.1s cubic-bezier(.2, .8, .2, 1), --my 1.1s cubic-bezier(.2, .8, .2, 1);
+    transition: opacity 1.4s ease, --mx 0.7s cubic-bezier(.2, .8, .2, 1), --my 0.7s cubic-bezier(.2, .8, .2, 1);
   }
   html.pointer::before { opacity: 1; }
   html.pointer body::before { opacity: 0; }
