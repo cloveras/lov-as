@@ -296,7 +296,7 @@ De stiplede linjene kommer fra tre kilder. 278 er definert, og 277 tegnes. En fo
 | Du gjør | Kartet gjør |
 |---|---|
 | Ingenting | Skyen snur seg mot venstre, én runde på 45 sekunder, og gløden puster. Lyspulser går mellom titlene, og de best forbundne kulene popper én og én |
-| Drar | Snur skyen |
+| Drar | Ruller skyen fritt i alle retninger, også over toppen og rundt igjen |
 | Ruller eller kniper | Zoomer |
 | Peker på en kule med musen | Viser tittelen, hvem den rapporterer til og antall forbindelser |
 | Klikker eller trykker på en kule | Flyr inn, lyser opp tittelen, dem den er knyttet til og linjen opp til Eier, og sender en puls nedover til alle under |
@@ -340,7 +340,7 @@ Det som er laget for denne siden, ligger i [`src/org-app.js`](src/org-app.js):
 
 - **Kuler og lys.** Hver tittel er en kule uten skyggelegging. Størrelsen og lysstyrken følger antall forbindelser, og gløden puster langsomt.
 - **Dybde.** Tåken følger kameraet, så forsiden av skyen er lys og baksiden mørk uansett avstand. Bak ligger 1600 støvkorn.
-- **Kamera.** Siden velger selv én avstand som holder hele skyen i bildet gjennom hele runden og hele nikket, så skyen ikke vokser og krymper mens den snur seg. Til en valgt tittel flyr den inn så tittelen og naboene fyller bildet.
+- **Kamera.** Siden velger selv én avstand som holder hele skyen i bildet gjennom hele runden og hele nikket, så skyen ikke vokser og krymper mens den snur seg. Til en valgt tittel flyr den inn så tittelen og naboene fyller bildet. Skyen kan rulles fritt, uten stopp rett over eller under, og «opp» følger med; den langsomme dreiingen og nikkingen går rundt det opp-et. Tilbake til hele skyen retter kameraet seg opp igjen og legger seg i starthøyden.
 - **Navn.** Titlene tegnes på et eget lerret over grafen, de med flest forbindelser først, og et navn som ville dekket et annet, tegnes ikke. Rundt en valgt tittel får også noen av kulene som driver forbi, navnet sitt: opptil tre foran den valgte og tre bak, omtrent like svake som kulene selv. Et navn blir stående så lenge kulen er i bildet, og samme tittel vises ikke to ganger.
 - **Form.** På brede skjermer er skyen en flat skive, på høye skjermer en søyle.
 - **Søk.** Feltet har samme utseende som boksen med den valgte tittelen. Treffene rangeres etter om tittelen begynner med det som er skrevet, så om et ord i den gjør det, og til slutt etter antall forbindelser. Aksenter spiller ingen rolle, så `secretaire` finner «Deuxième secrétaire». En tittel flere har, vises med sjefen bak.
