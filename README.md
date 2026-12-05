@@ -19,6 +19,7 @@ Tolv av lederne, slik kartet ser ut når hver av dem er valgt:
 - [Bygge, endre og publisere](#bygge-endre-og-publisere)
 - [Logo og bannere](#logo-og-bannere)
 - [Tredjepartskode](#tredjepartskode)
+- [Lisens](#lisens)
 - [In English](#in-english)
 
 ## Selskapet
@@ -379,6 +380,10 @@ Laget fra HTML-sidene i [`design/`](design/) med en nettleser uten vindu. Logoen
 
 `site/graph3d.min.js` inneholder [three.js](https://github.com/mrdoob/three.js), [3d-force-graph](https://github.com/vasturiano/3d-force-graph), [three-forcegraph](https://github.com/vasturiano/three-forcegraph), [three-render-objects](https://github.com/vasturiano/three-render-objects) og [d3-force-3d](https://github.com/vasturiano/d3-force-3d), alle under MIT-lisens, og det de selv bygger på. `site/d3.min.js` er [d3](https://github.com/d3/d3) 7.9.0 under ISC-lisens.
 
+## Lisens
+
+Alt i dette repoet som ikke er tredjepartskode, er under [MIT-lisens](LICENSE).
+
 ## In English
 
-This is the website of Løv AS, a private investment company in Oslo, Norway (organisation number 938 636 087). The front page states the company's name, what it is and where it is registered. Behind the word "Org" in the footer sits a 3D organisation chart with 748 titles, from Owner down to Third Secretary. The chart is fiction: none of the titles is a position in the company. `site/` holds what is on the server, `src/` the sources of the 3D page, and `python3 src/build.py` rebuilds it.
+This is the website of Løv AS, a private investment company in Oslo, Norway (organisation number 938 636 087). The front page states the company's name, what it is and where it is registered. Behind the word "Org" in the footer sits a 3D organisation chart with 748 titles, from Owner down to Third Secretary. The chart is fiction: none of the titles is a position in the company. `site/` holds what is on the server, `src/` the sources of the 3D page, and `python3 src/build.py` rebuilds it. Everything here that is not third-party code is under the [MIT licence](LICENSE).
