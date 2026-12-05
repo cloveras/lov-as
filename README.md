@@ -349,7 +349,7 @@ Det som er laget for denne siden, ligger i [`src/org-app.js`](src/org-app.js):
 
 Alle sidene laster [`site/stats.js`](site/stats.js), som sender sidevisninger til Google Analytics 4 uten å lagre noe på den besøkendes enhet. Oppskriften er [mySociety sin](https://github.com/mysociety/cookieless_ga4) (MIT): skriptet gir Googles kode en oppdiktet `_ga`-kapsel og kaster dem den prøver å skrive, og hver sidevisning får en ny, tilfeldig klient-ID. Derfor betyr «brukere» i rapportene sidevisninger, og ingen kjennes igjen fra én sidevisning til den neste.
 
-Måle-ID-en står øverst i filen. Uten den gjør skriptet ingenting. [`personvern.html`](site/personvern.html) forklarer dette for dem som besøker nettstedet.
+Måle-ID-en står øverst i filen og hører til eiendommen «løv.net» i Analytics-kontoen «Løv AS». [`personvern.html`](site/personvern.html) forklarer dette for dem som besøker nettstedet.
 
 ## Mappene
 

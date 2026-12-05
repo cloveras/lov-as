@@ -3,8 +3,7 @@
 // to write are thrown away, and every page view gets a new random id. So a visitor is not recognised from
 // one page view to the next, and "users" in the reports means page views.
 (() => {
-  const ID = "G-XXXXXXXXXX"; // the measurement ID of the web stream for løv.net
-  if (ID.includes("X")) return; // no ID yet, no tracking
+  const ID = "G-NF20ZTNH5B"; // the measurement ID of the web stream for løv.net, in the Analytics account Løv AS
   const real = Object.getOwnPropertyDescriptor(Document.prototype, "cookie"), rnd = () => Math.floor(Math.random() * 1e9);
   Object.defineProperty(document, "cookie", {
     get() { const kept = real.get.call(document); return (kept.trim() ? kept + "; " : "") + "_ga=GA1.1." + rnd() + "." + rnd(); },
