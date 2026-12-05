@@ -157,6 +157,8 @@
   }
   html.pointer::before { opacity: 1; }
   html.pointer body::before { opacity: 0; }
+  /* A finger is on the screen for a moment only: the light comes at once and keeps close. */
+  html.finger::before, html.finger body::before { transition-duration: 0.2s; }
   @keyframes drift {
     25%  { --x: 70%; --y: 30%; }
     50%  { --x: 60%; --y: 75%; }
@@ -280,14 +282,27 @@
     try { if (localStorage.lovMotion === "1") document.documentElement.classList.add("moves"); } catch (e) {} // no storage (private mode), no wink
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const root = document.documentElement, frame = 12;
+    let lift;
+    const leave = () => root.classList.remove("pointer", "finger");
     const follow = e => {
+      clearTimeout(lift);
       root.style.setProperty("--mx", (e.clientX - frame) / (innerWidth - 2 * frame) * 100 + "%");
       root.style.setProperty("--my", (e.clientY - frame) / (innerHeight - 2 * frame) * 100 + "%");
       root.classList.add("pointer");
+      root.classList.toggle("finger", e.pointerType !== "mouse");
+    };
+    // A mouse is gone when it leaves the page. A finger is gone when it lifts, and the light stays where it was for two seconds first.
+    const gone = e => {
+      if (e.pointerType === "mouse") return e.type === "pointerleave" && leave();
+      root.classList.remove("finger");
+      clearTimeout(lift);
+      lift = setTimeout(leave, 2000);
     };
     addEventListener("pointerdown", follow);
     addEventListener("pointermove", follow);
-    root.addEventListener("pointerleave", () => root.classList.remove("pointer"));
+    addEventListener("pointerup", gone);
+    addEventListener("pointercancel", gone);
+    root.addEventListener("pointerleave", gone);
   })();
 </script>
 </body>
