@@ -63,14 +63,14 @@ Kartet ligger på [løv.net/org.html](https://xn--lv-lka.net/org.html). Hver kul
 
 | | |
 |---|---|
-| Titler | 1077 |
-| Ulike titler | 955 |
-| Ledere, altså titler med noen under seg | 238 |
-| Titler uten noen under seg | 839 |
+| Titler | 1176 |
+| Ulike titler | 1054 |
+| Ledere, altså titler med noen under seg | 265 |
+| Titler uten noen under seg | 911 |
 | Nivåer fra Eier og ned | 9 |
-| Rapporteringslinjer | 1076 |
-| Stiplede forbindelser på tvers | 266 |
-| Titler med forbehold i parentes | 133 |
+| Rapporteringslinjer | 1175 |
+| Stiplede forbindelser på tvers | 277 |
+| Titler med forbehold i parentes | 150 |
 
 Forbeholdene i parentes er slike som `(vikar)`, `(fungerende)`, `(påtroppende)`, `(i permisjon)`, `(på prøve)`, `(innleid)`, `(avviklet)`, `(med opprykk)`, `(med nedrykk)`, `(på papiret)`, `(i teorien)` og `(uten portefølje)`. Lengst ned i hierarkiet, på niende nivå, sitter Troisième secrétaire, Omgangsskolelærer, Praktikant (ulønnet) og én Analytiker.
 
@@ -90,6 +90,7 @@ flowchart LR
   styreleder --> ceo["Administrerende direktør (CEO)"]
   ceo --> oldermann["Oldermann: 138"]
   ceo --> cto["Teknologidirektør (CTO): 110"]
+  ceo --> arr["Arrangementsdirektør (CEvO): 98"]
   ceo --> cio["Investeringsdirektør (CIO): 94"]
   ceo --> coo["Driftsdirektør (COO): 80"]
   ceo --> cino["Innovasjonsdirektør (CINO): 78"]
@@ -109,6 +110,7 @@ flowchart LR
 |---|---:|---:|---|
 | Oldermann | 138 | 56 | Bergmester, Havnefogd med Skipsreder og Fisker, Grovsmed, Boktrykker, Husholderske, Laugsmester, Skipper |
 | Teknologidirektør (CTO) | 110 | 24 | Chief AI Officer (CAIO), Sikkerhetsdirektør (CISO), Utviklingssjef, Plattformsjef, Distinguished Engineer |
+| Arrangementsdirektør (CEvO) | 98 | 10 | Executive Vice President of Fest, Dansegulv, Bar, Stemning og Gjester, Leder av festkomiteen, Bryllupsplanlegger, Russepresident |
 | Investeringsdirektør (CIO) | 94 | 11 | Managing Partner, Engleinvestor, Såkorninvestor, Fondsforvalter, Due diligence-leder, Porteføljeforvalter, Exit-ansvarlig |
 | Driftsdirektør (COO) | 80 | 8 | Ekspedisjonssjef, Mellomleder med Døgenikt, Fusentast og Tomsemikkel, Vaktmester, Chauffør, Resepsjonist, Direksjonssekretær |
 | Innovasjonsdirektør (CINO) | 78 | 19 | Innovasjonssjef, Head of Innovation, Corporate Venture Lead, Tjenestedesigner, Fremtidsforsker, Chief Disruption Officer |
@@ -191,6 +193,12 @@ Eiendomsdirektør har 31 titler under seg. Eiendomsbesitter har Gårdeier med Hu
 
 ![Eiendomsdirektør valgt](docs/img/org-eiendomsdirektor.jpg)
 
+### Arrangement
+
+Arrangementsdirektør (CEvO) har 98 titler under seg, og de fleste lederne er visepresidenter. Fem Executive Vice Presidents deler festen mellom seg: Fest, Dansegulv, Bar, Stemning og Gjester. Under dem sitter 14 Senior Vice Presidents, blant dem Senior Vice President of Vorspiel, of Nachspiel og of Dagen derpå, og under dem igjen Vice President of Bare én til, of Anger, of Champagne, of Potetgull, of Ballonger og of Tomgods. Senior Vice President of Musikk har DJ med DJ (tar ikke ønsker) og DJ (onkel med spilleliste), Kapellmester med Saksofonist (uoppfordret), og Karaokevert med Karaokesanger (overmodig). Senior Vice President of Dans har Koreograf, Danser, Danser (motvillig), Limbodanser, Poloneseleder, Veggpryd og Luftgitarist. Ellers finnes Toastmaster (ufrivillig), Taler (for lang), Gjest (ubuden), Dørvakt (streng), Finner av gjenglemte jakker og Medlem av festkomiteen (meldt på av andre).
+
+![Arrangementsdirektør (CEvO) valgt](docs/img/org-arrangementsdirektor.jpg)
+
 ### Laug, hoff, universitet og sport
 
 Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet som har flest under seg.
@@ -237,9 +245,9 @@ Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet so
 
 ### Forbindelser på tvers
 
-De stiplede linjene kommer fra tre kilder. Alle 266 som er definert, tegnes. En forbindelse faller bort hvis den treffer en som finnes fra før, eller går fra en tittel til den selv, men det skjer ikke med dagens liste.
+De stiplede linjene kommer fra tre kilder. 278 er definert, og 277 tegnes. En forbindelse faller bort hvis den treffer en som finnes fra før, eller går fra en tittel til den selv, og det skjer én gang med dagens liste.
 
-**99 par som er valgt for hånd.** Noen av dem:
+**111 par som er valgt for hånd.** Noen av dem:
 
 | Fra | Til |
 |---|---|
@@ -469,4 +477,4 @@ Alt i dette repoet som ikke er tredjepartskode, er under [MIT-lisens](LICENSE).
 
 ## In English
 
-This is the website of Løv AS, a private investment company in Oslo, Norway (organisation number 938 636 087). The front page states the company's name, what it is and where it is registered. Behind the word "Org" in the footer, which winks every other second, sits a 3D organisation chart with 1077 titles, from Owner down to Third Secretary, with departments for mining, technology, innovation, venture investing, property and much else. A title can be searched for, linked to and shared. "Visualiser" lets a visitor choose a picture, which gets a title and can be cropped and shared as one image; the picture never leaves the browser. The chart is fiction: none of the titles is a position in the company. `site/` holds what is on the server, `src/` the sources of the 3D page, and `python3 src/build.py` rebuilds it. Everything here that is not third-party code is under the [MIT licence](LICENSE).
+This is the website of Løv AS, a private investment company in Oslo, Norway (organisation number 938 636 087). The front page states the company's name, what it is and where it is registered. Behind the word "Org" in the footer, which winks every other second, sits a 3D organisation chart with 1176 titles, from Owner down to Third Secretary, with departments for mining, technology, innovation, venture investing, property, parties and much else. A title can be searched for, linked to and shared. "Visualiser" lets a visitor choose a picture, which gets a title and can be cropped and shared as one image; the picture never leaves the browser. The chart is fiction: none of the titles is a position in the company. `site/` holds what is on the server, `src/` the sources of the 3D page, and `python3 src/build.py` rebuilds it. Everything here that is not third-party code is under the [MIT licence](LICENSE).
