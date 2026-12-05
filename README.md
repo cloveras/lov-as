@@ -371,6 +371,7 @@ Måle-ID-en står øverst i filen og hører til eiendommen «løv.net» i Analyt
 | [`design/`](design/) | HTML-sidene logo, bannere, delebilde og galleriet øverst er laget fra |
 | [`design/linkedin/`](design/linkedin/) | Ferdige bilder til LinkedIn |
 | [`docs/`](docs/) | Skjermbildene i dette dokumentet (`img/`) og skriptet som tar dem (`shoot.mjs`) |
+| [`tools/`](tools/) | [`figures.mjs`](tools/figures.mjs) regner ut tallene om tittellisten, [`publish.sh`](tools/publish.sh) laster opp og sjekker |
 
 Filene i `site/`:
 
@@ -413,6 +414,14 @@ python3 src/build.py
 
 Skriptet setter sammen `src/org-head.html`, tittellisten fra `site/org-2d.html` og `src/org-app.js` til `site/org.html`.
 
+Regn så ut tallene i dette dokumentet på nytt, og før dem inn under Nøkkeltall, i figuren og i tabellen over lederne:
+
+```sh
+node tools/figures.mjs
+```
+
+Skriptet kjører sidens egen kode, så tallene er det sidene tegner. Det stopper med en feilmelding hvis to titler ville fått samme lenke.
+
 ### Endre utseende eller oppførsel i 3D-kartet
 
 Endre `src/org-head.html` (markup og CSS) eller `src/org-app.js` (alt annet), og kjør `python3 src/build.py`. Åpne `site/org.html` rett fra disk for å se resultatet.
@@ -450,7 +459,14 @@ Kameraet står ikke helt likt fra gang til gang, så bildene blir aldri identisk
 
 ### Publisere
 
-Nettstedet ligger i mappen `www-lov` på et webhotell hos Domeneshop. Publisering er å kopiere de endrede filene fra `site/` dit med `scp`, og så sjekke at filen på [løv.net](https://xn--lv-lka.net/) er lik den lokale.
+Nettstedet ligger i mappen `www-lov` på et webhotell hos Domeneshop. Publisering er å kopiere de endrede filene fra `site/` dit og sjekke at filene på [løv.net](https://xn--lv-lka.net/) er like de lokale:
+
+```sh
+tools/publish.sh index.html org.html   # laster opp og sjekker disse
+tools/publish.sh                       # sjekker alle filene i site/ mot løv.net
+```
+
+Skriptet henter brukeren og vertsnavnet til webhotellet fra filen `.publish-host`, som ikke ligger i git. Hele gangen fra endring til publisering står i [PROCESS.md](PROCESS.md), og reglene i [CLAUDE.md](CLAUDE.md).
 
 ## Logo og bannere
 
