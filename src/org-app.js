@@ -3,7 +3,16 @@
   const tip = document.getElementById("tip"), stage = document.getElementById("stage");
   if (!window.G3) { location.replace("org-2d.html"); return; }
   const { ForceGraph3D, UnrealBloomPass, THREE, forceX, forceY, forceZ, forceCollide } = G3;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // A device that asks for reduced motion gets a still chart, and a link in the footer that turns motion on in this browser.
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let wants = false;
+  try { wants = localStorage.lovMotion === "1"; } catch (e) {} // ponytail: no storage (private mode), no switch
+  const reduce = still && !wants;
+  // org.html?debug prints what the page is doing in the corner, for a device that cannot be inspected.
+  const dbg = location.search.includes("debug") && document.body.appendChild(Object.assign(document.createElement("pre"),
+    { style: "position:fixed;top:8px;left:8px;right:8px;z-index:9;margin:0;font:11px/1.4 monospace;color:#fff;background:rgba(0,0,0,.6);pointer-events:none;white-space:pre-wrap" }));
+  let err = "";
+  if (dbg) addEventListener("error", e => { err = "\nERR " + e.message + " @" + e.lineno; dbg.textContent += err; });
   const coarse = matchMedia("(pointer: coarse)").matches;
 
   // ---- Build nodes and links from the text above ----
@@ -309,6 +318,23 @@
     drawLabels();
     requestAnimationFrame(frame);
   });
+
+  if (still) {
+    const a = document.createElement("a");
+    a.href = "#"; a.textContent = reduce ? "Slå på bevegelse" : "Slå av bevegelse";
+    a.onclick = e => { e.preventDefault(); try { localStorage.lovMotion = reduce ? "1" : "0"; } catch (e) {} location.reload(); };
+    document.querySelector("footer").append(" · ", a);
+  }
+  if (dbg) {
+    let seen = 0;
+    setInterval(() => {
+      dbg.textContent = `build 2026-12-05c  fps ${(frames - seen) * 2}\n`
+        + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
+        + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
+        + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
+      seen = frames;
+    }, 500);
+  }
 
   hint.textContent = coarse
     ? "Dra for å snu · Knip for å zoome · Trykk på en tittel"
