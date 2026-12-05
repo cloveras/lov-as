@@ -1009,7 +1009,7 @@ const RANDOM_DOTTED = 40;
 
   // ---- Scene ----
   let W = innerWidth - 24, H = innerHeight - 24;
-  let hover = null, focus = null, lit = null, path = new Set(); // lit = the titles kept bright while one is hovered or chosen
+  let finger = coarse, hover = null, focus = null, lit = null, path = new Set(); // lit = the titles kept bright while one is hovered or chosen
   const centre = () => hover || focus;
   const linkLit = l => path.has(l) || (centre() && (l.source === centre() || l.target === centre()));
   const BALL = new THREE.SphereGeometry(1, 20, 14), HIT = new THREE.SphereGeometry(1, 8, 6);
@@ -1036,7 +1036,7 @@ const RANDOM_DOTTED = 40;
     .linkWidth(l => path.has(l) ? 0.8 : 0)
     .linkDirectionalParticleWidth(3).linkDirectionalParticleSpeed(16.7 / 1100).linkDirectionalParticleResolution(8)
     .linkDirectionalParticleColor(() => "#ffffff")
-    .onNodeHover(n => { hover = n || null; relight(); })
+    .onNodeHover(n => { hover = finger ? null : n || null; relight(); })
     .onNodeClick(n => setFocus(n === focus ? null : n))
     .onBackgroundClick(() => setFocus(null))
     .onNodeDrag(() => { touched(); })
@@ -1081,6 +1081,10 @@ const RANDOM_DOTTED = 40;
   function touched() { busy = true; autoFit = false; clearTimeout(restTimer); hint.style.display = "none"; }
   function rest() { clearTimeout(restTimer); restTimer = setTimeout(() => { busy = false; }, 3500); }
   controls.addEventListener("start", touched);
+  // A finger leaves no pointer behind, but the library keeps the spot it last touched as hovered.
+  // That title would stay lit and the turning would stay off for good, so a touch never counts as hovering.
+  stage.addEventListener("pointerdown", e => { finger = e.pointerType === "touch"; if (finger && hover) { hover = null; relight(); } }, true);
+  stage.addEventListener("pointermove", e => { if (e.pointerType === "mouse") finger = false; }, true);
   controls.addEventListener("end", rest);
 
   // ---- Light: what is lit, pulses along the lines, a decree from the top ----
