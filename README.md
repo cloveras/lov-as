@@ -44,7 +44,7 @@ Forsiden er svart, med navnet, én linje om hva selskapet er, og organisasjonsnu
   <img src="docs/img/forside-mobil.jpg" alt="Forsiden på telefon" width="20%">
 </p>
 
-Ordet «Org» i «Org.nr.» nederst på siden er en lenke uten understrek. Den går til organisasjonskartet. Etter fem sekunder blinker ordet to ganger, slik det ser ut når musen peker på det. Det gjentar seg ti sekunder senere og deretter hvert 20. sekund. Med «reduser bevegelse» slått på blinker det bare hvis bevegelse er slått på i organisasjonskartet.
+Ordet «Org» i «Org.nr.» nederst på siden er en lenke uten understrek. Den går til organisasjonskartet. Etter tre sekunder begynner ordet å blinke, slik det ser ut når musen peker på det: ett kort blink annethvert sekund. Med «reduser bevegelse» slått på blinker det bare hvis bevegelse er slått på i organisasjonskartet.
 
 Forsiden er den eneste siden søkemotorer får indeksere. Den har beskrivelse, kanonisk adresse, Open Graph-bilde, strukturerte data (`Organization`, `WebSite` og `WebPage` i JSON-LD), og ved siden av ligger `robots.txt`, `sitemap.xml`, `llms.txt` og `manifest.json`. Organisasjonskartet er merket `noindex` og står ikke i nettstedskartet.
 

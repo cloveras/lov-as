@@ -246,12 +246,12 @@
     outline: none;
   }
 
-  /* The Org link winks the way a hover looks, twice in a row: 5 s in, again 10 s later, then every 20 s. */
-  a.quiet { --wink: wink 20s step-end 5s, wink 20s step-end 15s infinite; animation: var(--wink); }
+  /* The Org link winks the way a hover looks: the first time 3 s in, then every 2 s. */
+  a.quiet { --wink: wink 2s step-end 3s infinite; animation: var(--wink); }
   a.quiet:hover, a.quiet:focus-visible { animation: none; } /* a real hover wins; the wait starts over afterwards */
   @keyframes wink {
-    0%, 3% { background-color: currentColor; -webkit-text-fill-color: #000; }
-    1.5%, 4.5%, 100% { background-color: transparent; -webkit-text-fill-color: currentColor; }
+    0% { background-color: currentColor; -webkit-text-fill-color: #000; }
+    15%, 100% { background-color: transparent; -webkit-text-fill-color: currentColor; }
   }
 
   main, footer { animation: in 2s ease-out both; }
