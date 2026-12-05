@@ -146,7 +146,7 @@
     transform: translate(-50%, -50%);
     border: 1px solid rgba(255, 255, 255, 0.6);
     border-radius: 50%;
-    box-shadow: 0 0 44px rgba(255, 255, 255, 0.28);
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.45), 0 0 60px rgba(255, 255, 255, 0.3), 0 0 140px rgba(255, 255, 255, 0.14); /* a glow in three layers: close and bright, then wide and faint, like the balls' own */
     touch-action: none; /* dragged and pinched to crop the picture */
     cursor: move;
     animation: in 1.2s ease-out 1.1s both; /* comes forward as the camera arrives */
@@ -1900,7 +1900,7 @@ const RANDOM_DOTTED = 40;
     Graph.postProcessingComposer().render(); // the chart's own canvas can only be read right after it is drawn
     g.drawImage(gl, 0, 0);
     g.drawImage(labels, 0, 0, c.width, c.height);
-    g.save(); g.shadowColor = "rgba(255,255,255,0.45)"; g.shadowBlur = 44 * k; ring(); g.fill(); g.restore(); // the glow
+    for (const [blur, a] of [[140, 0.14], [60, 0.3], [18, 0.45]]) { g.save(); g.shadowColor = `rgba(255,255,255,${a})`; g.shadowBlur = blur * k; ring(); g.fill(); g.restore(); } // the glow, in the same layers as on the screen
     g.save(); ring(); g.clip(); g.drawImage(face, x - r, y - r, 2 * r, 2 * r); g.restore();
     g.strokeStyle = "rgba(255,255,255,0.6)"; g.lineWidth = k; ring(); g.stroke();
     const shade = g.createLinearGradient(0, c.height - 190 * k, 0, c.height); // darker towards the bottom, so the words can be read
@@ -2141,7 +2141,7 @@ const RANDOM_DOTTED = 40;
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05u  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05v  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
