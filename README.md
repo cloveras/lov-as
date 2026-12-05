@@ -40,8 +40,8 @@ Dette er alt nettsiden sier om selskapet. Organisasjonskartet lenger ned er oppd
 Forsiden er svart, med navnet, én linje om hva selskapet er, og organisasjonsnummer og adresse nederst. Et svakt lys driver over flaten i løpet av 90 sekunder, og navnet får et langsomt skinn hvert 14. sekund. Når musen er på siden, følger lyset pekeren.
 
 <p>
-  <img src="docs/img/forside.jpg" alt="Forsiden på skjerm" width="68%">
-  <img src="docs/img/forside-mobil.jpg" alt="Forsiden på telefon" width="20%">
+  <img src="docs/img/forside.jpg" alt="Forsiden på skjerm, med «Org» midt i et blink" width="68%">
+  <img src="docs/img/forside-mobil.jpg" alt="Forsiden på telefon, med «Org» midt i et blink" width="20%">
 </p>
 
 Ordet «Org» i «Org.nr.» nederst på siden er en lenke uten understrek. Den går til organisasjonskartet. Etter tre sekunder begynner ordet å blinke, slik det ser ut når musen peker på det: ett kort blink annethvert sekund. Med «reduser bevegelse» slått på blinker det bare hvis bevegelse er slått på i organisasjonskartet.
@@ -175,9 +175,13 @@ Sjeføkonom har to Seniorøkonomer med tre Økonomer hver. People and Operations
 
 Innovasjonsdirektør (CINO) har 78 titler under seg. Innovasjonssjef og Head of Innovation har samme jobb på hvert sitt språk, og Leder for digital transformasjon har Head of Digital Transformation under seg. Corporate Venture Lead har Inkubatorleder, Akseleratorleder og Enhjørningsrøkter. Tjenestedesigner har Design Thinking-fasilitator med Forvalter av gule lapper, Tusjansvarlig og Isbryter. Chief Disruption Officer har både Disruptør og Disruptør (disruptert), og Leder for innovasjonslaben har Pilotprosjektleder (evig), Sakkosekkforvalter og Bordtennisansvarlig.
 
+![Innovasjonsdirektør (CINO) valgt](docs/img/org-innovasjonsdirektor.jpg)
+
 ### Venture og oppstart
 
 Investeringsdirektør (CIO) har 94 titler under seg. Managing Partner har General Partner, Limited Partner og Kommandittist, og nederst en Praktikant (ulønnet). Engleinvestor har Superengel, Erkeengel, Skytsengel og Engel (fallen). Såkorninvestor har Pre-såkorninvestor med Pre-pre-såkorninvestor, og dessuten Rik onkel. Porteføljeforvalter har selskapene: Gründer (lovende) med Medgründer (utvannet), Seriegründer (fjerde forsøk) med Pivotør, Sologründer med Kontorhund, og Daglig leder i zombieselskap med Siste ansatt. Rundt dem står Pitchetrener med Hockeykølletegner og Økosystembygger med Mentor (uoppfordret) og LinkedIn-profet.
+
+![Investeringsdirektør (CIO) valgt](docs/img/org-investeringsdirektor.jpg)
 
 ### Laug, hoff, universitet og sport
 
@@ -287,7 +291,17 @@ De stiplede linjene kommer fra tre kilder. Av 256 som er definert, tegnes 254. D
 
 <p>
   <img src="docs/img/org-mobil.jpg" alt="Kartet på telefon" width="30%">
-  <img src="docs/img/org-mobil-valgt.jpg" alt="En valgt tittel på telefon" width="30%">
+  <img src="docs/img/org-mobil-valgt.jpg" alt="En valgt tittel på telefon, med portrett-ikon og dele-ikon i boksen" width="30%">
+  <img src="docs/img/org-mobil-sok.jpg" alt="Søk på telefon" width="30%">
+</p>
+
+Slik ser «Visualiser» ut: boksen som ber om et bilde, bildet der tittelen sitter, det samme bildet beskåret, og bildet som deles. Bildet i eksempelet er en tegnet figur.
+
+<p>
+  <img src="docs/img/org-mobil-bildeboks.jpg" alt="Boksen som ber om et bilde" width="24%">
+  <img src="docs/img/org-mobil-visualiser.jpg" alt="Et bilde har fått tittelen Lagets lege, og boksen sier hvordan det beskjæres" width="24%">
+  <img src="docs/img/org-mobil-beskaret.jpg" alt="Det samme bildet, zoomet inn og flyttet" width="24%">
+  <img src="docs/img/org-delebilde.jpg" alt="Bildet som deles: kartet, portrettet og tittelen" width="24%">
 </p>
 
 På telefon står skyen på høykant, kulene er større, gløden svakere og skriften i boksen med den valgte tittelen større. Et trykk velger tittelen, og et trykk til slipper den.
@@ -330,7 +344,7 @@ Det som er laget for denne siden, ligger i [`src/org-app.js`](src/org-app.js):
 | [`src/bundle/`](src/bundle/) | Oppskriften på `site/graph3d.min.js` |
 | [`design/`](design/) | HTML-sidene logo, bannere, delebilde og galleriet øverst er laget fra |
 | [`design/linkedin/`](design/linkedin/) | Ferdige bilder til LinkedIn |
-| [`docs/img/`](docs/img/) | Skjermbildene i dette dokumentet |
+| [`docs/`](docs/) | Skjermbildene i dette dokumentet (`img/`) og skriptet som tar dem (`shoot.mjs`) |
 
 Filene i `site/`:
 
@@ -387,6 +401,25 @@ npm run build
 
 Med versjonene i `package-lock.json` gir dette en `site/graph3d.min.js` som er lik den som ligger på serveren, byte for byte.
 
+### Ta skjermbildene på nytt
+
+[`docs/shoot.mjs`](docs/shoot.mjs) tar alle skjermbildene i dette dokumentet i én omgang: én Chrome uten vindu, én fane, side for side. Skriptet trenger Node 22 eller nyere og Google Chrome på en Mac, og ingen pakker.
+
+```sh
+(cd site && python3 -m http.server 8765 --bind 127.0.0.1) &
+node docs/shoot.mjs docs/img http://127.0.0.1:8765 /tmp/lov-chrome
+```
+
+Galleriet øverst lages etterpå fra [`design/galleri.html`](design/galleri.html), som henter tolv av bildene:
+
+```sh
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+  --window-size=2400,1267 --screenshot=galleri.png "file://$PWD/design/galleri.html"
+sips -s format jpeg -s formatOptions 86 galleri.png --out docs/img/galleri.jpg
+```
+
+Kameraet står ikke helt likt fra gang til gang, så bildene blir aldri identiske med de forrige.
+
 ### Publisere
 
 Nettstedet ligger i mappen `www-lov` på et webhotell hos Domeneshop. Publisering er å kopiere de endrede filene fra `site/` dit med `scp`, og så sjekke at filen på [løv.net](https://xn--lv-lka.net/) er lik den lokale.
@@ -418,4 +451,4 @@ Alt i dette repoet som ikke er tredjepartskode, er under [MIT-lisens](LICENSE).
 
 ## In English
 
-This is the website of Løv AS, a private investment company in Oslo, Norway (organisation number 938 636 087). The front page states the company's name, what it is and where it is registered. Behind the word "Org" in the footer sits a 3D organisation chart with 748 titles, from Owner down to Third Secretary. The chart is fiction: none of the titles is a position in the company. `site/` holds what is on the server, `src/` the sources of the 3D page, and `python3 src/build.py` rebuilds it. Everything here that is not third-party code is under the [MIT licence](LICENSE).
+This is the website of Løv AS, a private investment company in Oslo, Norway (organisation number 938 636 087). The front page states the company's name, what it is and where it is registered. Behind the word "Org" in the footer, which winks every other second, sits a 3D organisation chart with 1007 titles, from Owner down to Third Secretary, with departments for mining, technology, innovation, venture investing and much else. A title can be searched for, linked to and shared. "Visualiser" lets a visitor choose a picture, which gets a title and can be cropped and shared as one image; the picture never leaves the browser. The chart is fiction: none of the titles is a position in the company. `site/` holds what is on the server, `src/` the sources of the 3D page, and `python3 src/build.py` rebuilds it. Everything here that is not third-party code is under the [MIT licence](LICENSE).
