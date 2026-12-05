@@ -63,20 +63,20 @@ Kartet ligger på [løv.net/org.html](https://xn--lv-lka.net/org.html). Hver kul
 
 | | |
 |---|---|
-| Titler | 748 |
-| Ulike titler | 637 |
-| Ledere, altså titler med noen under seg | 167 |
-| Titler uten noen under seg | 581 |
+| Titler | 809 |
+| Ulike titler | 692 |
+| Ledere, altså titler med noen under seg | 178 |
+| Titler uten noen under seg | 631 |
 | Nivåer fra Eier og ned | 9 |
-| Rapporteringslinjer | 747 |
-| Stiplede forbindelser på tvers | 212 |
-| Titler med forbehold i parentes | 84 |
+| Rapporteringslinjer | 808 |
+| Stiplede forbindelser på tvers | 224 |
+| Titler med forbehold i parentes | 99 |
 
-Forbeholdene i parentes er slike som `(vikar)`, `(fungerende)`, `(påtroppende)`, `(i permisjon)`, `(på prøve)`, `(innleid)` og `(avviklet)`. Lengst ned i hierarkiet, på niende nivå, sitter Troisième secrétaire og Omgangsskolelærer.
+Forbeholdene i parentes er slike som `(vikar)`, `(fungerende)`, `(påtroppende)`, `(i permisjon)`, `(på prøve)`, `(innleid)`, `(avviklet)`, `(med opprykk)`, `(med nedrykk)`, `(på papiret)`, `(i teorien)` og `(uten portefølje)`. Lengst ned i hierarkiet, på niende nivå, sitter Troisième secrétaire og Omgangsskolelærer.
 
 ### Toppen
 
-Eier sitter øverst og har egen Sjåfør, Åndelig veileder og Personlig assistent. Under Eier står Tyrann, Eierens nevø med Arving (påtroppende), og Styreleder. Styret har Styreleder (påtroppende), Nestleder i styret (fungerende), Styremedlem (sovende), Styremedlem (våken), Varamedlem og Æresmedlem. Alt annet ligger under Administrerende direktør (CEO), som har 24 ledere under seg, og i tillegg egen Sjåfør, Mental trener og Personlig assistent.
+Eier sitter øverst og har egen Sjåfør, Åndelig veileder og Personlig assistent. Under Eier står Tyrann, Eierens nevø med Arving (påtroppende), Eier (på papiret) og Styreleder. Styret har Styreleder (påtroppende), Nestleder i styret (fungerende), Styremedlem (sovende), Styremedlem (våken), Varamedlem og Æresmedlem, og dessuten Ordstyrer og Protokollfører. Alt annet ligger under Administrerende direktør (CEO), som har 25 ledere under seg, og i tillegg egen Sjåfør, Mental trener og Personlig assistent.
 
 Tallene i figuren er antall titler under hver leder.
 
@@ -86,50 +86,51 @@ flowchart LR
   eier --> nevo["Eierens nevø"]
   nevo --> arving["Arving (påtroppende)"]
   eier --> styreleder["Styreleder"]
-  styreleder --> styret["Styret: 6"]
+  styreleder --> styret["Styret: 8"]
   styreleder --> ceo["Administrerende direktør (CEO)"]
-  ceo --> oldermann["Oldermann: 124"]
-  ceo --> cto["Teknologidirektør (CTO): 93"]
-  ceo --> gruve["Gruvedirektør: 69"]
-  ceo --> coo["Driftsdirektør (COO): 53"]
-  ceo --> cfo["Finansdirektør (CFO): 44"]
+  ceo --> oldermann["Oldermann: 125"]
+  ceo --> cto["Teknologidirektør (CTO): 109"]
+  ceo --> gruve["Gruvedirektør: 70"]
+  ceo --> coo["Driftsdirektør (COO): 57"]
+  ceo --> cfo["Finansdirektør (CFO): 47"]
   ceo --> rektor["Rector magnificus: 41"]
-  ceo --> chro["Personaldirektør (CHRO): 34"]
-  ceo --> hoff["Hoffmarskalk: 29"]
-  ceo --> sport["Sportssjef: 28"]
-  ceo --> andre["15 andre ledere: 188"]
+  ceo --> chro["Personaldirektør (CHRO): 36"]
+  ceo --> hoff["Hoffmarskalk: 31"]
+  ceo --> sport["Sportssjef: 30"]
+  ceo --> andre["16 andre ledere: 214"]
 ```
 
 ### Lederne under administrerende direktør
 
 | Leder | Titler under | Direkte under | Noen av dem |
 |---|---:|---:|---|
-| Oldermann | 124 | 55 | Bergmester, Havnefogd, Grovsmed, Boktrykker, Husholderske, Laugsmester, Skipper |
-| Teknologidirektør (CTO) | 93 | 24 | Chief AI Officer (CAIO), Sikkerhetsdirektør (CISO), Utviklingssjef, Plattformsjef, Distinguished Engineer |
-| Gruvedirektør | 69 | 10 | Sjefsgeolog, Gruvesjef, Sjef for sjeldne jordarter, Oppredningssjef, Batterimineralsjef |
-| Driftsdirektør (COO) | 53 | 8 | Ekspedisjonssjef, Mellomleder, Vaktmester, Chauffør, Resepsjonist, Direksjonssekretær |
-| Finansdirektør (CFO) | 44 | 15 | Regnskapsfører, Controller, Kapitalforvalter, Sjeføkonom, Skattefut, Myntmester |
+| Oldermann | 125 | 56 | Bergmester, Havnefogd, Grovsmed, Boktrykker, Husholderske, Laugsmester, Skipper |
+| Teknologidirektør (CTO) | 109 | 24 | Chief AI Officer (CAIO), Sikkerhetsdirektør (CISO), Utviklingssjef, Plattformsjef, Distinguished Engineer |
+| Gruvedirektør | 70 | 10 | Sjefsgeolog, Gruvesjef, Sjef for sjeldne jordarter, Oppredningssjef, Batterimineralsjef |
+| Driftsdirektør (COO) | 57 | 8 | Ekspedisjonssjef, Mellomleder, Vaktmester, Chauffør, Resepsjonist, Direksjonssekretær |
+| Finansdirektør (CFO) | 47 | 15 | Regnskapsfører, Controller, Kapitalforvalter, Sjeføkonom, Skattefut, Myntmester |
 | Rector magnificus | 41 | 18 | Dekan, Prorektor, Bibliotekar, Første opponent, Evig student |
-| Personaldirektør (CHRO) | 34 | 7 | Personalsjef, Chief Happiness Officer, Evil Director of Human Resources, Kontorkatt, Kontorplante |
-| Hoffmarskalk | 29 | 17 | Dirigent, Hoffnarr, Trubadur, Livlege, Stallmester, Kammerherre |
-| Sportssjef | 28 | 12 | Lagkaptein, Lagets lege, Personlig trener, Upersonlig trener, Mekaniker i følgebilen |
-| Forskningssjef (fungerende) | 23 | 7 | Seniorforsker, Fysiker, Kjemiker, Data scientist |
+| Personaldirektør (CHRO) | 36 | 7 | Personalsjef, Chief Happiness Officer, Evil Director of Human Resources, Kontorkatt, Kontorplante |
+| Hoffmarskalk | 31 | 18 | Dirigent, Hoffnarr, Trubadur, Livlege, Stallmester, Kammerherre, Amtmann |
+| Sportssjef | 30 | 14 | Lagkaptein, Lagets lege, Personlig trener, Upersonlig trener, Mekaniker i følgebilen |
+| Ambassadeur extraordinaire et plénipotentiaire | 30 | 14 | Ministre plénipotentiaire, Chargé d'affaires, Consul général, Chef du protocole, Ambassadør |
+| Forskningssjef (fungerende) | 24 | 7 | Seniorforsker, Fysiker, Kjemiker, Data scientist |
 | Markedsdirektør (CMO) | 23 | 18 | Thought leader, Tankeleder, Growth Hacker, Evangelist, Selger |
-| Ambassadeur extraordinaire et plénipotentiaire | 21 | 13 | Ministre plénipotentiaire, Chargé d'affaires, Consul général, Chef du protocole |
+| Juridisk direktør (CLO) | 21 | 12 | Advokat, Sakfører, Sorenskriver, Personvernombud, Compliance-direktør |
 | Pointy-Haired Boss | 20 | 11 | Engineer, Intern, Consultant (overpriset), Head of Marketing (rotte) |
-| Juridisk direktør (CLO) | 19 | 12 | Advokat, Sakfører, Sorenskriver, Personvernombud, Compliance Officer |
 | Chef de cuisine | 16 | 6 | Souschef, Chef, Sommelier, Maître d'hôtel, Kaffekoker |
 | Ansvarlig redaktør | 12 | 10 | Avismann, Sykkelreparatør, Oljesjeik, Ornitolog, Racerfører |
 | Høvding | 11 | 11 | Sachem, Sagamore, Krigshøvding, Fredshøvding, Stifinner |
 | Risikodirektør (CRO) | 10 | 9 | Hufsa, Dommedagsprofet, Bekymringsansvarlig, Varsler |
+| Overdirektør | 9 | 4 | Direktør (fungerende), Direktør (uten portefølje), Underdirektør, Disponent |
 | People and Operations | 8 | 8 | Chief of Staff, Head of People, People Partner, Onboarding-ansvarlig, Offboarding-ansvarlig |
-| Overdirektør | 7 | 3 | Direktør (fungerende), Underdirektør, Disponent |
+| Visekonsernsjef | 8 | 5 | Konsernsjef (i permisjon), Konstituert nestleder, Bærekraftsdirektør, Transformasjonsdirektør |
 | Chief Vision Officer | 6 | 6 | Chief Synergy Officer, Senior Vice President of Buzzwords, Direktør for direktører |
-| Visekonsernsjef | 4 | 3 | Konsernsjef (i permisjon), Assisterende visekonsernsjef, Konstituert nestleder |
+| Rådgiver | 6 | 5 | Rådgiver (innleid), Seniorrådgiver, Spesialrådgiver, Utredningsleder, Rådgiverens rådgiver |
+| Produktdirektør (CPO) | 6 | 3 | Senior produktsjef, Veikartansvarlig, Kravspesifikatør |
 | Supreme Ruler, Dogbert's New Ruling Class | 4 | 4 | Network Administrator (hund), Tech Support (hund) |
-| Rådgiver | 4 | 4 | Rådgiver (innleid), Seniorrådgiver, Spesialrådgiver, Rådgiverens rådgiver |
 
-Flest direkte under seg har Oldermann (55), Administrerende direktør (27), Teknologidirektør (24), Rector magnificus (18) og Markedsdirektør (18).
+Flest direkte under seg har Oldermann (56), Administrerende direktør (28) og Teknologidirektør (24). Rector magnificus, Markedsdirektør og Hoffmarskalk har 18 hver.
 
 ### Gruver og sjeldne jordarter
 
@@ -153,7 +154,7 @@ Teknologidirektør (CTO) har den største moderne avdelingen. Chief AI Officer (
   <img src="docs/img/org-chief-ai-officer.jpg" alt="Chief AI Officer valgt" width="49%">
 </p>
 
-Utviklingssjef har tre Prosjektledere med hvert sitt team av Utviklere og innleide Konsulenter.
+Utviklingssjef har tre Prosjektledere med hvert sitt team av Utviklere og innleide Konsulenter, og dessuten Overtrykker, som har Undertrykker over Tastaturtrykker og Knapptrykker. Plattformsjef har Chaos Gorilla med Chaos Monkey, Brannslukker, Flaskehals og Syndebukk. Produktdirektør (CPO) rapporterer rett til administrerende direktør og har Senior produktsjef med tre Produktsjefer.
 
 ![Utviklingssjef valgt, med tre prosjektledere](docs/img/org-utviklingssjef.jpg)
 
@@ -181,7 +182,7 @@ Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet so
 
 ### Titler som flere har
 
-22 titler finnes flere steder i kartet. Til sammen har 133 kuler en slik tittel. Alle andre titler er unike.
+24 titler finnes flere steder i kartet. Til sammen har 141 kuler en slik tittel. Alle andre titler er unike.
 
 | Tittel | Antall | Hvor |
 |---|---:|---|
@@ -203,16 +204,18 @@ Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet so
 | Jurist | 5 | Fire under Advokat, én under Personvernombud |
 | Mental trener | 5 | To under Sportssjef, resten hos hver sin leder |
 | Åndelig veileder | 5 | Eier, Tyrann, Chief Happiness Officer, Kirkeverge og Risikodirektør |
+| Soussjef | 5 | Nestleder hos Disponent, Gruvesjef, Plattformsjef, Kontorsjef og Personalsjef |
 | Geolog | 4 | Under Sjefsgeolog |
 | Ortoped | 4 | Tre under Lagets lege, én under Livlege |
 | Seniorforsker | 3 | Under Forskningssjef (fungerende) |
+| Produktsjef | 3 | Under Senior produktsjef |
 | Seniorøkonom | 2 | Under Sjeføkonom |
 
 ### Forbindelser på tvers
 
-De stiplede linjene kommer fra tre kilder. Av 214 som er definert, tegnes 212. De to siste faller bort fordi de treffer en forbindelse som finnes fra før, eller går fra en tittel til den selv.
+De stiplede linjene kommer fra tre kilder. Av 226 som er definert, tegnes 224. De to siste faller bort fordi de treffer en forbindelse som finnes fra før, eller går fra en tittel til den selv.
 
-**47 par som er valgt for hånd.** Noen av dem:
+**59 par som er valgt for hånd.** Noen av dem:
 
 | Fra | Til |
 |---|---|
@@ -226,6 +229,9 @@ De stiplede linjene kommer fra tre kilder. Av 214 som er definert, tegnes 212. D
 | Misantrop | Chief Happiness Officer |
 | Mental trener | Åndelig veileder |
 | Tyrann | Evil Director of Human Resources |
+| Undertrykker | Tyrann |
+| Soussjef | Souschef |
+| Chaos Monkey | Site Reliability Engineer (på vakt) |
 | Accounting Troll | Kreativ bokfører |
 | Sufflør | Den som alltid sitter på mute |
 | Gullgraver | Growth Hacker |

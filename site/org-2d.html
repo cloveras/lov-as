@@ -146,6 +146,7 @@ Eier
     Åndelig veileder
   Eierens nevø
     Arving (påtroppende)
+  Eier (på papiret)
   Styreleder
     Personlig assistent
     Sekretær
@@ -155,6 +156,8 @@ Eier
     Styremedlem (våken)
     Varamedlem
     Æresmedlem
+    Ordstyrer
+    Protokollfører
     Administrerende direktør (CEO)
       Gruvedirektør
         Sjefsgeolog
@@ -170,6 +173,7 @@ Eier
             Ønskekvistgjenger
             Steinsamler (hobby)
         Gruvesjef
+          Soussjef
           Skiftleder (dag)
             Gruvearbeider
             Gruvearbeider
@@ -240,12 +244,14 @@ Eier
         Analytiker
       Overdirektør
         Direktør (fungerende)
+        Direktør (uten portefølje)
         Underdirektør
           Underdirektør (konstituert)
           Assisterende underdirektør (i permisjon)
         Disponent
           Disponent (avtroppende)
           Underdisponent
+          Soussjef
       Forskningssjef (fungerende)
         Seniorforsker
           Forsker
@@ -260,6 +266,7 @@ Eier
           Forsker
         Analytiker
         Fysiker
+          Fysiker (i teorien)
           Teoretisk fysiker
           Eksperimentell fysiker (på prøve)
           Kvantefysiker (til stede og ikke til stede)
@@ -280,6 +287,8 @@ Eier
         Personlig trener
         Upersonlig trener
         Soigneur
+        Trener (med opprykk)
+        Trener (med nedrykk)
         Lagkaptein
           Lagkaptein (fungerende)
           Løytnant
@@ -304,9 +313,14 @@ Eier
         Assisterende visekonsernsjef
         Konstituert nestleder
           Fungerende stedfortreder
+        Bærekraftsdirektør
+        Transformasjonsdirektør
+          Endringsleder
+          Kulturbærer
       Finansdirektør (CFO)
         Personlig assistent
         Sjeføkonom
+          Utregningsleder
           Seniorøkonom
             Økonom
             Økonom
@@ -325,11 +339,13 @@ Eier
           Pessimist
           Analytiker
           Controller (vikar)
+          Controller (under tvil)
         Internrevisor
           Pessimist
           Internrevisor (permittert)
         Revisor (ekstern, bekymret)
         Kapitalforvalter
+          Kapitalforvalter (uten portefølje)
           Quant
             Quant (i permisjon)
           Senioranalytiker
@@ -351,6 +367,14 @@ Eier
         Accounting Troll
       Teknologidirektør (CTO)
         Utviklingssjef
+          Overtrykker
+            Undertrykker
+              Tastaturtrykker
+              Knapptrykker
+            Ettertrykker
+            Avtrykker
+            Opptrykker (med opprykk)
+            Nedtrykker (med nedrykk)
           Prosjektleder
             Utvikler
             Utvikler
@@ -404,6 +428,14 @@ Eier
           DevOps-ingeniør
           Plattformingeniør
           Kubernetes-hvisker
+          Soussjef
+          Chaos Gorilla
+            Chaos Monkey
+          Brannslukker
+          Flaskehals
+          Syndebukk
+          Single Point of Failure
+          Gummiand (rådgiver)
         Produktdesigner
           UX-forsker
         Forward Deployed Engineer
@@ -453,6 +485,7 @@ Eier
           Sjåfør
         Ekspedisjonssjef
           Kontorsjef
+            Soussjef
             Kontorist
             Kontorist
             Kontorist
@@ -478,6 +511,9 @@ Eier
           Koordinator
             Koordinatorkoordinator
           Møteleder
+            Ja-mann
+            Nei-mann
+            Bremsekloss
             Sufflør
             Referent
             Den som alltid sitter på mute
@@ -503,6 +539,7 @@ Eier
           Misantrop
           Misantrop
         Personalsjef
+          Soussjef
           Assistent
           Personalsjef (vikar)
           Fast ansatt (midlertidig)
@@ -519,6 +556,7 @@ Eier
         Chief Happiness Officer
           Optimist
           Optimist
+          Optimist (med forbehold)
           Åndelig veileder
           Mental trener
           Kaffeansvarlig
@@ -556,8 +594,16 @@ Eier
           Kramkar
         Utroper
         Plakatklistrer
+      Produktdirektør (CPO)
+        Senior produktsjef
+          Produktsjef
+          Produktsjef
+          Produktsjef
+        Veikartansvarlig
+        Kravspesifikatør
       Juridisk direktør (CLO)
         Advokat
+          Djevelens advokat
           Advokatfullmektig
           Jurist
           Jurist
@@ -574,8 +620,9 @@ Eier
         Notarius publicus
         Personvernombud
           Jurist
-        Compliance Officer
-          Compliance Officer (i permisjon)
+        Compliance-direktør
+          Compliance Officer
+            Compliance Officer (i permisjon)
       Risikodirektør (CRO)
         Pessimist
         Pessimist
@@ -655,6 +702,15 @@ Eier
         Chancelier
         Courrier de cabinet
         Plénipotentiaire sans portefeuille
+        Ambassadør
+          Ambassadør (ad interim)
+          Ministerråd
+          Ambassaderåd
+          Legasjonsråd
+          Diplomat
+          Spesialutsending
+          Generalkonsul
+            Konsul (æres-)
       Chef de cuisine
         Souschef
           Souschef (påtroppende)
@@ -685,6 +741,7 @@ Eier
         Stifinner
         Den siste mohikaner
       Oldermann
+        Oldermann (emeritus)
         Bergmester
           Stiger
           Hauer
@@ -881,11 +938,15 @@ Eier
         Lensherre
           Væpner
         Fogd
+          Lensmann
+        Amtmann
       Rådgiver
         Rådgiver (innleid)
         Seniorrådgiver
         Spesialrådgiver
         Rådgiverens rådgiver
+        Utredningsleder
+          Utreder
 `;
 
 /* Dotted-line reporting: how many extra, informal connections each of these has across the house. */
@@ -948,6 +1009,18 @@ const DOTTED_PAIRS = [
   ["Deponisjef", "Bekymringsansvarlig"],
   ["Gullgraver", "Growth Hacker"],
   ["Smeltehyttemester", "Grovsmed"],
+  ["Soussjef", "Souschef"],
+  ["Undertrykker", "Tyrann"],
+  ["Tastaturtrykker", "Maskinskriverske"],
+  ["Chaos Monkey", "Site Reliability Engineer (på vakt)"],
+  ["Syndebukk", "Pointy-Haired Boss"],
+  ["Ja-mann", "Pointy-Haired Boss"],
+  ["Compliance-direktør", "Varsler"],
+  ["Eier (på papiret)", "Kreativ bokfører"],
+  ["Konsul (æres-)", "Consul honoraire"],
+  ["Diplomat", "Geopolitisk rådgiver"],
+  ["Produktdirektør (CPO)", "Produkteier"],
+  ["Utregningsleder", "Kreativ bokfører"],
 ];
 /* Titles that several people hold. */
 const SEVERAL = new Set([
@@ -955,7 +1028,7 @@ const SEVERAL = new Set([
   "Økonom", "Seniorøkonom", "Forsker", "Seniorforsker", "Jurist",
   "Assistent", "Sekretær", "Personlig assistent", "Mental trener", "Åndelig veileder",
   "Optimist", "Pessimist", "Misantrop", "Ortoped", "Sjåfør",
-  "Geolog", "Gruvearbeider",
+  "Geolog", "Gruvearbeider", "Soussjef", "Produktsjef",
 ]);
 const RANDOM_DOTTED = 40;
 
