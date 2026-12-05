@@ -63,20 +63,20 @@ Kartet ligger på [løv.net/org.html](https://xn--lv-lka.net/org.html). Hver kul
 
 | | |
 |---|---|
-| Titler | 833 |
-| Ulike titler | 716 |
-| Ledere, altså titler med noen under seg | 183 |
-| Titler uten noen under seg | 650 |
+| Titler | 912 |
+| Ulike titler | 793 |
+| Ledere, altså titler med noen under seg | 199 |
+| Titler uten noen under seg | 713 |
 | Nivåer fra Eier og ned | 9 |
-| Rapporteringslinjer | 832 |
-| Stiplede forbindelser på tvers | 231 |
-| Titler med forbehold i parentes | 99 |
+| Rapporteringslinjer | 911 |
+| Stiplede forbindelser på tvers | 239 |
+| Titler med forbehold i parentes | 106 |
 
 Forbeholdene i parentes er slike som `(vikar)`, `(fungerende)`, `(påtroppende)`, `(i permisjon)`, `(på prøve)`, `(innleid)`, `(avviklet)`, `(med opprykk)`, `(med nedrykk)`, `(på papiret)`, `(i teorien)` og `(uten portefølje)`. Lengst ned i hierarkiet, på niende nivå, sitter Troisième secrétaire og Omgangsskolelærer.
 
 ### Toppen
 
-Eier sitter øverst og har egen Sjåfør, Åndelig veileder og Personlig assistent. Under Eier står Tyrann, Eierens nevø med Arving (påtroppende), Eier (på papiret) og Styreleder. Styret har Styreleder (påtroppende), Nestleder i styret (fungerende), Styremedlem (sovende), Styremedlem (våken), Varamedlem og Æresmedlem, og dessuten Ordstyrer og Protokollfører. Alt annet ligger under Administrerende direktør (CEO), som har 25 ledere under seg, og i tillegg egen Sjåfør, Mental trener og Personlig assistent.
+Eier sitter øverst og har egen Sjåfør, Åndelig veileder og Personlig assistent. Under Eier står Tyrann, Eierens nevø med Arving (påtroppende), Eier (på papiret) og Styreleder. Styret har Styreleder (påtroppende), Nestleder i styret (fungerende), Styremedlem (sovende), Styremedlem (våken), Varamedlem og Æresmedlem, og dessuten Ordstyrer og Protokollfører. Alt annet ligger under Administrerende direktør (CEO), som har 26 ledere under seg, og i tillegg egen Sjåfør, Mental trener og Personlig assistent.
 
 Tallene i figuren er antall titler under hver leder.
 
@@ -90,6 +90,7 @@ flowchart LR
   styreleder --> ceo["Administrerende direktør (CEO)"]
   ceo --> oldermann["Oldermann: 125"]
   ceo --> cto["Teknologidirektør (CTO): 110"]
+  ceo --> cino["Innovasjonsdirektør (CINO): 78"]
   ceo --> gruve["Gruvedirektør: 70"]
   ceo --> coo["Driftsdirektør (COO): 64"]
   ceo --> cfo["Finansdirektør (CFO): 47"]
@@ -106,6 +107,7 @@ flowchart LR
 |---|---:|---:|---|
 | Oldermann | 125 | 56 | Bergmester, Havnefogd, Grovsmed, Boktrykker, Husholderske, Laugsmester, Skipper |
 | Teknologidirektør (CTO) | 110 | 24 | Chief AI Officer (CAIO), Sikkerhetsdirektør (CISO), Utviklingssjef, Plattformsjef, Distinguished Engineer |
+| Innovasjonsdirektør (CINO) | 78 | 19 | Innovasjonssjef, Head of Innovation, Corporate Venture Lead, Tjenestedesigner, Fremtidsforsker, Chief Disruption Officer |
 | Gruvedirektør | 70 | 10 | Sjefsgeolog, Gruvesjef, Sjef for sjeldne jordarter, Oppredningssjef, Batterimineralsjef |
 | Driftsdirektør (COO) | 64 | 8 | Ekspedisjonssjef, Mellomleder, Vaktmester, Chauffør, Resepsjonist, Direksjonssekretær |
 | Finansdirektør (CFO) | 47 | 15 | Regnskapsfører, Controller, Kapitalforvalter, Sjeføkonom, Skattefut, Myntmester |
@@ -130,7 +132,7 @@ flowchart LR
 | Produktdirektør (CPO) | 6 | 3 | Senior produktsjef, Veikartansvarlig, Kravspesifikatør |
 | Supreme Ruler, Dogbert's New Ruling Class | 4 | 4 | Network Administrator (hund), Tech Support (hund) |
 
-Flest direkte under seg har Oldermann (56), Administrerende direktør (28) og Teknologidirektør (24). Rector magnificus, Markedsdirektør og Hoffmarskalk har 18 hver.
+Flest direkte under seg har Oldermann (56), Administrerende direktør (29) og Teknologidirektør (24). Innovasjonsdirektør har 19. Rector magnificus, Markedsdirektør og Hoffmarskalk har 18 hver.
 
 ### Gruver og sjeldne jordarter
 
@@ -167,6 +169,10 @@ Sjeføkonom har to Seniorøkonomer med tre Økonomer hver. People and Operations
   <img src="docs/img/org-people-and-operations.jpg" alt="People and Operations valgt" width="49%">
 </p>
 
+### Innovasjon
+
+Innovasjonsdirektør (CINO) har 78 titler under seg. Innovasjonssjef og Head of Innovation har samme jobb på hvert sitt språk, og Leder for digital transformasjon har Head of Digital Transformation under seg. Corporate Venture Lead har Inkubatorleder, Akseleratorleder og Enhjørningsrøkter. Tjenestedesigner har Design Thinking-fasilitator med Forvalter av gule lapper, Tusjansvarlig og Isbryter. Chief Disruption Officer har både Disruptør og Disruptør (disruptert), og Leder for innovasjonslaben har Pilotprosjektleder (evig), Sakkosekkforvalter og Bordtennisansvarlig.
+
 ### Laug, hoff, universitet og sport
 
 Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet som har flest under seg.
@@ -182,7 +188,7 @@ Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet so
 
 ### Titler som flere har
 
-24 titler finnes flere steder i kartet. Til sammen har 141 kuler en slik tittel. Alle andre titler er unike.
+24 titler finnes flere steder i kartet. Til sammen har 143 kuler en slik tittel. Alle andre titler er unike.
 
 | Tittel | Antall | Hvor |
 |---|---:|---|
@@ -191,13 +197,13 @@ Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet so
 | Forsker | 8 | Under tre Seniorforskere |
 | Gruvearbeider | 8 | Fire på dagskift, fire på nattskift |
 | Konsulent | 7 | Fire under Seniorkonsulent, tre innleid i utviklerteamene |
+| Optimist | 7 | Markedsdirektør, Chief Happiness Officer, Chief Vision Officer og Innovasjonsdirektør |
+| Personlig assistent | 7 | Eier, Styreleder og fem direktører |
 | Sekretær | 7 | Tre under Direksjonssekretær, resten hos hver sin leder |
 | Sjåfør | 7 | Fire under Chauffør, og én hver for Eier, administrerende direktør og Mekaniker i følgebilen |
 | Assistent | 6 | Én hver hos seks ledere |
 | Kontorist | 6 | Under Kontorsjef |
 | Misantrop | 6 | To under Evil Director of Human Resources, resten spredt |
-| Optimist | 6 | Markedsdirektør, Chief Happiness Officer og Chief Vision Officer |
-| Personlig assistent | 6 | Eier, Styreleder og fire direktører |
 | Pessimist | 6 | Tre under Risikodirektør, resten hos revisjon, controller og jus |
 | Prosjektleder | 6 | Tre under Utviklingssjef, tre under Mellomleder |
 | Økonom | 6 | Under to Seniorøkonomer |
@@ -213,9 +219,9 @@ Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet so
 
 ### Forbindelser på tvers
 
-De stiplede linjene kommer fra tre kilder. Av 232 som er definert, tegnes 231. Den siste faller bort fordi den treffer en forbindelse som finnes fra før, eller går fra en tittel til den selv.
+De stiplede linjene kommer fra tre kilder. Av 243 som er definert, tegnes 239. De fire andre faller bort fordi de treffer en forbindelse som finnes fra før, eller går fra en tittel til den selv.
 
-**65 par som er valgt for hånd.** Noen av dem:
+**76 par som er valgt for hånd.** Noen av dem:
 
 | Fra | Til |
 |---|---|
@@ -231,6 +237,8 @@ De stiplede linjene kommer fra tre kilder. Av 232 som er definert, tegnes 231. D
 | Tyrann | Evil Director of Human Resources |
 | Undertrykker | Tyrann |
 | Soussjef | Souschef |
+| Enhjørningsrøkter | Stallmester |
+| Idéknuser | Finansdirektør (CFO) |
 | Chaos Monkey | Site Reliability Engineer (på vakt) |
 | Accounting Troll | Kreativ bokfører |
 | Sufflør | Den som alltid sitter på mute |
