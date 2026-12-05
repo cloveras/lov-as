@@ -283,7 +283,7 @@ Det som er laget for denne siden, ligger i [`src/org-app.js`](src/org-app.js):
 - **Kuler og lys.** Hver tittel er en kule uten skyggelegging. Størrelsen og lysstyrken følger antall forbindelser, og gløden puster langsomt.
 - **Dybde.** Tåken følger kameraet, så forsiden av skyen er lys og baksiden mørk uansett avstand. Bak ligger 1600 støvkorn.
 - **Kamera.** Siden velger selv én avstand som holder hele skyen i bildet gjennom hele runden og hele nikket, så skyen ikke vokser og krymper mens den snur seg. Til en valgt tittel flyr den inn så tittelen og naboene fyller bildet.
-- **Navn.** Titlene tegnes på et eget lerret over grafen, de med flest forbindelser først, og et navn som ville dekket et annet, tegnes ikke.
+- **Navn.** Titlene tegnes på et eget lerret over grafen, de med flest forbindelser først, og et navn som ville dekket et annet, tegnes ikke. Rundt en valgt tittel får også noen av kulene som driver forbi, navnet sitt: opptil tre foran den valgte og tre bak, omtrent like svake som kulene selv. Et navn blir stående så lenge kulen er i bildet, og samme tittel vises ikke to ganger.
 - **Form.** På brede skjermer er skyen en flat skive, på høye skjermer en søyle.
 - **Søk.** Feltet har samme utseende som boksen med den valgte tittelen. Treffene rangeres etter om tittelen begynner med det som er skrevet, så om et ord i den gjør det, og til slutt etter antall forbindelser. Aksenter spiller ingen rolle, så `secretaire` finner «Deuxième secrétaire». En tittel flere har, vises med sjefen bak.
 - **Myke overganger.** Rotasjonen bremser og tar seg opp over omtrent ett sekund, og kameraet flyr til og fra en tittel med myk start og myk stopp.

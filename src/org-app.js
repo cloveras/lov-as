@@ -268,10 +268,10 @@
   const labels = document.getElementById("labels"), ctx = labels.getContext("2d");
   const FONT = '11px "Helvetica Neue", Helvetica, Arial, sans-serif';
   const v = new THREE.Vector3(), w = new THREE.Vector3();
-  function drawLabels() {
+  function drawLabels(dt = 16) {
     ctx.clearRect(0, 0, W, H);
     const px = H / (2 * Math.tan(cam.fov * Math.PI / 360)); // pixels per unit, one unit away
-    const hub = W < 500 ? 17 : 9, near = 300, list = [];
+    const hub = W < 500 ? 17 : 9, near = 300, list = [], passers = [];
     for (const n of nodes) {
       if (n.x === undefined) continue;
       v.set(n.x, n.y, n.z);
@@ -279,21 +279,48 @@
       v.project(cam);
       if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) continue;
       let a, rank = n.deg;
+      const was = n.passing || 0; // how visible its title was as a passer-by, last frame
+      n.passing = 0;
       if (n === hover || n === focus) { a = 1; rank = 1e4; }
-      else if (lit) { if (!lit.has(n)) continue; a = 0.9; rank = 1e3 + n.deg; }
+      else if (lit && lit.has(n)) { a = 0.9; rank = 1e3 + n.deg; }
+      else if (lit) {
+        // Around a chosen title the others drift past. Those in view and clear of the box at the bottom may get a faint title, below.
+        if (focus && !hover && Math.abs(v.x) < 0.85 && v.y < 0.8 && v.y > (W < 500 ? -0.5 : -0.75))
+          passers.push({ n, was, dist, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H - n.r * px / dist - 7 });
+        continue;
+      }
       // Hubs keep their title, fading with distance like the scene; anything close to the camera gets one.
       else a = Math.max(n.deg >= hub ? 0.35 + 0.6 * Math.exp(-((scene.fog.density * dist) ** 2)) : 0, Math.min(1, (near - dist) / near * 1.8));
       if (a < 0.05) continue;
-      list.push({ n, a, rank, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H - n.r * px / dist - 7 });
+      list.push({ n, a, rank, b: n.r * px / dist, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H - n.r * px / dist - 7 });
     }
     list.sort((p, q) => q.rank - p.rank);
-    const placed = [];
+    const placed = [], balls = [];
     ctx.font = FONT; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 6;
     for (const l of list) {
       const half = (l.n.tw ??= ctx.measureText(l.n.name).width) / 2 + 5, box = [l.x - half, l.y - 12, l.x + half, l.y + 4];
+      if (l.rank >= 1e3) balls.push([l.x - l.b - 4, l.y + 3, l.x + l.b + 4, l.y + 11 + 2 * l.b]); // a lit ball: no passer's title across it
       if (placed.some(p => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) continue; // no title on top of another
       placed.push(box);
       ctx.fillStyle = "rgba(217,217,217," + l.a.toFixed(3) + ")";
+      ctx.fillText(l.n.name, l.x, l.y);
+    }
+    // Passers-by get their title, about as faint as their balls and fading in and out as they come and go:
+    // three in front of the chosen title and three behind it. A title stays while its ball is in view;
+    // a free place goes to the ball nearest the camera, and no title is shown twice.
+    const chosen = focus ? cam.position.distanceTo(v.set(focus.x, focus.y, focus.z)) : 0, shown = [0, 0], names = new Set();
+    placed.push(...balls);
+    passers.sort((p, q) => (q.was > 0.02) - (p.was > 0.02) || p.dist - q.dist);
+    for (const l of passers) {
+      const side = l.dist < chosen ? 0 : 1;
+      if (shown[side] >= PASSERS && !l.was) continue;
+      const half = (l.n.tw ??= ctx.measureText(l.n.name).width) / 2 + 5, box = [l.x - half, l.y - 12, l.x + half, l.y + 4];
+      const free = !placed.some(p => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1]), wanted = free && shown[side] < PASSERS && !names.has(l.n.name);
+      if (wanted) { shown[side]++; names.add(l.n.name); }
+      l.n.passing = l.was + ((wanted ? (side ? 0.18 : 0.26) : 0) - l.was) * (1 - Math.exp(-dt / 350)); // those behind a little fainter, like their balls
+      if (!free || l.n.passing < 0.02) { if (!free) l.n.passing = 0; continue; }
+      placed.push(box);
+      ctx.fillStyle = "rgba(217,217,217," + l.n.passing.toFixed(3) + ")";
       ctx.fillText(l.n.name, l.x, l.y);
     }
   }
@@ -309,7 +336,7 @@
   resize();
 
   // ---- Every frame ----
-  const GAIN = 1.8, NOD = 0.1, HALF_TURN = Array.from({ length: 13 }, (_, i) => [Math.cos(i * Math.PI / 12), Math.sin(i * Math.PI / 12)]);
+  const GAIN = 1.8, NOD = 0.1, PASSERS = 3, HALF_TURN = Array.from({ length: 13 }, (_, i) => [Math.cos(i * Math.PI / 12), Math.sin(i * Math.PI / 12)]);
   let last = performance.now(), frames = 0, since = last, lean = 0, spin = 0;
   requestAnimationFrame(function frame(now) {
     const dt = Math.min(50, now - last); last = now;
@@ -387,7 +414,7 @@
     }
 
     cam.updateMatrixWorld();
-    drawLabels();
+    drawLabels(dt);
     requestAnimationFrame(frame);
   });
 
@@ -400,7 +427,7 @@
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05g  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05i  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
