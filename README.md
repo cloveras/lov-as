@@ -63,14 +63,14 @@ Kartet ligger på [løv.net/org.html](https://xn--lv-lka.net/org.html). Hver kul
 
 | | |
 |---|---|
-| Titler | 1013 |
-| Ulike titler | 891 |
-| Ledere, altså titler med noen under seg | 224 |
-| Titler uten noen under seg | 789 |
+| Titler | 1077 |
+| Ulike titler | 955 |
+| Ledere, altså titler med noen under seg | 238 |
+| Titler uten noen under seg | 839 |
 | Nivåer fra Eier og ned | 9 |
-| Rapporteringslinjer | 1012 |
-| Stiplede forbindelser på tvers | 256 |
-| Titler med forbehold i parentes | 126 |
+| Rapporteringslinjer | 1076 |
+| Stiplede forbindelser på tvers | 266 |
+| Titler med forbehold i parentes | 133 |
 
 Forbeholdene i parentes er slike som `(vikar)`, `(fungerende)`, `(påtroppende)`, `(i permisjon)`, `(på prøve)`, `(innleid)`, `(avviklet)`, `(med opprykk)`, `(med nedrykk)`, `(på papiret)`, `(i teorien)` og `(uten portefølje)`. Lengst ned i hierarkiet, på niende nivå, sitter Troisième secrétaire, Omgangsskolelærer, Praktikant (ulønnet) og én Analytiker.
 
@@ -88,38 +88,40 @@ flowchart LR
   eier --> styreleder["Styreleder"]
   styreleder --> styret["Styret: 8"]
   styreleder --> ceo["Administrerende direktør (CEO)"]
-  ceo --> oldermann["Oldermann: 127"]
+  ceo --> oldermann["Oldermann: 138"]
   ceo --> cto["Teknologidirektør (CTO): 110"]
   ceo --> cio["Investeringsdirektør (CIO): 94"]
+  ceo --> coo["Driftsdirektør (COO): 80"]
   ceo --> cino["Innovasjonsdirektør (CINO): 78"]
   ceo --> gruve["Gruvedirektør: 70"]
-  ceo --> coo["Driftsdirektør (COO): 64"]
   ceo --> cfo["Finansdirektør (CFO): 47"]
   ceo --> rektor["Rector magnificus: 47"]
   ceo --> chro["Personaldirektør (CHRO): 38"]
   ceo --> amb["Ambassadeur extraordinaire et plénipotentiaire: 32"]
+  ceo --> eiendom["Eiendomsdirektør: 31"]
   ceo --> hoff["Hoffmarskalk: 31"]
-  ceo --> andre["16 andre ledere: 224"]
+  ceo --> andre["16 andre ledere: 229"]
 ```
 
 ### Lederne under administrerende direktør
 
 | Leder | Titler under | Direkte under | Noen av dem |
 |---|---:|---:|---|
-| Oldermann | 127 | 56 | Bergmester, Havnefogd, Grovsmed, Boktrykker, Husholderske, Laugsmester, Skipper |
+| Oldermann | 138 | 56 | Bergmester, Havnefogd med Skipsreder og Fisker, Grovsmed, Boktrykker, Husholderske, Laugsmester, Skipper |
 | Teknologidirektør (CTO) | 110 | 24 | Chief AI Officer (CAIO), Sikkerhetsdirektør (CISO), Utviklingssjef, Plattformsjef, Distinguished Engineer |
 | Investeringsdirektør (CIO) | 94 | 11 | Managing Partner, Engleinvestor, Såkorninvestor, Fondsforvalter, Due diligence-leder, Porteføljeforvalter, Exit-ansvarlig |
+| Driftsdirektør (COO) | 80 | 8 | Ekspedisjonssjef, Mellomleder med Døgenikt, Fusentast og Tomsemikkel, Vaktmester, Chauffør, Resepsjonist, Direksjonssekretær |
 | Innovasjonsdirektør (CINO) | 78 | 19 | Innovasjonssjef, Head of Innovation, Corporate Venture Lead, Tjenestedesigner, Fremtidsforsker, Chief Disruption Officer |
 | Gruvedirektør | 70 | 10 | Sjefsgeolog, Gruvesjef, Sjef for sjeldne jordarter, Oppredningssjef, Batterimineralsjef |
-| Driftsdirektør (COO) | 64 | 8 | Ekspedisjonssjef, Mellomleder, Vaktmester, Chauffør, Resepsjonist, Direksjonssekretær |
 | Finansdirektør (CFO) | 47 | 15 | Regnskapsfører, Controller, Kapitalforvalter, Sjeføkonom, Skattefut, Myntmester |
 | Rector magnificus | 47 | 18 | Dekan, Prorektor, Bibliotekar, Første opponent, Evig student, og Filosof under Dekan |
 | Personaldirektør (CHRO) | 38 | 7 | Personalsjef, Chief Happiness Officer, Evil Director of Human Resources med Chief Bearer of Grudge (CBG), Kontorkatt, Kontorplante |
 | Ambassadeur extraordinaire et plénipotentiaire | 32 | 14 | Ministre plénipotentiaire, Chargé d'affaires, Consul général, Chef du protocole, Ambassadør med Aspirant |
+| Eiendomsdirektør | 31 | 4 | Eiendomsbesitter med Gårdeier, Grunneier og Godseier, Arkitekt, Byggherre, Eiendomsmegler |
 | Hoffmarskalk | 31 | 18 | Dirigent, Hoffnarr, Trubadur, Livlege, Stallmester, Kammerherre, Amtmann |
 | Sportssjef | 30 | 14 | Lagkaptein, Lagets lege, Personlig trener, Upersonlig trener, Mekaniker i følgebilen |
 | Forskningssjef (fungerende) | 24 | 7 | Seniorforsker, Fysiker, Kjemiker, Data scientist |
-| Markedsdirektør (CMO) | 23 | 18 | Thought leader, Tankeleder, Growth Hacker, Evangelist, Selger |
+| Markedsdirektør (CMO) | 28 | 18 | Thought leader, Tankeleder, Growth Hacker, Evangelist, Selger med Støvsugerselger |
 | Juridisk direktør (CLO) | 21 | 12 | Advokat, Sakfører, Sorenskriver, Personvernombud, Compliance-direktør |
 | Pointy-Haired Boss | 20 | 11 | Engineer, Intern, Consultant (overpriset), Head of Marketing (rotte) |
 | Chef de cuisine | 20 | 6 | Souschef, Chef, Sommelier, Maître d'hôtel, Kaffekoker |
@@ -183,6 +185,12 @@ Investeringsdirektør (CIO) har 94 titler under seg. Managing Partner har Genera
 
 ![Investeringsdirektør (CIO) valgt](docs/img/org-investeringsdirektor.jpg)
 
+### Eiendom
+
+Eiendomsdirektør har 31 titler under seg. Eiendomsbesitter har Gårdeier med Husvert, Vicevert og Leieboer (oppsagt), Grunneier med Bortfester, Tomtespekulant og Nabo (i tvist), og Godseier med Proprietær, Forpakter og Skogeier, som igjen har Arborist og Trepleier (ufaglært). Arkitekt har Landskapsarkitekt, Byplanlegger, Luftslottarkitekt og Arkitekt (uten oppdrag). Byggherre og Eiendomsmegler har tre titler hver.
+
+![Eiendomsdirektør valgt](docs/img/org-eiendomsdirektor.jpg)
+
 ### Laug, hoff, universitet og sport
 
 Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet som har flest under seg.
@@ -229,9 +237,9 @@ Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet so
 
 ### Forbindelser på tvers
 
-De stiplede linjene kommer fra tre kilder. Av 258 som er definert, tegnes 256. De to andre faller bort fordi de treffer en forbindelse som finnes fra før, eller går fra en tittel til den selv.
+De stiplede linjene kommer fra tre kilder. Alle 266 som er definert, tegnes. En forbindelse faller bort hvis den treffer en som finnes fra før, eller går fra en tittel til den selv, men det skjer ikke med dagens liste.
 
-**91 par som er valgt for hånd.** Noen av dem:
+**99 par som er valgt for hånd.** Noen av dem:
 
 | Fra | Til |
 |---|---|
@@ -252,6 +260,7 @@ De stiplede linjene kommer fra tre kilder. Av 258 som er definert, tegnes 256. D
 | Rik onkel | Eierens nevø |
 | Kontorhund | Kontorkatt |
 | Holder of the Negatives from Last Year's Christmas Party | Juleborddirektør |
+| Luftslottarkitekt | Chief Vision Officer |
 | Chaos Monkey | Site Reliability Engineer (på vakt) |
 | Accounting Troll | Kreativ bokfører |
 | Sufflør | Den som alltid sitter på mute |
@@ -452,4 +461,4 @@ Alt i dette repoet som ikke er tredjepartskode, er under [MIT-lisens](LICENSE).
 
 ## In English
 
-This is the website of Løv AS, a private investment company in Oslo, Norway (organisation number 938 636 087). The front page states the company's name, what it is and where it is registered. Behind the word "Org" in the footer, which winks every other second, sits a 3D organisation chart with 1013 titles, from Owner down to Third Secretary, with departments for mining, technology, innovation, venture investing and much else. A title can be searched for, linked to and shared. "Visualiser" lets a visitor choose a picture, which gets a title and can be cropped and shared as one image; the picture never leaves the browser. The chart is fiction: none of the titles is a position in the company. `site/` holds what is on the server, `src/` the sources of the 3D page, and `python3 src/build.py` rebuilds it. Everything here that is not third-party code is under the [MIT licence](LICENSE).
+This is the website of Løv AS, a private investment company in Oslo, Norway (organisation number 938 636 087). The front page states the company's name, what it is and where it is registered. Behind the word "Org" in the footer, which winks every other second, sits a 3D organisation chart with 1077 titles, from Owner down to Third Secretary, with departments for mining, technology, innovation, venture investing, property and much else. A title can be searched for, linked to and shared. "Visualiser" lets a visitor choose a picture, which gets a title and can be cropped and shared as one image; the picture never leaves the browser. The chart is fiction: none of the titles is a position in the company. `site/` holds what is on the server, `src/` the sources of the 3D page, and `python3 src/build.py` rebuilds it. Everything here that is not third-party code is under the [MIT licence](LICENSE).
