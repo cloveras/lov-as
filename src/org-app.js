@@ -271,15 +271,21 @@
   const picture = document.getElementById("picture"), file = picture.querySelector("input"), face = document.getElementById("face");
   const ASK = "Velg et bilde, så finner kartet tittelen din. Bildet blir i nettleseren din og sendes ingen steder.";
   let portrait = null; // the title the picture got, for as long as the picture is shown
+  let sitter = null; // the title a picture is being chosen for, from the icon in its box; none when the picture is to choose
   function closePicture() { if (picture.hidden) return false; picture.hidden = true; return true; }
   document.getElementById("see").onclick = e => { e.preventDefault(); closeFind(); picture.firstChild.textContent = ASK; picture.hidden = false; hint.style.display = "none"; };
-  document.getElementById("portray").onclick = document.getElementById("see").onclick; // the icon in a title's box asks the same as "Visualiser" below
-  picture.querySelector("button").onclick = () => file.click();
-  file.onchange = () => { const f = file.files[0]; file.value = ""; if (f) visualise(f); }; // emptied, so the same picture can be chosen again
-  async function visualise(blob) {
+  picture.querySelector("button").onclick = () => { sitter = null; file.click(); };
+  document.getElementById("portray").onclick = () => { sitter = focus; file.click(); }; // the icon in the box: a picture for the title already chosen
+  file.onchange = () => { const f = file.files[0]; file.value = ""; if (f) visualise(f, sitter); }; // emptied, so the same picture can be chosen again
+  async function visualise(blob, n) {
     const img = new Image();
     img.src = URL.createObjectURL(blob);
-    try { await img.decode(); } catch (e) { picture.firstChild.textContent = "Det bildet lot seg ikke åpne. Prøv et annet."; return; } finally { URL.revokeObjectURL(img.src); }
+    try { await img.decode(); }
+    catch (e) { // said where the picture was asked for: in the box at the top, or in the title's own box
+      const no = "Det bildet lot seg ikke åpne. Prøv et annet.";
+      if (picture.hidden) { tip.lastChild.textContent = no; setTimeout(showTip, 2500); } else picture.firstChild.textContent = no;
+      return;
+    } finally { URL.revokeObjectURL(img.src); }
     // A square from the middle of the picture, in grey.
     const g = face.getContext("2d", { willReadFrequently: true }), side = Math.min(img.naturalWidth, img.naturalHeight), cell = new Array(64).fill(0);
     g.fillRect(0, 0, 512, 512);
@@ -296,7 +302,7 @@
     const mean = cell.reduce((a, b) => a + b) / 64;
     let h = 2166136261;
     for (const c of cell) h = Math.imul(h ^ (c > mean ? 1 : 2), 16777619);
-    portrait = nodes[(h >>> 0) % nodes.length];
+    portrait = n || nodes[(h >>> 0) % nodes.length]; // from the icon in a title's box, the title is given
     closePicture(); face.hidden = false;
     setFocus(portrait);
   }
@@ -522,7 +528,7 @@
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05h  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05k  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
