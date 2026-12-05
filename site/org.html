@@ -1618,7 +1618,7 @@ const RANDOM_DOTTED = 40;
 
   let Graph;
   try {
-    Graph = new ForceGraph3D(stage, { controlType: "orbit", rendererConfig: { antialias: true, alpha: false, powerPreference: "high-performance" } });
+    Graph = new ForceGraph3D(stage, { controlType: "trackball", rendererConfig: { antialias: true, alpha: false, powerPreference: "high-performance" } });
   } catch (e) { location.replace("org-2d.html"); return; } // no WebGL: the flat chart still works
   Graph.width(W).height(H).backgroundColor("#000000").showNavInfo(false)
     .nodeLabel(() => "")
@@ -1657,7 +1657,7 @@ const RANDOM_DOTTED = 40;
   Graph.graphData({ nodes, links });
 
   const BLOOM = innerWidth < 500 ? 0.4 : 0.7; // the glow is wider on a small screen, so it gets less strength there
-  const scene = Graph.scene(), cam = Graph.camera(), controls = Graph.controls();
+  const scene = Graph.scene(), cam = Graph.camera(), controls = Graph.controls(), Quat = cam.quaternion.constructor; // the bundle's THREE has no Quaternion of its own
   scene.fog = new THREE.FogExp2(0x000000, 0.001);
   const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), BLOOM, 0.5, 0);
   Graph.postProcessingComposer().addPass(bloom);
@@ -1673,7 +1673,10 @@ const RANDOM_DOTTED = 40;
   scene.add(dust);
 
   // ---- Camera: turns slowly by itself, and keeps the whole cloud in view until the visitor takes over ----
-  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  // Trackball: the cloud can be rolled any way, over the top and on, as far as the visitor likes. "Up" rolls along with it,
+  // and the page's own turning and nodding go around that up, so they keep making sense after a roll.
+  controls.rotateSpeed = 3; controls.dynamicDampingFactor = 0.12; // a drag across the screen is about a half turn; let go and it glides to rest
+  controls.keys = ["", "", ""]; // no keys switch the drag to zoom or pan: letters are typed in the search box
   controls.minDistance = 30; controls.maxDistance = 3200;
   const TILT = ASPECT > 1 ? 0.5 : 0.14; // radians above the disc's plane
   Graph.cameraPosition({ x: 0, y: 220 * Math.sin(TILT), z: 220 * Math.cos(TILT) }, { x: 0, y: 0, z: 0 });
@@ -1726,9 +1729,14 @@ const RANDOM_DOTTED = 40;
 
   // A flight starts and ends at rest. The library's own starts at full speed, so the page moves the camera itself; with reduced motion it jumps.
   let flight = null;
-  function fly(to, at) {
-    if (reduce) { Graph.cameraPosition(to, at, 0); return; }
+  // upright: the flight also turns "up" back to the world's up, and swings round the target instead of cutting through the cloud.
+  function fly(to, at, upright) {
+    if (reduce) { if (upright) cam.up.set(0, 1, 0); Graph.cameraPosition(to, at, 0); return; }
     flight = { from: cam.position.clone(), to: new THREE.Vector3(to.x, to.y, to.z), sees: controls.target.clone(), willSee: new THREE.Vector3(at.x, at.y, at.z), t0: performance.now() };
+    if (upright) {
+      const a = flight.from.clone().sub(flight.sees), b = flight.to.clone().sub(flight.willSee);
+      Object.assign(flight, { up: cam.up.clone().normalize(), right: new Quat().setFromUnitVectors(cam.up.clone().normalize(), new THREE.Vector3(0, 1, 0)), dir: a.clone().normalize(), turn: new Quat().setFromUnitVectors(a.clone().normalize(), b.clone().normalize()), r0: a.length(), r1: b.length() });
+    }
   }
   // Statistics (stats.js): which title is chosen and how, and which is shared. The values are what the reports show. Nothing is sent if Google's script is blocked.
   const tell = (event, about) => window.gtag && gtag("event", event, about);
@@ -1749,9 +1757,10 @@ const RANDOM_DOTTED = 40;
       fly({ x: n.x + o.x, y: n.y + o.y, z: n.z + o.z }, { x: n.x, y: n.y, z: n.z });
       if (!reduce) setTimeout(() => focus === n && decree(n), 700);
     } else {
-      // Back out along the line of sight to where the whole cloud was in view, and let the camera frame it again.
-      const o = cam.position.clone().sub(controls.target).normalize().multiplyScalar(homeR);
-      fly({ x: o.x, y: o.y, z: o.z }, { x: 0, y: 0, z: 0 });
+      // Back out to where the whole cloud was in view, the right way up again after any roll: from the side the camera is on,
+      // at the height it starts at. Then let the camera frame it again.
+      const o = cam.position.clone().sub(controls.target), side = Math.hypot(o.x, o.z) > 1e-3 * o.length() ? Math.atan2(o.x, o.z) : 0;
+      fly({ x: homeR * Math.cos(TILT) * Math.sin(side), y: homeR * Math.sin(TILT), z: homeR * Math.cos(TILT) * Math.cos(side) }, { x: 0, y: 0, z: 0 }, true);
       autoFit = true;
     }
     flightEnds = performance.now() + 1700;
@@ -1968,7 +1977,7 @@ const RANDOM_DOTTED = 40;
   // ---- Titles: drawn flat, above the scene ----
   const labels = document.getElementById("labels"), ctx = labels.getContext("2d");
   const FONT = '11px "Helvetica Neue", Helvetica, Arial, sans-serif';
-  const v = new THREE.Vector3(), w = new THREE.Vector3();
+  const v = new THREE.Vector3(), w = new THREE.Vector3(), up = new THREE.Vector3();
   function drawLabels(dt = 16) {
     ctx.clearRect(0, 0, W, H);
     const px = H / (2 * Math.tan(cam.fov * Math.PI / 360)); // pixels per unit, one unit away
@@ -2030,6 +2039,7 @@ const RANDOM_DOTTED = 40;
   function resize() {
     W = innerWidth - 24; H = innerHeight - 24;
     Graph.width(W).height(H);
+    controls.handleResize?.();
     if (sink) cam.setViewOffset(W, H, 0, -sink, W, H);
     const dpr = Math.min(devicePixelRatio || 1, 2);
     labels.width = W * dpr; labels.height = H * dpr;
@@ -2065,8 +2075,11 @@ const RANDOM_DOTTED = 40;
 
     if (flight) {
       const t = Math.min(1, (now - flight.t0) / 1600), e = t * t * (3 - 2 * t);
-      cam.position.lerpVectors(flight.from, flight.to, e);
       controls.target.lerpVectors(flight.sees, flight.willSee, e);
+      if (flight.up) {
+        cam.up.copy(flight.up).applyQuaternion(new Quat().slerp(flight.right, e)); // turned, not blended: upside down blends through nothing
+        cam.position.copy(flight.dir).applyQuaternion(new Quat().slerp(flight.turn, e)).multiplyScalar(flight.r0 + (flight.r1 - flight.r0) * e).add(controls.target);
+      } else cam.position.lerpVectors(flight.from, flight.to, e);
       cam.lookAt(controls.target);
       if (t === 1) flight = null;
     }
@@ -2077,10 +2090,13 @@ const RANDOM_DOTTED = 40;
     // The cap is what a close-up gets: thicker than 0.003 and the line of bosses up to the owner fades out.
     scene.fog.density = Math.min(0.003, 1.25 / cam.position.distanceTo(controls.target));
     const idle = !busy && now > flightEnds;
-    // The turning speeds up and slows down gently. 60 / speed = seconds per turn; negative: the near side moves to the left.
+    // The turning speeds up and slows down gently, around the camera's up. 60 / speed = seconds per turn; negative: the near side moves to the left.
     spin += ((!reduce && idle && !hover ? (focus ? -0.5 : -60 / 45) : 0) - spin) * (1 - Math.exp(-dt / 900));
-    controls.autoRotate = Math.abs(spin) > 0.004;
-    controls.autoRotateSpeed = spin;
+    up.copy(cam.up).normalize();
+    if (!flight && Math.abs(spin) > 0.004) {
+      v.copy(cam.position).sub(controls.target).applyAxisAngle(up, -2 * Math.PI * spin / 60 * dt / 1000);
+      cam.position.copy(controls.target).add(v);
+    }
     if (idle && (autoFit || !reduce)) {
       // A slow nod up and down on top of the turning, and breathing: the cloud comes a little closer and glows, then backs off and dims.
       // With reduced motion only the framing below runs.
@@ -2088,12 +2104,14 @@ const RANDOM_DOTTED = 40;
       v.copy(cam.position).sub(controls.target);
       let r = v.length();
       // lean = how far the nod has tipped the camera down from where it rests; it follows a slow sine, at no more than twice the sine's top speed.
-      const rests = Math.asin(v.y / r) + lean, nod = Math.max(-dt * 0.000032, Math.min(dt * 0.000032, (reduce ? 0 : NOD * Math.sin(now * 0.00016)) - lean));
+      // Heights and the nod are measured along the camera's up, which is the world's up until the visitor rolls the cloud.
+      const high = Math.max(-1, Math.min(1, v.dot(up) / r)), rests = Math.asin(high) + lean;
+      const want = Math.max(-dt * 0.000032, Math.min(dt * 0.000032, (reduce ? 0 : NOD * Math.sin(now * 0.00016)) - lean));
+      const phi = Math.acos(high), nod = Math.max(0.2, Math.min(2.94, phi + want)) - phi; // never right over or under: there "up" has no side to point to
       lean += nod;
-      const phi = Math.max(0.2, Math.min(2.94, Math.acos(v.y / r) + nod)), theta = Math.atan2(v.x, v.z);
       if (autoFit) {
         // Far enough back to hold the whole cloud at every angle of its turn and its nod, so the distance stays put while it moves:
-        // each title is tried at 13 places on its half circle around the upright axis (the other half mirrors it),
+        // each title is tried at 13 places on its half circle around the up axis (the other half mirrors it),
         // seen from the top, the middle and the bottom of the nod, and the worst one decides how much of the window is filled.
         // Then ease towards a good fill.
         const tan = Math.tan(cam.fov * Math.PI / 360);
@@ -2102,18 +2120,20 @@ const RANDOM_DOTTED = 40;
           const sinE = Math.sin(rests + tip), cosE = Math.cos(rests + tip);
           for (const n of nodes) {
             if (n.x === undefined) continue;
-            const rho = Math.hypot(n.x, n.z);
+            w.set(n.x, n.y, n.z).sub(controls.target);
+            const y = w.dot(up), rho = Math.sqrt(Math.max(0, w.lengthSq() - y * y));
             for (const [c, t] of HALF_TURN) {
-              const d = r - rho * c * cosE - n.y * sinE; // how far in front of the camera
+              const d = r - rho * c * cosE - y * sinE; // how far in front of the camera
               if (d <= 0) { fill = 2; break; } // a title behind the camera: back off
-              fill = Math.max(fill, rho * t / (d * tan * cam.aspect) / 0.92, Math.abs(n.y * cosE - rho * c * sinE) / (d * tan) / 0.86);
+              fill = Math.max(fill, rho * t / (d * tan * cam.aspect) / 0.92, Math.abs(y * cosE - rho * c * sinE) / (d * tan) / 0.86);
             }
           }
         }
         r += (r * fill * (1 + 0.006 * breath) - r) * (reduce ? 1 : 1 - Math.exp(-dt / 500)); // the breath in size is barely there; the glow carries it
         homeR = r;
       }
-      cam.position.set(controls.target.x + r * Math.sin(phi) * Math.sin(theta), controls.target.y + r * Math.cos(phi), controls.target.z + r * Math.sin(phi) * Math.cos(theta));
+      if (nod) v.applyAxisAngle(w.crossVectors(up, v).normalize(), nod); // tips the camera away from up by nod
+      cam.position.copy(controls.target).add(v.setLength(r));
       if (!reduce) { bloom.strength = BLOOM * (1 - 0.3 * breath); dust.rotation.y += dt * 0.000012; }
     }
 
@@ -2141,10 +2161,10 @@ const RANDOM_DOTTED = 40;
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05v  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05w  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
-        + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
+        + `spin ${spin.toFixed(2)}  up ${cam.up.toArray().map(c => c.toFixed(2)).join(" ")}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
       seen = frames;
     }, 500);
   }
