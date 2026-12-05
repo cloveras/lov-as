@@ -4,6 +4,10 @@ Nettsiden til Løv AS, et privat investeringsselskap i Oslo, og organisasjonskar
 
 ![Organisasjonskartet til Løv AS i 3D, sett utenfra](docs/img/org-oversikt.jpg)
 
+Tolv av lederne, slik kartet ser ut når hver av dem er valgt:
+
+![Galleri: tolv valgte titler i organisasjonskartet](docs/img/galleri.jpg)
+
 ## Innhold
 
 - [Selskapet](#selskapet)
@@ -291,7 +295,7 @@ Det som er laget for denne siden, ligger i [`src/org-app.js`](src/org-app.js):
 | [`site/`](site/) | Det som ligger på serveren, fil for fil |
 | [`src/`](src/) | Kildene til `site/org.html`: [`org-head.html`](src/org-head.html), [`org-app.js`](src/org-app.js) og [`build.py`](src/build.py) |
 | [`src/bundle/`](src/bundle/) | Oppskriften på `site/graph3d.min.js` |
-| [`design/`](design/) | HTML-sidene logo, bannere og delebilde er laget fra |
+| [`design/`](design/) | HTML-sidene logo, bannere, delebilde og galleriet øverst er laget fra |
 | [`design/linkedin/`](design/linkedin/) | Ferdige bilder til LinkedIn |
 | [`docs/img/`](docs/img/) | Skjermbildene i dette dokumentet |
 
