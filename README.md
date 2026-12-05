@@ -284,7 +284,8 @@ Det som er laget for denne siden, ligger i [`src/org-app.js`](src/org-app.js):
 - **Kamera.** Siden holder selv hele skyen i bildet ved å måle hvor på skjermen kulene havner, og flyr inn til en valgt tittel så den og naboene fyller bildet.
 - **Navn.** Titlene tegnes på et eget lerret over grafen, de med flest forbindelser først, og et navn som ville dekket et annet, tegnes ikke.
 - **Form.** På brede skjermer er skyen en flat skive, på høye skjermer en søyle.
-- **Hensyn.** Med «reduser bevegelse» slått på står skyen stille, og kameraet flytter seg uten flyturer.
+- **Hensyn.** Med «reduser bevegelse» slått på står skyen stille, og kameraet flytter seg uten flyturer. Bunnteksten får da lenken «Slå på bevegelse», som slår bevegelsen på i den nettleseren.
+- **Feilsøking.** `org.html?debug` skriver sidens tilstand i hjørnet: redusert bevegelse, pekertype, valgt tittel, rotasjon, bilder per sekund og skriptfeil.
 - **Reserve.** Uten WebGL sender siden deg til `org-2d.html`, som viser de samme titlene flatt.
 
 ![Den flate reserveutgaven](docs/img/org-2d.jpg)
