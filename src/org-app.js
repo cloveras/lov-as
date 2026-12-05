@@ -127,12 +127,12 @@
   Graph.cameraPosition({ x: 0, y: 220 * Math.sin(TILT), z: 220 * Math.cos(TILT) }, { x: 0, y: 0, z: 0 });
   let busy = false, autoFit = true, flightEnds = 0, restTimer = 0, homeR = 800; // homeR = the distance that last held the whole cloud
   const hint = document.getElementById("hint");
-  function touched() { busy = true; autoFit = false; clearTimeout(restTimer); hint.style.display = "none"; }
+  function touched() { busy = true; autoFit = false; flight = null; clearTimeout(restTimer); hint.style.display = "none"; }
   function rest() { clearTimeout(restTimer); restTimer = setTimeout(() => { busy = false; }, 3500); }
   controls.addEventListener("start", touched);
   // A finger leaves no pointer behind, but the library keeps the spot it last touched as hovered.
   // That title would stay lit and the turning would stay off for good, so a touch never counts as hovering.
-  stage.addEventListener("pointerdown", e => { finger = e.pointerType === "touch"; if (finger && hover) { hover = null; relight(); } }, true);
+  stage.addEventListener("pointerdown", e => { closeFind(); finger = e.pointerType === "touch"; if (finger && hover) { hover = null; relight(); } }, true);
   stage.addEventListener("pointermove", e => { if (e.pointerType === "mouse") finger = false; }, true);
   controls.addEventListener("end", rest);
 
@@ -172,6 +172,12 @@
     setTimeout(() => { decree(root); setInterval(() => { if (!focus && !document.hidden) decree(root); }, 18000); }, 5000);
   }
 
+  // A flight starts and ends at rest. The library's own starts at full speed, so the page moves the camera itself; with reduced motion it jumps.
+  let flight = null;
+  function fly(to, at) {
+    if (reduce) { Graph.cameraPosition(to, at, 0); return; }
+    flight = { from: cam.position.clone(), to: new THREE.Vector3(to.x, to.y, to.z), sees: controls.target.clone(), willSee: new THREE.Vector3(at.x, at.y, at.z), t0: performance.now() };
+  }
   function setFocus(n) {
     focus = n; autoFit = false; hint.style.display = "none";
     relight();
@@ -181,17 +187,60 @@
       n.near.forEach(m => { reach = Math.max(reach, Math.hypot(m.x - n.x, m.y - n.y, m.z - n.z)); });
       const half = cam.fov * Math.PI / 360, narrow = Math.min(Math.tan(half), Math.tan(half) * W / H); // the tighter of the two view angles
       const d = Math.max(160, Math.min(700 / Math.min(1, W / H), reach * 0.75 / narrow + 40)), o = cam.position.clone().sub(new THREE.Vector3(n.x, n.y, n.z)).normalize().multiplyScalar(d);
-      Graph.cameraPosition({ x: n.x + o.x, y: n.y + o.y, z: n.z + o.z }, { x: n.x, y: n.y, z: n.z }, reduce ? 0 : 1600);
+      fly({ x: n.x + o.x, y: n.y + o.y, z: n.z + o.z }, { x: n.x, y: n.y, z: n.z });
       if (!reduce) setTimeout(() => focus === n && decree(n), 700);
     } else {
       // Back out along the line of sight to where the whole cloud was in view, and let the camera frame it again.
       const o = cam.position.clone().sub(controls.target).normalize().multiplyScalar(homeR);
-      Graph.cameraPosition({ x: o.x, y: o.y, z: o.z }, { x: 0, y: 0, z: 0 }, reduce ? 0 : 1600);
+      fly({ x: o.x, y: o.y, z: o.z }, { x: 0, y: 0, z: 0 });
       autoFit = true;
     }
     flightEnds = performance.now() + 1700;
   }
-  addEventListener("keydown", e => { if (e.key === "Escape" && focus) setFocus(null); });
+  addEventListener("keydown", e => {
+    if (e.key === "Escape") { if (!closeFind() && focus) setFocus(null); }
+    else if (e.key === "/" && find.hidden) { e.preventDefault(); openFind(); }
+  });
+
+  // ---- Search: "Søk" in the footer, or the / key, opens a box at the top. Up to six titles match as you type, and choosing one flies there. ----
+  const find = document.getElementById("find"), ask = find.querySelector("input"), hits = document.getElementById("hits");
+  const plain = s => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, ""); // secretaire finds secrétaire
+  const held = new Map(); // how many hold each title: a title several hold is listed with its boss
+  nodes.forEach(n => { n.plain = plain(n.name); held.set(n.name, (held.get(n.name) || 0) + 1); });
+  let found = [], at = 0;
+  function search() {
+    const q = plain(ask.value.trim());
+    // Best first: a title that starts with what is typed, then one with a word that does, then the rest; the best connected first within each.
+    const rank = n => { const i = n.plain.indexOf(q); return i === 0 ? 0 : /[\s(-]/.test(n.plain[i - 1]) ? 1 : 2; };
+    // Several with the same title under the same boss are one line: nothing tells them apart.
+    const seen = new Set(), once = n => { const k = n.name + "|" + (n.boss && n.boss.id); return !seen.has(k) && seen.add(k); };
+    found = q ? nodes.filter(n => n.plain.includes(q)).sort((a, b) => rank(a) - rank(b) || b.deg - a.deg).filter(once).slice(0, 6) : [];
+    at = 0;
+    list();
+  }
+  function list() {
+    hits.replaceChildren(...found.map((n, i) => {
+      const hit = document.createElement("button");
+      hit.type = "button"; hit.className = i === at ? "on" : "";
+      hit.append(Object.assign(document.createElement("b"), { textContent: n.name }));
+      if (held.get(n.name) > 1 && n.boss) hit.append(Object.assign(document.createElement("small"), { textContent: "under " + n.boss.name }));
+      hit.onclick = () => pick(n);
+      return hit;
+    }));
+    if (ask.value.trim() && !found.length) hits.append(Object.assign(document.createElement("p"), { textContent: "Ingen treff" }));
+  }
+  function openFind() { find.hidden = false; hint.style.display = "none"; ask.value = ""; search(); ask.focus(); }
+  function closeFind() { if (find.hidden) return false; find.hidden = true; ask.blur(); return true; }
+  function pick(n) { closeFind(); setFocus(n); }
+  ask.addEventListener("input", search);
+  ask.addEventListener("keydown", e => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp" || !found.length) return;
+    e.preventDefault();
+    at = (at + (e.key === "ArrowDown" ? 1 : found.length - 1)) % found.length;
+    list();
+  });
+  find.addEventListener("submit", e => { e.preventDefault(); if (found[at]) pick(found[at]); });
+  document.getElementById("seek").onclick = e => { e.preventDefault(); openFind(); };
 
   // ---- Tooltip ----
   let mouse = null;
@@ -219,10 +268,10 @@
   const labels = document.getElementById("labels"), ctx = labels.getContext("2d");
   const FONT = '11px "Helvetica Neue", Helvetica, Arial, sans-serif';
   const v = new THREE.Vector3(), w = new THREE.Vector3();
-  function drawLabels() {
+  function drawLabels(dt = 16) {
     ctx.clearRect(0, 0, W, H);
     const px = H / (2 * Math.tan(cam.fov * Math.PI / 360)); // pixels per unit, one unit away
-    const hub = W < 500 ? 17 : 9, near = 300, list = [];
+    const hub = W < 500 ? 17 : 9, near = 300, list = [], passers = [];
     for (const n of nodes) {
       if (n.x === undefined) continue;
       v.set(n.x, n.y, n.z);
@@ -230,21 +279,48 @@
       v.project(cam);
       if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) continue;
       let a, rank = n.deg;
+      const was = n.passing || 0; // how visible its title was as a passer-by, last frame
+      n.passing = 0;
       if (n === hover || n === focus) { a = 1; rank = 1e4; }
-      else if (lit) { if (!lit.has(n)) continue; a = 0.9; rank = 1e3 + n.deg; }
+      else if (lit && lit.has(n)) { a = 0.9; rank = 1e3 + n.deg; }
+      else if (lit) {
+        // Around a chosen title the others drift past. Those in view and clear of the box at the bottom may get a faint title, below.
+        if (focus && !hover && Math.abs(v.x) < 0.85 && v.y < 0.8 && v.y > (W < 500 ? -0.5 : -0.75))
+          passers.push({ n, was, dist, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H - n.r * px / dist - 7 });
+        continue;
+      }
       // Hubs keep their title, fading with distance like the scene; anything close to the camera gets one.
       else a = Math.max(n.deg >= hub ? 0.35 + 0.6 * Math.exp(-((scene.fog.density * dist) ** 2)) : 0, Math.min(1, (near - dist) / near * 1.8));
       if (a < 0.05) continue;
-      list.push({ n, a, rank, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H - n.r * px / dist - 7 });
+      list.push({ n, a, rank, b: n.r * px / dist, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H - n.r * px / dist - 7 });
     }
     list.sort((p, q) => q.rank - p.rank);
-    const placed = [];
+    const placed = [], balls = [];
     ctx.font = FONT; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 6;
     for (const l of list) {
       const half = (l.n.tw ??= ctx.measureText(l.n.name).width) / 2 + 5, box = [l.x - half, l.y - 12, l.x + half, l.y + 4];
+      if (l.rank >= 1e3) balls.push([l.x - l.b - 4, l.y + 3, l.x + l.b + 4, l.y + 11 + 2 * l.b]); // a lit ball: no passer's title across it
       if (placed.some(p => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) continue; // no title on top of another
       placed.push(box);
       ctx.fillStyle = "rgba(217,217,217," + l.a.toFixed(3) + ")";
+      ctx.fillText(l.n.name, l.x, l.y);
+    }
+    // Passers-by get their title, about as faint as their balls and fading in and out as they come and go:
+    // three in front of the chosen title and three behind it. A title stays while its ball is in view;
+    // a free place goes to the ball nearest the camera, and no title is shown twice.
+    const chosen = focus ? cam.position.distanceTo(v.set(focus.x, focus.y, focus.z)) : 0, shown = [0, 0], names = new Set();
+    placed.push(...balls);
+    passers.sort((p, q) => (q.was > 0.02) - (p.was > 0.02) || p.dist - q.dist);
+    for (const l of passers) {
+      const side = l.dist < chosen ? 0 : 1;
+      if (shown[side] >= PASSERS && !l.was) continue;
+      const half = (l.n.tw ??= ctx.measureText(l.n.name).width) / 2 + 5, box = [l.x - half, l.y - 12, l.x + half, l.y + 4];
+      const free = !placed.some(p => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1]), wanted = free && shown[side] < PASSERS && !names.has(l.n.name);
+      if (wanted) { shown[side]++; names.add(l.n.name); }
+      l.n.passing = l.was + ((wanted ? (side ? 0.18 : 0.26) : 0) - l.was) * (1 - Math.exp(-dt / 350)); // those behind a little fainter, like their balls
+      if (!free || l.n.passing < 0.02) { if (!free) l.n.passing = 0; continue; }
+      placed.push(box);
+      ctx.fillStyle = "rgba(217,217,217," + l.n.passing.toFixed(3) + ")";
       ctx.fillText(l.n.name, l.x, l.y);
     }
   }
@@ -260,15 +336,15 @@
   resize();
 
   // ---- Every frame ----
-  const GAIN = 1.8, NOD = 0.1, HALF_TURN = Array.from({ length: 13 }, (_, i) => [Math.cos(i * Math.PI / 12), Math.sin(i * Math.PI / 12)]);
-  let last = performance.now(), frames = 0, since = last, lean = 0;
+  const GAIN = 1.8, NOD = 0.1, PASSERS = 3, HALF_TURN = Array.from({ length: 13 }, (_, i) => [Math.cos(i * Math.PI / 12), Math.sin(i * Math.PI / 12)]);
+  let last = performance.now(), frames = 0, since = last, lean = 0, spin = 0;
   requestAnimationFrame(function frame(now) {
     const dt = Math.min(50, now - last); last = now;
     if (++frames === 45) Graph.linkDirectionalParticleSpeed((now - since) / 45 / TRAVEL);
 
     // Brightness eases towards its target; a pulse that arrives leaves a flash.
     for (const n of nodes) {
-      const target = lit ? (lit.has(n) ? Math.max(n.base, 0.8) : n.base * 0.008) : n.base; // the screen shows the square root of this, roughly: 0.008 is a tenth of white for the largest ball
+      const target = lit ? (lit.has(n) ? Math.max(n.base, 0.8) : n.base * 0.02) : n.base; // the screen shows the square root of this, roughly: 0.02 is a sixth of white for the largest ball
       n.b += (target - n.b) * (1 - Math.exp(-dt / 130));
       n.glow *= Math.exp(-dt / 420);
       // A pulse through a title outside the chosen ones is turned down with it, or the pulses light the background up again.
@@ -283,14 +359,24 @@
       if (!n.pop) popping.delete(n);
     }
 
+    if (flight) {
+      const t = Math.min(1, (now - flight.t0) / 1600), e = t * t * (3 - 2 * t);
+      cam.position.lerpVectors(flight.from, flight.to, e);
+      controls.target.lerpVectors(flight.sees, flight.willSee, e);
+      cam.lookAt(controls.target);
+      if (t === 1) flight = null;
+    }
+
     cam.updateMatrixWorld();
     // Fog follows the camera, whatever the distance: the near side is fully lit and the far side fades to a tenth.
     // GAIN on the balls and brighter lines make up for what the thicker fog takes from the middle.
     // The cap is what a close-up gets: thicker than 0.003 and the line of bosses up to the owner fades out.
     scene.fog.density = Math.min(0.003, 1.25 / cam.position.distanceTo(controls.target));
     const idle = !busy && now > flightEnds;
-    controls.autoRotate = !reduce && idle && !hover;
-    controls.autoRotateSpeed = focus ? -0.5 : -60 / 45; // 60 / speed = seconds per turn; negative: the near side moves to the left
+    // The turning speeds up and slows down gently. 60 / speed = seconds per turn; negative: the near side moves to the left.
+    spin += ((!reduce && idle && !hover ? (focus ? -0.5 : -60 / 45) : 0) - spin) * (1 - Math.exp(-dt / 900));
+    controls.autoRotate = Math.abs(spin) > 0.004;
+    controls.autoRotateSpeed = spin;
     if (idle && (autoFit || !reduce)) {
       // A slow nod up and down on top of the turning, and breathing: the cloud comes a little closer and glows, then backs off and dims.
       // With reduced motion only the framing below runs.
@@ -328,7 +414,7 @@
     }
 
     cam.updateMatrixWorld();
-    drawLabels();
+    drawLabels(dt);
     requestAnimationFrame(frame);
   });
 
@@ -341,7 +427,7 @@
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05e  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05i  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
