@@ -1510,6 +1510,7 @@ const RANDOM_DOTTED = 40;
   function setFocus(n) {
     focus = n; neighbours = new Set();
     if (!n) return;
+    if (window.gtag) gtag("event", "select_content", { content_type: "tittel", content_id: n.name }); // statistics, see stats.js
     neighbours.add(n);
     links.forEach(l => { if (l.source === n) neighbours.add(l.target); if (l.target === n) neighbours.add(l.source); });
   }

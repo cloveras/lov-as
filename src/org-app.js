@@ -178,8 +178,11 @@
     if (reduce) { Graph.cameraPosition(to, at, 0); return; }
     flight = { from: cam.position.clone(), to: new THREE.Vector3(to.x, to.y, to.z), sees: controls.target.clone(), willSee: new THREE.Vector3(at.x, at.y, at.z), t0: performance.now() };
   }
-  function setFocus(n) {
+  // Statistics (stats.js): which title is chosen and how, and which is shared. The values are what the reports show. Nothing is sent if Google's script is blocked.
+  const tell = (event, about) => window.gtag && gtag("event", event, about);
+  function setFocus(n, how = "tittel") {
     focus = n; autoFit = false; hint.style.display = "none";
+    if (n) tell("select_content", { content_type: how, content_id: n.name });
     if (n !== portrait) { portrait = null; shot = null; face.hidden = true; } // the picture belongs to the title it got
     history.replaceState(null, "", n ? "#" + linkTo(n) : location.pathname + location.search); // the address follows the choice, without adding to the back button's list
     relight();
@@ -259,11 +262,12 @@
   const linked = fromLink(); // the frame loop flies to it once the cloud has found its shape
 
   // The icon in the box of a chosen title: a phone opens its own sharing sheet, anything else gets the link on the clipboard.
+  const shared = (n, method) => tell("share", { method, content_type: "tittel", content_id: n.name, item_id: n.name }); // counted when it has happened, so not for a sheet that was closed
   document.getElementById("share").onclick = async () => {
     if (portrait) return sharePicture();
     const url = location.href;
-    if (coarse && navigator.share) { try { await navigator.share({ title: focus.name + " · Løv AS", url }); } catch (e) {} return; } // a closed sheet is no error
-    try { await navigator.clipboard.writeText(url); tip.lastChild.textContent = "Lenken er kopiert"; setTimeout(showTip, 1600); }
+    if (coarse && navigator.share) { try { await navigator.share({ title: focus.name + " · Løv AS", url }); shared(focus, "delingsark"); } catch (e) {} return; } // a closed sheet is no error
+    try { await navigator.clipboard.writeText(url); shared(focus, "lenke kopiert"); tip.lastChild.textContent = "Lenken er kopiert"; setTimeout(showTip, 1600); }
     catch (e) { prompt("Kopier lenken", url); } // no clipboard (old browser, or not https)
   };
 
@@ -333,7 +337,7 @@
     for (const c of cell) h = Math.imul(h ^ (c > mean ? 1 : 2), 16777619);
     portrait = n || nodes[(h >>> 0) % nodes.length]; // from the icon in a title's box, the title is given
     closePicture(); face.hidden = false;
-    setFocus(portrait);
+    setFocus(portrait, "bilde");
     clearTimeout(hinting); hinting = setTimeout(() => { hinting = 0; showTip(); }, 8000); // how to crop is said in the title's box, until it is done or the time is up
   }
   // One picture of it all, to share: the chart as it looks now, the portrait in the middle and the title underneath.
@@ -378,9 +382,9 @@
   async function sharePicture() {
     const n = portrait, shot = snapshot(n), name = "lov-as-" + slug(n.name) + ".jpg";
     const blob = await new Promise(done => shot.toBlob(done, "image/jpeg", 0.9)), made = new File([blob], name, { type: "image/jpeg" });
-    if (coarse && navigator.canShare && navigator.canShare({ files: [made] })) { try { await navigator.share({ files: [made], title: n.name + " · Løv AS" }); } catch (e) {} return; } // a closed sheet is no error
+    if (coarse && navigator.canShare && navigator.canShare({ files: [made] })) { try { await navigator.share({ files: [made], title: n.name + " · Løv AS" }); shared(n, "bilde delt"); } catch (e) {} return; } // a closed sheet is no error
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name }); // anything else: the picture is saved as a file
-    a.click();
+    a.click(); shared(n, "bilde lagret");
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
@@ -485,7 +489,7 @@
   requestAnimationFrame(function frame(now) {
     const dt = Math.min(50, now - last); last = now;
     if (++frames === 45) Graph.linkDirectionalParticleSpeed((now - since) / 45 / TRAVEL);
-    if (frames === (reduce ? 3 : 160) && linked && !focus) setFocus(linked); // a link to a title: the layout moves one step per frame and is all but at rest by then (measured: 4 units left to go, on average)
+    if (frames === (reduce ? 3 : 160) && linked && !focus) setFocus(linked, "delt lenke"); // a link to a title: the layout moves one step per frame and is all but at rest by then (measured: 4 units left to go, on average)
 
     // Brightness eases towards its target; a pulse that arrives leaves a flash.
     for (const n of nodes) {
@@ -572,7 +576,7 @@
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05q  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05r  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
