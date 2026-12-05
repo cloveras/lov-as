@@ -251,7 +251,7 @@ De stiplede linjene kommer fra tre kilder. Av 214 som er definert, tegnes 212. D
 
 | Du gjør | Kartet gjør |
 |---|---|
-| Ingenting | Skyen snur seg mot høyre, én runde på 45 sekunder, og puster inn og ut. Lyspulser går mellom titlene, og de best forbundne kulene popper én og én |
+| Ingenting | Skyen snur seg mot venstre, én runde på 45 sekunder, og gløden puster. Lyspulser går mellom titlene, og de best forbundne kulene popper én og én |
 | Drar | Snur skyen |
 | Ruller eller kniper | Zoomer |
 | Peker på en kule | Viser tittelen, hvem den rapporterer til og antall forbindelser |
@@ -279,12 +279,13 @@ Kartet er én HTML-fil og ett JavaScript-bibliotek som ligger på samme server. 
 
 Det som er laget for denne siden, ligger i [`src/org-app.js`](src/org-app.js):
 
-- **Kuler og lys.** Hver tittel er en kule uten skyggelegging. Størrelsen og lysstyrken følger antall forbindelser, og gløden puster i takt med at skyen kommer litt nærmere og trekker seg tilbake.
+- **Kuler og lys.** Hver tittel er en kule uten skyggelegging. Størrelsen og lysstyrken følger antall forbindelser, og gløden puster langsomt.
 - **Dybde.** Tåken følger kameraet, så forsiden av skyen er lys og baksiden mørk uansett avstand. Bak ligger 1600 støvkorn.
 - **Kamera.** Siden holder selv hele skyen i bildet ved å måle hvor på skjermen kulene havner, og flyr inn til en valgt tittel så den og naboene fyller bildet.
 - **Navn.** Titlene tegnes på et eget lerret over grafen, de med flest forbindelser først, og et navn som ville dekket et annet, tegnes ikke.
 - **Form.** På brede skjermer er skyen en flat skive, på høye skjermer en søyle.
-- **Hensyn.** Med «reduser bevegelse» slått på står skyen stille, og kameraet flytter seg uten flyturer.
+- **Hensyn.** Med «reduser bevegelse» slått på står skyen stille, og kameraet flytter seg uten flyturer. Bunnteksten får da lenken «Slå på bevegelse», som slår bevegelsen på i den nettleseren.
+- **Feilsøking.** `org.html?debug` skriver sidens tilstand i hjørnet: redusert bevegelse, pekertype, valgt tittel, rotasjon, bilder per sekund og skriptfeil.
 - **Reserve.** Uten WebGL sender siden deg til `org-2d.html`, som viser de samme titlene flatt.
 
 ![Den flate reserveutgaven](docs/img/org-2d.jpg)

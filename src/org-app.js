@@ -3,7 +3,16 @@
   const tip = document.getElementById("tip"), stage = document.getElementById("stage");
   if (!window.G3) { location.replace("org-2d.html"); return; }
   const { ForceGraph3D, UnrealBloomPass, THREE, forceX, forceY, forceZ, forceCollide } = G3;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // A device that asks for reduced motion gets a still chart, and a link in the footer that turns motion on in this browser.
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let wants = false;
+  try { wants = localStorage.lovMotion === "1"; } catch (e) {} // ponytail: no storage (private mode), no switch
+  const reduce = still && !wants;
+  // org.html?debug prints what the page is doing in the corner, for a device that cannot be inspected.
+  const dbg = location.search.includes("debug") && document.body.appendChild(Object.assign(document.createElement("pre"),
+    { style: "position:fixed;top:8px;left:8px;right:8px;z-index:9;margin:0;font:11px/1.4 monospace;color:#fff;background:rgba(0,0,0,.6);pointer-events:none;white-space:pre-wrap" }));
+  let err = "";
+  if (dbg) addEventListener("error", e => { err = "\nERR " + e.message + " @" + e.lineno; dbg.textContent += err; });
   const coarse = matchMedia("(pointer: coarse)").matches;
 
   // ---- Build nodes and links from the text above ----
@@ -251,8 +260,8 @@
   resize();
 
   // ---- Every frame ----
-  const GAIN = 1.8;
-  let last = performance.now(), frames = 0, since = last;
+  const GAIN = 1.8, NOD = 0.1, HALF_TURN = Array.from({ length: 13 }, (_, i) => [Math.cos(i * Math.PI / 12), Math.sin(i * Math.PI / 12)]);
+  let last = performance.now(), frames = 0, since = last, lean = 0;
   requestAnimationFrame(function frame(now) {
     const dt = Math.min(50, now - last); last = now;
     if (++frames === 45) Graph.linkDirectionalParticleSpeed((now - since) / 45 / TRAVEL);
@@ -281,24 +290,37 @@
     scene.fog.density = Math.min(0.003, 1.25 / cam.position.distanceTo(controls.target));
     const idle = !busy && now > flightEnds;
     controls.autoRotate = !reduce && idle && !hover;
-    controls.autoRotateSpeed = focus ? 0.5 : 60 / 45; // 60 / speed = seconds per turn; the near side moves to the right
+    controls.autoRotateSpeed = focus ? -0.5 : -60 / 45; // 60 / speed = seconds per turn; negative: the near side moves to the left
     if (idle && (autoFit || !reduce)) {
       // A slow nod up and down on top of the turning, and breathing: the cloud comes a little closer and glows, then backs off and dims.
       // With reduced motion only the framing below runs.
       const breath = reduce ? 0 : Math.sin(now * 0.0013);
       v.copy(cam.position).sub(controls.target);
       let r = v.length();
-      const nod = reduce ? 0 : 0.1 * 0.00016 * Math.cos(now * 0.00016) * dt;
+      // lean = how far the nod has tipped the camera down from where it rests; it follows a slow sine, at no more than twice the sine's top speed.
+      const rests = Math.asin(v.y / r) + lean, nod = Math.max(-dt * 0.000032, Math.min(dt * 0.000032, (reduce ? 0 : NOD * Math.sin(now * 0.00016)) - lean));
+      lean += nod;
       const phi = Math.max(0.2, Math.min(2.94, Math.acos(v.y / r) + nod)), theta = Math.atan2(v.x, v.z);
       if (autoFit) {
-        // Far enough back to hold the whole cloud: see how much of the window it fills now, and ease towards a good fill.
+        // Far enough back to hold the whole cloud at every angle of its turn and its nod, so the distance stays put while it moves:
+        // each title is tried at 13 places on its half circle around the upright axis (the other half mirrors it),
+        // seen from the top, the middle and the bottom of the nod, and the worst one decides how much of the window is filled.
+        // Then ease towards a good fill.
+        const tan = Math.tan(cam.fov * Math.PI / 360);
         let fill = 0;
-        for (const n of nodes) {
-          if (n.x === undefined) continue;
-          w.set(n.x, n.y, n.z).project(cam);
-          fill = w.z > 1 ? 2 : Math.max(fill, Math.abs(w.x) / 0.92, Math.abs(w.y) / 0.86); // a title behind the camera: back off
+        for (const tip of reduce ? [0] : [-NOD, 0, NOD]) {
+          const sinE = Math.sin(rests + tip), cosE = Math.cos(rests + tip);
+          for (const n of nodes) {
+            if (n.x === undefined) continue;
+            const rho = Math.hypot(n.x, n.z);
+            for (const [c, t] of HALF_TURN) {
+              const d = r - rho * c * cosE - n.y * sinE; // how far in front of the camera
+              if (d <= 0) { fill = 2; break; } // a title behind the camera: back off
+              fill = Math.max(fill, rho * t / (d * tan * cam.aspect) / 0.92, Math.abs(n.y * cosE - rho * c * sinE) / (d * tan) / 0.86);
+            }
+          }
         }
-        r += (r * fill * (1 + 0.04 * breath) - r) * (reduce ? 1 : 1 - Math.exp(-dt / 500));
+        r += (r * fill * (1 + 0.006 * breath) - r) * (reduce ? 1 : 1 - Math.exp(-dt / 500)); // the breath in size is barely there; the glow carries it
         homeR = r;
       }
       cam.position.set(controls.target.x + r * Math.sin(phi) * Math.sin(theta), controls.target.y + r * Math.cos(phi), controls.target.z + r * Math.sin(phi) * Math.cos(theta));
@@ -309,6 +331,23 @@
     drawLabels();
     requestAnimationFrame(frame);
   });
+
+  if (still) {
+    const a = document.createElement("a");
+    a.href = "#"; a.textContent = reduce ? "Slå på bevegelse" : "Slå av bevegelse";
+    a.onclick = e => { e.preventDefault(); try { localStorage.lovMotion = reduce ? "1" : "0"; } catch (e) {} location.reload(); };
+    document.querySelector("footer").append(" · ", a);
+  }
+  if (dbg) {
+    let seen = 0;
+    setInterval(() => {
+      dbg.textContent = `build 2026-12-05e  fps ${(frames - seen) * 2}\n`
+        + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
+        + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
+        + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
+      seen = frames;
+    }, 500);
+  }
 
   hint.textContent = coarse
     ? "Dra for å snu · Knip for å zoome · Trykk på en tittel"
