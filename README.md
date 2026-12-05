@@ -355,7 +355,9 @@ Det som er laget for denne siden, ligger i [`src/org-app.js`](src/org-app.js):
 
 ### Statistikk
 
-Alle sidene laster [`site/stats.js`](site/stats.js), som sender sidevisninger til Google Analytics 4 uten å lagre noe på den besøkendes enhet. Oppskriften er [mySociety sin](https://github.com/mysociety/cookieless_ga4) (MIT): skriptet gir Googles kode en oppdiktet `_ga`-kapsel og kaster dem den prøver å skrive, og hver sidevisning får en ny, tilfeldig klient-ID. Derfor betyr «brukere» i rapportene sidevisninger, og ingen kjennes igjen fra én sidevisning til den neste.
+Alle sidene laster [`site/stats.js`](site/stats.js), som sender sidevisninger til Google Analytics 4 uten å lagre noe på den besøkendes enhet. Oppskriften er [mySociety sin](https://github.com/mysociety/cookieless_ga4) (MIT): kapslene Googles kode skriver, når aldri nettleserens lager. Skriptet holder dem i sidens minne, så treffene fra én sidevisning hører sammen, og de er borte når siden lukkes. Hver sidevisning får dermed en ny, tilfeldig klient-ID. Derfor betyr «brukere» i rapportene sidevisninger, og ingen kjennes igjen fra én sidevisning til den neste.
+
+Organisasjonskartet sender i tillegg to hendelser. `select_content` sendes når en tittel blir valgt, med tittelen i `content_id` og måten i `content_type`: `tittel` (klikk, søk eller endret adresse), `delt lenke` (siden ble åpnet med en lenke til tittelen) eller `bilde` (tittelen ble gitt til et bilde under «Visualiser»). `share` sendes når en tittel er delt, med tittelen i `content_id` og måten i `method`: `delingsark`, `lenke kopiert`, `bilde delt` eller `bilde lagret`. Et delingsark som lukkes uten å dele, telles ikke. Bildet selv sendes aldri.
 
 Måle-ID-en står øverst i filen og hører til eiendommen «løv.net» i Analytics-kontoen «Løv AS». [`personvern.html`](site/personvern.html) forklarer dette for dem som besøker nettstedet.
 
