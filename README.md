@@ -251,7 +251,7 @@ De stiplede linjene kommer fra tre kilder. Av 214 som er definert, tegnes 212. D
 
 | Du gjør | Kartet gjør |
 |---|---|
-| Ingenting | Skyen snur seg langsomt, og lyspulser går mellom titlene |
+| Ingenting | Skyen snur seg mot høyre, én runde på 45 sekunder, og puster inn og ut. Lyspulser går mellom titlene, og de best forbundne kulene popper én og én |
 | Drar | Snur skyen |
 | Ruller eller kniper | Zoomer |
 | Peker på en kule | Viser tittelen, hvem den rapporterer til og antall forbindelser |
@@ -279,7 +279,7 @@ Kartet er én HTML-fil og ett JavaScript-bibliotek som ligger på samme server. 
 
 Det som er laget for denne siden, ligger i [`src/org-app.js`](src/org-app.js):
 
-- **Kuler og lys.** Hver tittel er en kule uten skyggelegging. Størrelsen og lysstyrken følger antall forbindelser, og gløden puster langsomt.
+- **Kuler og lys.** Hver tittel er en kule uten skyggelegging. Størrelsen og lysstyrken følger antall forbindelser, og gløden puster i takt med at skyen kommer litt nærmere og trekker seg tilbake.
 - **Dybde.** Tåken følger kameraet, så forsiden av skyen er lys og baksiden mørk uansett avstand. Bak ligger 1600 støvkorn.
 - **Kamera.** Siden holder selv hele skyen i bildet ved å måle hvor på skjermen kulene havner, og flyr inn til en valgt tittel så den og naboene fyller bildet.
 - **Navn.** Titlene tegnes på et eget lerret over grafen, de med flest forbindelser først, og et navn som ville dekket et annet, tegnes ikke.
