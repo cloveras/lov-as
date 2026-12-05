@@ -63,13 +63,13 @@ Kartet ligger på [løv.net/org.html](https://xn--lv-lka.net/org.html). Hver kul
 
 | | |
 |---|---|
-| Titler | 810 |
-| Ulike titler | 693 |
-| Ledere, altså titler med noen under seg | 178 |
-| Titler uten noen under seg | 632 |
+| Titler | 833 |
+| Ulike titler | 716 |
+| Ledere, altså titler med noen under seg | 183 |
+| Titler uten noen under seg | 650 |
 | Nivåer fra Eier og ned | 9 |
-| Rapporteringslinjer | 809 |
-| Stiplede forbindelser på tvers | 226 |
+| Rapporteringslinjer | 832 |
+| Stiplede forbindelser på tvers | 231 |
 | Titler med forbehold i parentes | 99 |
 
 Forbeholdene i parentes er slike som `(vikar)`, `(fungerende)`, `(påtroppende)`, `(i permisjon)`, `(på prøve)`, `(innleid)`, `(avviklet)`, `(med opprykk)`, `(med nedrykk)`, `(på papiret)`, `(i teorien)` og `(uten portefølje)`. Lengst ned i hierarkiet, på niende nivå, sitter Troisième secrétaire og Omgangsskolelærer.
@@ -91,13 +91,13 @@ flowchart LR
   ceo --> oldermann["Oldermann: 125"]
   ceo --> cto["Teknologidirektør (CTO): 110"]
   ceo --> gruve["Gruvedirektør: 70"]
-  ceo --> coo["Driftsdirektør (COO): 57"]
+  ceo --> coo["Driftsdirektør (COO): 64"]
   ceo --> cfo["Finansdirektør (CFO): 47"]
-  ceo --> rektor["Rector magnificus: 41"]
+  ceo --> rektor["Rector magnificus: 47"]
   ceo --> chro["Personaldirektør (CHRO): 36"]
   ceo --> hoff["Hoffmarskalk: 31"]
   ceo --> sport["Sportssjef: 30"]
-  ceo --> andre["16 andre ledere: 214"]
+  ceo --> andre["16 andre ledere: 224"]
 ```
 
 ### Lederne under administrerende direktør
@@ -107,9 +107,9 @@ flowchart LR
 | Oldermann | 125 | 56 | Bergmester, Havnefogd, Grovsmed, Boktrykker, Husholderske, Laugsmester, Skipper |
 | Teknologidirektør (CTO) | 110 | 24 | Chief AI Officer (CAIO), Sikkerhetsdirektør (CISO), Utviklingssjef, Plattformsjef, Distinguished Engineer |
 | Gruvedirektør | 70 | 10 | Sjefsgeolog, Gruvesjef, Sjef for sjeldne jordarter, Oppredningssjef, Batterimineralsjef |
-| Driftsdirektør (COO) | 57 | 8 | Ekspedisjonssjef, Mellomleder, Vaktmester, Chauffør, Resepsjonist, Direksjonssekretær |
+| Driftsdirektør (COO) | 64 | 8 | Ekspedisjonssjef, Mellomleder, Vaktmester, Chauffør, Resepsjonist, Direksjonssekretær |
 | Finansdirektør (CFO) | 47 | 15 | Regnskapsfører, Controller, Kapitalforvalter, Sjeføkonom, Skattefut, Myntmester |
-| Rector magnificus | 41 | 18 | Dekan, Prorektor, Bibliotekar, Første opponent, Evig student |
+| Rector magnificus | 47 | 18 | Dekan, Prorektor, Bibliotekar, Første opponent, Evig student, og Filosof under Dekan |
 | Personaldirektør (CHRO) | 36 | 7 | Personalsjef, Chief Happiness Officer, Evil Director of Human Resources, Kontorkatt, Kontorplante |
 | Hoffmarskalk | 31 | 18 | Dirigent, Hoffnarr, Trubadur, Livlege, Stallmester, Kammerherre, Amtmann |
 | Sportssjef | 30 | 14 | Lagkaptein, Lagets lege, Personlig trener, Upersonlig trener, Mekaniker i følgebilen |
@@ -118,15 +118,15 @@ flowchart LR
 | Markedsdirektør (CMO) | 23 | 18 | Thought leader, Tankeleder, Growth Hacker, Evangelist, Selger |
 | Juridisk direktør (CLO) | 21 | 12 | Advokat, Sakfører, Sorenskriver, Personvernombud, Compliance-direktør |
 | Pointy-Haired Boss | 20 | 11 | Engineer, Intern, Consultant (overpriset), Head of Marketing (rotte) |
-| Chef de cuisine | 16 | 6 | Souschef, Chef, Sommelier, Maître d'hôtel, Kaffekoker |
+| Chef de cuisine | 20 | 6 | Souschef, Chef, Sommelier, Maître d'hôtel, Kaffekoker |
 | Ansvarlig redaktør | 12 | 10 | Avismann, Sykkelreparatør, Oljesjeik, Ornitolog, Racerfører |
+| Rådgiver | 12 | 6 | Rådgiver (innleid), Seniorrådgiver, Spesialrådgiver, Utredningsleder, Besserwisser, Rådgiverens rådgiver |
 | Høvding | 11 | 11 | Sachem, Sagamore, Krigshøvding, Fredshøvding, Stifinner |
 | Risikodirektør (CRO) | 10 | 9 | Hufsa, Dommedagsprofet, Bekymringsansvarlig, Varsler |
 | Overdirektør | 9 | 4 | Direktør (fungerende), Direktør (uten portefølje), Underdirektør, Disponent |
 | People and Operations | 8 | 8 | Chief of Staff, Head of People, People Partner, Onboarding-ansvarlig, Offboarding-ansvarlig |
 | Visekonsernsjef | 8 | 5 | Konsernsjef (i permisjon), Konstituert nestleder, Bærekraftsdirektør, Transformasjonsdirektør |
 | Chief Vision Officer | 6 | 6 | Chief Synergy Officer, Senior Vice President of Buzzwords, Direktør for direktører |
-| Rådgiver | 6 | 5 | Rådgiver (innleid), Seniorrådgiver, Spesialrådgiver, Utredningsleder, Rådgiverens rådgiver |
 | Produktdirektør (CPO) | 6 | 3 | Senior produktsjef, Veikartansvarlig, Kravspesifikatør |
 | Supreme Ruler, Dogbert's New Ruling Class | 4 | 4 | Network Administrator (hund), Tech Support (hund) |
 
@@ -213,9 +213,9 @@ Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet so
 
 ### Forbindelser på tvers
 
-De stiplede linjene kommer fra tre kilder. Alle 226 som er definert, tegnes. En linje som treffer en forbindelse som finnes fra før, eller går fra en tittel til den selv, ville falt bort.
+De stiplede linjene kommer fra tre kilder. Av 232 som er definert, tegnes 231. Den siste faller bort fordi den treffer en forbindelse som finnes fra før, eller går fra en tittel til den selv.
 
-**59 par som er valgt for hånd.** Noen av dem:
+**65 par som er valgt for hånd.** Noen av dem:
 
 | Fra | Til |
 |---|---|
