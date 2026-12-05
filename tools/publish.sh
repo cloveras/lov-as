@@ -1,6 +1,6 @@
 #!/bin/sh
 # Copy files from site/ to the web host, then check that løv.net serves the same bytes.
-#   tools/publish.sh index.html org.html    upload these (names as in site/) and check them
+#   tools/publish.sh index.html en/org.html upload these (paths as in site/) and check them
 #   tools/publish.sh                        upload nothing, check every file in site/ against løv.net
 # The ssh target (user@host) is in .publish-host, which git ignores: it must never be committed.
 set -eu
@@ -17,11 +17,12 @@ if [ $# -gt 0 ]; then
       [ "$(ssh -o BatchMode=yes -o ConnectTimeout=15 "$host" "cat www-lov/$f" | sum)" = "$(git show "origin/main:site/$f" | sum)" ] || echo "note: the server's $f differs from origin/main"
     fi
   done
-  (cd site && scp -q -o BatchMode=yes -o ConnectTimeout=15 "$@" "$host:www-lov/")
+  ssh -o BatchMode=yes -o ConnectTimeout=15 "$host" "mkdir -p www-lov/en"
+  for f; do scp -q -o BatchMode=yes -o ConnectTimeout=15 "site/$f" "$host:www-lov/$f"; done # one by one, so en/index.html lands in en/ and not on the front page
   sleep 10
   files="$*"
 else
-  files=$(cd site && ls -A)
+  files=$(cd site && find . -type f | sed 's|^\./||' | sort)
 fi
 
 bad=0

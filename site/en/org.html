@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Løv AS · Organisation</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  /* Frame, light, grain and link styles are the same as index.html. Here the light and the grain lie on top of the WebGL scene. */
+  @property --x { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
+  @property --y { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
+  @property --mx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+  @property --my { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  body::before, html::before, body::after {
+    content: "";
+    position: fixed;
+    inset: 12px; /* the 12px of pure black left around this panel is the frame */
+    z-index: 2;
+    pointer-events: none;
+  }
+  body::before {
+    background:
+      radial-gradient(60vmax 45vmax at var(--x) var(--y), rgba(255, 255, 255, 0.04), transparent 70%),
+      radial-gradient(80vmax 60vmax at calc(100% - var(--x)) calc(100% - var(--y)), rgba(255, 255, 255, 0.016), transparent 70%);
+    animation: drift 90s ease-in-out infinite alternate;
+    transition: opacity 1.4s ease;
+  }
+  html::before {
+    background: radial-gradient(60vmax 45vmax at var(--mx) var(--my), rgba(255, 255, 255, 0.04), transparent 70%);
+    opacity: 0;
+    transition: opacity 1.4s ease, --mx 1.1s cubic-bezier(.2, .8, .2, 1), --my 1.1s cubic-bezier(.2, .8, .2, 1);
+  }
+  html.pointer::before { opacity: 1; }
+  html.pointer body::before { opacity: 0; }
+  @keyframes drift {
+    25%  { --x: 70%; --y: 30%; }
+    50%  { --x: 60%; --y: 75%; }
+    75%  { --x: 25%; --y: 65%; }
+    100% { --x: 40%; --y: 25%; }
+  }
+  body::after {
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* The scene fills the panel inside the frame; the titles are drawn on a flat canvas above it. */
+  #stage, #labels {
+    position: fixed;
+    inset: 12px;
+    width: calc(100% - 24px);
+    height: calc(100% - 24px);
+    animation: in 2.5s ease-out both;
+  }
+  #stage { z-index: 1; touch-action: none; cursor: grab; overflow: hidden; }
+  #stage:active { cursor: grabbing; }
+  #labels { z-index: 3; pointer-events: none; }
+  #tip {
+    position: fixed;
+    z-index: 5;
+    display: none;
+    max-width: 270px;
+    padding: 9px 12px 10px;
+    pointer-events: none;
+    background: rgba(0, 0, 0, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  #tip small {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.45);
+  }
+  /* The search box borrows the look of the box with the chosen title, and sits at the top, clear of a phone's keyboard. */
+  #find, #picture {
+    position: fixed;
+    z-index: 6;
+    top: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(300px, calc(100vw - 56px));
+    background: rgba(0, 0, 0, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  #find[hidden], #picture[hidden], #face[hidden] { display: none; }
+  #find input, #find button, #picture button {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 9px 12px 10px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  #find input::placeholder { color: rgba(255, 255, 255, 0.35); }
+  #find input::-webkit-search-cancel-button { display: none; }
+  #find button, #find p, #picture button { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+  #find button, #picture button { padding: 7px 12px 8px; cursor: pointer; }
+  #find button.on, #find button:hover, #picture button:hover, #picture button:focus-visible { background: rgba(255, 255, 255, 0.12); }
+  #find small, #find p { font-size: 11px; color: rgba(255, 255, 255, 0.45); }
+  #find small { margin-left: 0.7em; }
+  #find p { margin: 0; padding: 7px 12px 8px; }
+  /* Visualiser: the box that asks for a picture, and the picture itself, round and grey like a ball, where the chosen title sits. */
+  #picture p { margin: 0; padding: 9px 12px 10px; color: rgba(255, 255, 255, 0.6); }
+  #face {
+    position: fixed;
+    z-index: 4;
+    left: 50%;
+    top: 50%;
+    width: min(38vw, 26vh, 200px);
+    height: auto;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.45), 0 0 60px rgba(255, 255, 255, 0.3), 0 0 140px rgba(255, 255, 255, 0.14); /* a glow in three layers: close and bright, then wide and faint, like the balls' own */
+    touch-action: none; /* dragged and pinched to crop the picture */
+    cursor: move;
+    animation: in 1.2s ease-out 1.1s both; /* comes forward as the camera arrives */
+  }
+  #hint, footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    z-index: 4;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.35);
+    pointer-events: none;
+  }
+  #hint { top: 36px; padding: 0 24px; animation: hint 11s ease-in-out 2s both; }
+  footer { bottom: 36px; animation: in 2s ease-out 0.5s both; }
+  footer a { pointer-events: auto; }
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+  }
+  a.quiet { text-decoration: none; } /* unmarked until hovered */
+  a:hover, a:focus-visible {
+    background: currentColor;
+    -webkit-text-fill-color: #000;
+    text-decoration: none;
+    outline: none;
+  }
+  /* Two icons, top right in the box of a chosen title: a picture for the title, and sharing. The box lets clicks through; the icons take them. */
+  #share, #portray {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: none;
+    padding: 10px 11px;
+    background: none;
+    border: 0;
+    color: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  #portray { right: 30px; }
+  #share svg, #portray svg { display: block; width: 14px; height: 14px; }
+  #share:hover, #share:focus-visible, #portray:hover, #portray:focus-visible { color: #fff; outline: none; }
+  #tip.shares #share, #tip.shares #portray { display: block; }
+  #tip.shares b { display: block; padding-right: 56px; }
+  @keyframes in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes hint { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } }
+  /* On a phone the box with the chosen title is read at arm's length: larger type, and nearly the full width. */
+  @media (max-width: 500px) {
+    #tip { max-width: calc(100vw - 56px); padding: 12px 16px 14px; font-size: 20px; line-height: 1.25; }
+    #tip small { margin-top: 6px; font-size: 13px; line-height: 1.4; }
+    #share, #portray { padding: 14px 16px; } /* a finger needs more to hit */
+    #portray { right: 44px; }
+    #share svg, #portray svg { width: 18px; height: 18px; }
+    #tip.shares b { padding-right: 84px; }
+    #find, #picture { width: calc(100vw - 56px); font-size: 18px; } /* 16 px or more also keeps iOS from zooming in on the field */
+    #find input { padding: 12px 16px 13px; }
+    #find button, #picture button { padding: 10px 16px 11px; font-size: 16px; }
+    #picture p { padding: 12px 16px 13px; font-size: 14px; line-height: 1.45; }
+    #find small { display: block; margin: 2px 0 0; font-size: 13px; }
+    #find p { padding: 10px 16px 11px; font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+    #hint { display: none; }
+  }
+</style>
+<script src="../stats.js"></script>
+</head>
+<body>
+<div id="stage" role="img" aria-label="Organisation chart for Løv AS: a network of titles in three dimensions"></div>
+<canvas id="labels"></canvas>
+<div id="picture" hidden><p></p><button type="button">Choose picture</button><input type="file" accept="image/*" hidden></div>
+<canvas id="face" width="512" height="512" hidden aria-hidden="true"></canvas>
+<div id="tip"><b></b><button id="portray" type="button" aria-label="Put a picture on the title" title="Put a picture on the title"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M8 8.2a3.1 3.1 0 1 0 0-6.2 3.1 3.1 0 0 0 0 6.2zM2.5 14.5c0-2.9 2.4-4.4 5.5-4.4s5.5 1.5 5.5 4.4"/></svg></button><button id="share" type="button" aria-label="Share a link to the title" title="Share a link to the title"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M8 10V1.5M5 4.5l3-3 3 3M5 7.5H2.5v7h11v-7H11"/></svg></button><small></small></div>
+<p id="hint"></p>
+<form id="find" role="search" hidden>
+  <input type="search" aria-label="Search for a title" placeholder="Search for a title" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+  <div id="hits"></div>
+</form>
+<footer><a class="quiet" href="./">Løv AS</a> · <a class="quiet" href="#" id="seek">Search</a> · <a class="quiet" href="#" id="see">Visualise</a> · <a class="quiet" href="privacy.html">Privacy</a> · <a class="quiet" id="lang" href="../org.html" hreflang="nb" lang="nb" title="Norsk">NO</a></footer>
+
+<script src="../graph3d.min.js"></script>
+<script>
+/* The organisation. One title per line; two spaces of indent = reports to the nearest line above
+   with less indent. Every title is fictional and must be unique, except those listed in SEVERAL below. */
+const ORG = `
+Owner
+  Driver
+  Spiritual adviser
+  Personal assistant
+  Tyrant
+    Spiritual adviser
+  The owner's nephew
+    Heir (incoming)
+  Owner (on paper)
+  Chair of the board
+    Personal assistant
+    Secretary
+    Chair of the board (incoming)
+    Deputy chair of the board (acting)
+    Board member (asleep)
+    Board member (awake)
+    Alternate member
+    Honorary member
+    Moderator
+    Minute-taker
+    Chief Executive Officer (CEO)
+      Director of Mining
+        Chief geologist
+          Geologist
+          Geologist
+          Geologist
+          Geologist
+          Geophysicist
+          Geochemist
+          Mineralogist
+          Prospector
+            Gold digger
+            Dowser
+            Rock collector (hobby)
+        Mine manager
+          Deputy chief
+          Shift supervisor (day)
+            Mineworker
+            Mineworker
+            Mineworker
+            Mineworker
+          Shift supervisor (night)
+            Mineworker
+            Mineworker
+            Mineworker
+            Mineworker
+          Shotfirer
+            Fuse holder
+          Drilling rig operator
+          Dump truck driver
+          Shaft hoist operator
+          Canary
+            Canary (temp)
+        Head of rare earths
+          Neodymium officer
+          Praseodymium officer
+          Dysprosium hunter
+          Terbium broker
+          Yttrium custodian
+          Scandium seller
+          Lanthanide bookkeeper
+          Fen Complex enthusiast
+          The only one who can spell praseodymium
+        Head of mineral processing
+          Metallurgist
+          Hydrometallurgist
+          Flotation operator
+          Crusher
+          Sifter
+          Smelter master
+        Head of battery minerals
+          Lithium optimist
+          Cobalt sceptic
+          Nickel broker
+          Graphite officer
+        Director of deep-sea minerals
+          Manganese nodule picker
+          ROV pilot
+          Seabed mapper
+        Licence hunter
+          Mineral rights manager
+          Landowner liaison
+          Consultation response writer
+        Geopolitical adviser
+          Head of Greenland
+          Tariff barrier guard
+          Analyst
+        Head of waste disposal
+          Sea tailings defender
+          Waste rock custodian
+          Tailings poet
+        Director of Asteroid Mining (incoming)
+      Driver
+      Mental coach
+      Personal assistant
+      People and Operations
+        Chief of Staff
+        Head of People
+        People Partner
+        People Operations Specialist
+        Talent Acquisition Lead
+        Onboarding officer
+        Offboarding officer
+        Analyst
+      Over-director
+        Director (acting)
+        Director (without portfolio)
+        Under-director
+          Under-director (interim)
+          Assistant under-director (on leave)
+        General manager
+          General manager (outgoing)
+          Under-manager
+          Deputy chief
+      Head of research (acting)
+        Senior researcher
+          Researcher
+          Researcher
+          Researcher
+        Senior researcher
+          Researcher
+          Researcher
+          Researcher
+        Senior researcher
+          Researcher
+          Researcher
+        Analyst
+        Physicist
+          Physicist (in theory)
+          Theoretical physicist
+          Experimental physicist (on trial)
+          Quantum physicist (present and not present)
+        Chemist
+          Lab technician
+          Alchemist (contractor)
+        Data scientist
+          Data engineer
+          Spreadsheet officer
+          Data scientist (on loan)
+      Sporting director
+        Mental coach
+        Mental coach
+        Team doctor
+          Orthopaedist
+          Orthopaedist
+          Orthopaedist
+        Personal trainer
+        Impersonal trainer
+        Soigneur
+        Coach (promoted)
+        Coach (relegated)
+        Team captain
+          Team captain (acting)
+          Lieutenant
+          Domestique
+            Water carrier
+          Lead-out man
+          Sprinter
+          Climber
+          Time trialist
+          Rouleur
+          Puncheur
+          Baroudeur
+          Lanterne rouge
+        Mechanic in the team car
+          Driver
+        Driver of the broom wagon
+        Feeder in the feed zone
+        Commissaire
+        Radio Tour
+      Deputy group CEO
+        Group CEO (on leave)
+        Assistant deputy group CEO
+        Interim deputy
+          Acting stand-in
+        Director of Sustainability
+        Director of Transformation
+          Change manager
+          Culture carrier
+      Chief Financial Officer (CFO)
+        Personal assistant
+        Chief economist
+          Head of calculations
+          Senior economist
+            Economist
+            Economist
+            Economist
+          Senior economist
+            Economist
+            Economist
+            Economist
+        Accountant
+          Assistant
+          Bookkeeper
+          Creative accountant
+        Treasurer
+          Treasurer (acting)
+        Controller
+          Pessimist
+          Analyst
+          Controller (temp)
+          Controller (in doubt)
+        Internal auditor
+          Pessimist
+          Internal auditor (furloughed)
+        Auditor (external, worried)
+        Asset manager
+          Asset manager (without portfolio)
+          Quant
+            Quant (on leave)
+          Senior analyst
+            Analyst
+            Analyst
+            Analyst
+            Junior analyst (on probation)
+            Analyst (temp)
+          Coupon clipper
+          Rentier
+        Tax bailiff
+          Misanthrope
+        Town treasurer
+        Customs clerk
+        Mint master
+          Mint assayer
+        Pawnbroker
+        Money changer
+        Accounting Troll
+      Chief Technology Officer (CTO)
+        Head of development
+          Overpresser
+            Oppressor
+              Keyboard presser
+              Button presser
+            Repressor
+            Impressor
+            Uppresser (promoted)
+            Depressor (relegated)
+          Project manager
+            Developer
+            Developer
+            Developer
+            Developer
+            Enveloper
+          Project manager
+            Developer
+            Developer
+            Developer
+            Consultant
+          Project manager
+            Developer
+            Developer
+            Consultant
+            Consultant
+        Chief AI Officer (CAIO)
+          Head of AI Safety
+            Red teamer
+            AI ethicist
+            Hallucination officer
+            Human in the loop
+          AI researcher
+            Evaluation engineer
+            Model trainer
+            Data labeller
+          Machine learning engineer
+            MLOps engineer
+            RAG architect
+            Vector database administrator
+            GPU buyer
+          Agent orchestrator
+            Agent (autonomous)
+            Agent (supervised)
+            Agent (awaiting approval)
+          LLM whisperer
+          Context engineer
+          Vibe coder
+          Chief Prompt Officer
+          Analyst
+        Chief Information Security Officer (CISO)
+          Security architect
+          Ethical hacker
+          Password officer
+        Distinguished Engineer
+          Principal Engineer
+          Staff Engineer
+            10x developer
+            0.1x developer
+        Head of platform
+          Site Reliability Engineer (on call)
+          DevOps engineer
+          Platform engineer
+          Kubernetes whisperer
+          Deputy chief
+          Chaos Gorilla
+            Chaos Monkey
+          Firefighter
+          Bottleneck
+          Scapegoat
+          Single Point of Failure
+          Rubber duck (adviser)
+        Product designer
+          UX researcher
+        Forward Deployed Engineer
+        Developer Advocate
+        Quantum computing engineer
+        Blockchain evangelist (retrained)
+        Director of Metaverse (discontinued)
+        Full-stack developer
+          Front-end developer
+          Back-end developer
+          Half-stack developer (part-time)
+        Technician
+          Technician (on call)
+          Service technician (on loan)
+        Chief architect
+          Assistant
+          Architect of architects
+        Scrum Master
+          Agile Coach
+          Product owner
+        Full-stack alchemist
+        Prompt engineer
+        Cloud officer
+        System administrator
+          Misanthrope
+          Head of turning it off and on again
+        Punch card operator
+        Telegraphist
+          Telegraphist (retired)
+        Switchboard lady
+        Preventer of Information Services
+        Production manager
+          Production unit no. 3 (charging)
+          Production unit no. 1
+          Production unit no. 2
+          Production unit no. 7
+          Production unit no. 12
+          Production unit no. 113 (temp)
+          Production unit (defective)
+      Chief Operating Officer (COO)
+        Analyst
+        Co-operative coordinator
+        Chauffeur
+          Driver
+          Driver
+          Driver
+          Driver
+            Driver's mate
+          Removal man
+        Director-general
+          Office manager
+            Deputy chief
+            Clerk
+            Clerk
+            Clerk
+            Clerk
+            Clerk
+            Clerk
+          Dispatch clerk
+          Bureau chief
+          Chief clerk
+        Middle manager
+          Project manager
+          Project manager
+          Middle manager (acting)
+          Middle manager (incoming)
+          Stresshead
+          Middle manager of middle managers
+          Assistant middle manager
+          Good-for-nothing
+            Idler
+            Layabout
+            Shirker
+            Lazybones
+            Flâneur
+              Boulevardier
+              Dandy
+              Fop
+              Bohemian
+              Bon vivant
+          Harum-scarum
+            Muddlehead
+            Scatterbrain
+            Flibbertigibbet
+            Slowcoach
+          Nincompoop
+            Tomfool
+            Nitwit
+            Butterfingers
+            Buffoon
+          Project manager
+            Project manager (outgoing)
+            Project owner
+            Project team member
+            Sub-project manager
+          Coordinator
+            Coordinator coordinator
+          Meeting chair
+            Yes-man
+            No-man
+            Brake block
+            Prompter
+            Note-taker
+            The one who is always on mute
+        Caretaker
+          Misanthrope
+          Caretaker (incoming)
+          Lift attendant
+          Pinsetter
+          He who knows where the key is
+          Porter
+          Stoker
+        Receptionist
+          Misanthrope
+          Receptionist (temp)
+        Executive secretary
+          Secretary
+          Secretary
+          Secretary
+          Mail opener
+      Chief Human Resources Officer (CHRO)
+        Secretary
+        Evil Director of Human Resources
+          Misanthrope
+          Misanthrope
+          Chief Bearer of Grudge (CBG)
+            Holder of the Negatives from Last Year's Christmas Party
+        Personnel manager
+          Deputy chief
+          Assistant
+          Personnel manager (temp)
+          Permanent employee (temporary)
+          Union rep
+            Union rep (acting)
+          Safety rep
+            Safety rep (on leave)
+          Temp
+            Temp (permanent)
+            The temp's temp
+          Trainee
+            Trainee (eighth year)
+            Unpaid trainee
+        Chief Happiness Officer
+          Optimist
+          Optimist
+          Optimist (with reservations)
+          Spiritual adviser
+          Mental coach
+          Coffee officer
+            Barista
+              Barista (temp)
+          Cake officer
+          Director of the Christmas Party
+            Director of the Christmas Party (acting)
+          Head of motivational posters
+        Employee of the Year 1987
+        Office cat
+          Office cat (temp)
+        Office plant
+      Chief Marketing Officer (CMO)
+        Optimist
+        Optimist
+        Optimist
+        Personal assistant
+        Analyst
+        Thought leader
+        Brand custodian
+          Assistant
+        Leader of thought
+          Leader of thought (incoming)
+        Evangelist
+        Storyteller
+        Growth Hacker
+        Ninja
+        Rock star
+        Guru
+        Influencer
+        Salesperson
+          Mental coach
+          Door-to-door salesman
+          Pedlar
+          Vacuum cleaner salesman
+          Encyclopaedia salesman
+          Used car salesman
+          Raffle ticket seller
+          Telemarketer (in the middle of dinner)
+        Town crier
+        Bill poster
+      Chief Product Officer (CPO)
+        Senior product manager
+          Product manager
+          Product manager
+          Product manager
+        Roadmap officer
+        Requirements specifier
+      Chief Innovation Officer (CINO)
+        Personal assistant
+        Optimist
+        Visionary
+          Visionary (incoming)
+        Innovation manager
+          Innovation lead
+            Innovation adviser
+            Innovation coordinator
+            Innovation ambassador
+          Innovation lead (acting)
+          Product and innovation officer
+          Strategy and innovation analyst
+          Innovation accountant
+        Head of Innovation
+          Head of Ideation
+            Idea maker
+            Idea crusher
+            Suggestion box custodian
+          Head of What's Next
+          Head of Blue Sky Thinking
+          Innovation Evangelist
+          Chief Imagination Officer
+        Digital transformation lead
+          Head of Digital Transformation
+          Digitalisation adviser
+          Cloud journey guide
+          Paperlessness officer
+          Agile transformation coach
+          Metaverse officer (reassigned)
+        Corporate Venture Lead
+          Venture Builder
+          Incubator manager
+            Intrapreneur
+            Founder (internal)
+          Accelerator manager
+          Unicorn keeper
+          Pivot officer
+        Business developer
+          Business undeveloper
+          Business modeller
+          Ecosystem architect
+          Value creation architect
+          Picker of low-hanging fruit
+          Benefits realisation officer
+        Service designer
+          Design Thinking facilitator
+            Custodian of sticky notes
+            Marker pen officer
+            Icebreaker
+          Customer journey mapper
+          Empathy mapper
+          User insight lead
+        Futures researcher
+          Futurist
+          Trendspotter
+          Scenario planner
+          Paradigm shift manager
+        Chief Disruption Officer
+          Disruptor
+          Disruptor (disrupted)
+          Moonshot captain
+          Head of failing fast
+        Head of the innovation lab
+          Hackathon general
+          Prototype builder
+          Pilot project manager (eternal)
+          Proof of Concept officer
+          Beanbag custodian
+          Table tennis officer
+          Whiteboard cleaner
+        Catalyst
+        Change agent
+        Opportunity space custodian
+        Thinker outside the box
+          Thinker inside the box
+        North Star custodian
+        OKR custodian
+        Lean sensei
+      Chief Investment Officer (CIO)
+        Personal assistant
+        Optimist
+        Managing Partner
+          General Partner
+            Venture Partner
+            Operating Partner
+            Partner (sleeping)
+            Entrepreneur in Residence
+            Principal
+              Associate
+                Analyst
+                Trainee (unpaid)
+          Limited Partner
+            Limited Partner (impatient)
+            Silent partner
+          Scout
+          Deal flow officer
+            Coffee meeting booker
+            Broker of warm introductions
+        Angel investor
+          Super angel
+          Archangel
+          Guardian angel
+          Business angel
+          Angel (fallen)
+        Seed investor
+          Pre-seed investor
+            Pre-pre-seed investor
+          Rich uncle
+          Friend, family or fool
+          Crowdfunder
+        Fund manager
+          Fund-of-funds manager
+            Fund-of-funds-of-funds manager
+          Capital caller
+          Custodian of dry powder
+          Recipient of carried interest
+        Due diligence lead
+          Keeper of the data room
+          Valuer
+            Valuer (optimistic)
+            Writer-down
+          Term sheet author
+          Negotiator of liquidation preferences
+          Dilution officer
+          Cap table custodian
+        Portfolio manager
+          Board observer
+          Burn rate monitor
+          Runway calculator
+          Founder (promising)
+            Co-founder (technical)
+            Co-founder (diluted)
+            First employee
+            Trainee with options
+          Serial founder (fourth attempt)
+            Chief Everything Officer
+            Pivoter
+            Head of growth (pre-product)
+          Solo founder
+            The solo founder's partner
+            Office dog
+          Founder (in stealth)
+            Employee (secret)
+          CEO of a unicorn (incoming)
+            Head of Hypergrowth
+            Vibe Manager
+          CEO of a zombie company
+            Last employee
+          Founder (burnt out)
+        Exit officer
+          IPO lead
+          Acquisition suitor
+          Bridge lender
+          Secondary seller
+          Writer-off
+        Pitch coach
+          Elevator pitcher
+          Slide designer
+          Hockey stick drawer
+          TAM calculator
+          Demo day compère
+        Ecosystem builder
+          Mentor
+          Mentor (unsolicited)
+          Adviser (for equity)
+          Networker
+          Panellist
+          Podcast host
+          LinkedIn prophet
+          Startup evangelist
+          Startup hub manager
+          Meetup organiser
+          Pizza and beer officer
+      Director of Property
+        Property holder
+          Building owner
+            Landlord
+            Janitor
+            Yard boy
+            Tenant (given notice)
+          Landowner
+            Ground lessor
+            Land speculator
+            Neighbour (in dispute)
+          Estate owner
+            Landed proprietor
+            Tenant farmer
+            Forest owner
+              Arborist
+              Forest ranger
+              Tree surgeon (unqualified)
+        Architect
+          Landscape architect
+          Interior architect
+          Town planner
+          Architect of castles in the air
+          Architect (no commissions)
+        Property developer
+          Building contractor
+          Master builder
+          Surveyor
+        Estate agent
+          Estate agent (optimistic)
+          Home stager
+          Viewing host
+      Chief Legal Officer (CLO)
+        Lawyer
+          Devil's advocate
+          Trainee lawyer
+          Jurist
+          Jurist
+          Jurist
+          Jurist
+        Secretary
+        Pessimist
+        Solicitor
+        Patent agent
+        District judge
+        Lawspeaker
+        Procurator
+        Scrivener
+        Notarius publicus
+        Data protection officer
+          Jurist
+        Director of Compliance
+          Compliance Officer
+            Compliance Officer (on leave)
+      Chief Risk Officer (CRO)
+        Pessimist
+        Pessimist
+        Pessimist
+        Spiritual adviser
+        Analyst
+        The Groke
+          The Groke (temp)
+        Doomsday prophet
+        Worry officer
+        Whistleblower
+      Chief Vision Officer
+        Optimist
+        Personal assistant
+        Chief Synergy Officer
+        Senior Vice President of Buzzwords
+        Director of directors
+        Group director of miscellaneous
+      Pointy-Haired Boss
+        Engineer
+        Senior Engineer (coffee)
+        Intern
+        Tech Writer
+        Secretary (bitter)
+        Consultant (overpriced)
+          Elbonian Consultant
+          Management consultant
+            Senior consultant
+              Consultant
+              Consultant
+              Consultant
+              Consultant
+            Junior consultant
+        Company Bungee Boss
+        Head of Marketing (rat)
+        World's Smartest Garbage Man
+        Induhvidual
+        Prince of Insufficient Light
+          Director of Heck
+      Supreme Ruler, Dogbert's New Ruling Class
+        Member of the New Ruling Class
+        Saint, Exorcist of the Demons of Stupidity
+        Network Administrator (dog)
+        Tech Support (dog)
+      Editor-in-chief
+        Newspaperman
+        Bicycle repairman
+          Inventor
+        Optimist and early bird
+        Pessimist and night owl
+        Oil sheikh
+          Driver and gorilla
+        Ornithologist
+        Racing driver
+        Widow
+        Village eccentric
+        Printer's devil
+      Ambassadeur extraordinaire et plénipotentiaire
+        Ministre plénipotentiaire
+          Conseiller d'ambassade
+            Premier secrétaire
+              Deuxième secrétaire
+                Troisième secrétaire
+        Chargé d'affaires
+          Chargé d'affaires ad interim
+        Envoyé extraordinaire
+        Attaché culturel
+        Attaché militaire
+        Attaché de presse
+        Consul général
+          Vice-consul
+          Consul honoraire
+        Chef du protocole
+          Introducteur des ambassadeurs
+        Doyen du corps diplomatique
+        Nonce apostolique
+        Chancelier
+        Courrier de cabinet
+        Plénipotentiaire sans portefeuille
+        Ambassador
+          Ambassador (ad interim)
+          Minister counsellor
+          Embassy counsellor
+          Legation counsellor
+          Diplomat
+          Aspirant
+          Aspirant (aspiring)
+          Special envoy
+          Consul general (career)
+            Consul (honorary)
+      Chief Events Officer (CEvO)
+        Executive Vice President of Party
+          Senior Vice President of Pre-drinks
+            Vice President of Warming Up
+            Pre-drinks host
+            Pre-drinks host (reluctant)
+            Playlist officer
+          Senior Vice President of Afterparty
+            Vice President of Just One More
+            Afterparty host
+            Neighbour (banging on the wall)
+            Last one home
+          Senior Vice President of the Morning After
+            Vice President of Regret
+            Brunch officer
+            Painkiller officer
+        Executive Vice President of Dance Floor
+          Senior Vice President of Dance
+            Choreographer
+            Dancing master
+            Dancer
+            Dancer (reluctant)
+            Go-go dancer
+            Limbo dancer
+            Line dancer
+            Conga line leader
+            Wallflower
+            Air guitarist
+          Senior Vice President of Music
+            DJ
+              DJ (no requests)
+              DJ (uncle with a playlist)
+            Bandleader
+              Vocalist
+              Backing singer
+              Accordionist
+              Saxophonist (unsolicited)
+            Karaoke host
+              Karaoke singer (overconfident)
+            Singalong leader
+        Executive Vice President of Bar
+          Senior Vice President of Drinks
+            Bar manager
+              Bartender
+              Bartender (temp)
+              Mixologist
+              Sommelier (self-appointed)
+              Ice cube officer
+            Vice President of Champagne
+              Sabreur
+            Punch bowl officer
+          Senior Vice President of Midnight Snacks
+            Vice President of Crisps
+            Sausage griller
+            Almond ring cake baker
+        Executive Vice President of Atmosphere
+          Senior Vice President of Confetti
+            Vice President of Balloons
+              Balloon blower
+            Decorating committee
+            Streamer thrower
+            Pyrotechnician
+            Smoke machine operator
+            Disco ball officer
+          Senior Vice President of Entertainment
+            Toastmaster
+              Toastmaster (involuntary)
+            Compère
+            Magician
+            Clown
+            Quizmaster
+            Bingo caller
+            Speaker (too long)
+            Speaker (unprepared)
+            Author of a song with home-made lyrics
+        Executive Vice President of Guests
+          Senior Vice President of the Guest List
+            Invitations officer
+            Seating planner
+            Guest of honour
+            Guest
+            Guest (uninvited)
+            Guest (plus one)
+            Dinner partner
+          Senior Vice President of Door
+            Bouncer
+              Bouncer (strict)
+            Cloakroom attendant
+            Taxi booker
+          Senior Vice President of Clearing Up
+            Vice President of Empties
+            Bottle deposit officer
+            Finder of forgotten jackets
+        Head of the party committee
+          Member of the party committee (signed up by others)
+        Wedding planner
+        Russ president
+        Party photographer
+        Event coordinator
+      Chef de cuisine
+        Sous-chef
+          Sous-chef (incoming)
+          Chef de partie
+            Commis
+          Saucier
+          Pâtissier
+          Poissonnier
+          Rôtisseur
+          Garde-manger
+        Chef
+        Plongeur
+        Sommelier
+          Wine waiter
+          Beer sommelier
+          Water sommelier
+          Cellar master
+        Maître d'hôtel
+          Head waiter
+          Open-sandwich maker
+        Coffee maker
+      Chieftain
+        Chieftain (incoming)
+        Sachem
+        Sagamore
+        War chief
+        Peace chief
+        Clan mother
+        Wampum keeper
+        Speaker at the council fire
+        Medicine man
+        Pathfinder
+        The last of the Mohicans
+      Alderman
+        Alderman (emeritus)
+        Master of mines
+          Overman
+          Hewer
+          Miner
+          Powder maker
+          Saltpetre boiler
+          Potash burner
+          Salt boiler
+          Blubber boiler
+        Harbour master
+          Docker
+          Coal heaver
+          Ferryman
+          Wherryman
+          Lock keeper
+          Bridge keeper
+          Toll keeper
+          Fish grader
+          Weigher and measurer
+          Whaler
+            Harpooner
+          Sealer
+          Trapper
+            Fur hunter
+          Shipowner
+            Part shipowner
+            Shipbroker
+            Charterer
+            Ship chandler
+          Fisherman
+            Seine boss
+            Baiter
+            Inshore fisherman
+            Fishmonger
+            Angler (no catch)
+        Blacksmith
+          Farrier
+          Locksmith
+          Coppersmith
+          Tinsmith
+          Tinker
+          Knife grinder
+        Printer
+          Hand compositor
+          Typographer
+          Bookbinder
+          Copyist
+          Stenographer
+          Typist
+          Telephonist
+        Housekeeper
+          Parlourmaid
+          Maidservant
+          Nursemaid
+          Governess
+          Cook
+          Dairymaid
+          Milkman
+          Iceman
+          Errand boy
+        Churchwarden
+          Spiritual adviser
+          Organ blower
+          Precentor
+          Professional mourner
+        Miller
+        Crofter
+          Lodger
+        Brush maker
+        Basket maker
+        Needle maker
+        Trimmings maker
+        Button maker
+        Spinning-wheel turner
+        Guild master
+          Journeyman
+            Apprentice
+              Apprentice boy
+          Unskilled
+          Unskilled (certified)
+        Cooper
+        Wheelwright
+        Saddler
+        Tanner
+        Fellmonger
+        Furrier
+        Pewterer
+        Brass founder
+        Chandler
+        Ropemaker
+        Sailmaker
+        Gunsmith
+        Sword cutler
+        Hatter
+        Wigmaker
+        Barber-surgeon
+          Bloodletter
+          Leech keeper
+        Charcoal burner
+        Tar burner
+        Ice cutter
+        Log driver
+        Timber marker
+        Navvy
+        Lamplighter
+          Lamp trimmer
+        Watchman
+          Tower watchman
+          Knocker-up
+        Night soil man
+          Night soil man (daytime)
+        Knacker
+          Rat catcher
+        Executioner
+        Sexton
+        Bell ringer
+        Gravedigger
+        Posting master
+          Carter
+          Coachman
+          Stable hand
+        Mail carrier
+        Harbour pilot
+        Skipper
+          Submarine captain
+          Mate
+          Able seaman
+          Ordinary seaman
+          Helmsman
+        Lighthouse keeper
+          Lighthouse keeper (automated)
+        Milkmaid
+        Herdsman
+          Sheep shearer
+        Farmhand
+        Midwife
+        Wet nurse
+      Rector magnificus
+        Secretary
+        Class monitor
+        Pro-rector
+        University director
+          Assistant
+        Dean
+          Dean (interim)
+          Vice-dean
+          Professor
+            Professor (on sabbatical)
+            Professor emeritus
+            Professor II
+            Professor ordinarius
+            Professor extraordinarius
+            Professor honoris causa
+            Professor of applied opinion
+            Professor of useless subjects
+            Associate professor
+              Amanuensis
+              University lecturer
+                Itinerant schoolteacher
+            Postdoc
+            PhD fellow
+              PhD fellow (on leave)
+              Research assistant
+          Docent
+          Privatdozent
+          Philosopher
+            Stoic
+            Cynic
+            Sceptic
+            Sophist
+            Amateur philosopher
+        Doctor philosophiae
+        Doctor honoris causa
+        Magister artium
+        Baccalaureus
+        Eternal student
+        Librarian
+          Assistant
+        Beadle
+        First opponent
+        Second opponent
+        Opponent ex auditorio
+        External examiner
+        Guest lecturer
+        Nobel laureate (incoming)
+      Marshal of the Court
+        Conductor
+          Concertmaster
+          Second violinist
+          Triangle player (temp)
+          Page turner
+        Chamberlain
+        Lady-in-waiting
+        Court jester
+          Court jester (temp)
+          Humorist
+        Master of ceremonies
+        Master of the Horse
+          Horse whisperer
+        Cupbearer
+        Personal physician
+          Orthopaedist
+          Matron
+        Bodyguard
+        Herald
+        Skald
+        Troubadour
+          Fiddler
+          Organ grinder
+        Seneschal
+        Stadtholder
+        District governor
+        Feudal lord
+          Squire
+        Bailiff
+          Rural sheriff
+        County governor
+      Adviser
+        Adviser (contractor)
+        Senior adviser
+        Special adviser
+        The adviser's adviser
+        Know-it-all
+          Self-appointed expert
+          Pundit
+          Grumbler
+          Hair-splitter
+          Pedant
+        Head of inquiries
+          Report writer
+`;
+
+/* Dotted-line reporting: how many extra, informal connections each of these has across the house. */
+const DOTTED_HUBS = {
+  "Coffee officer": 30,
+  "The Groke": 28,
+  "He who knows where the key is": 14,
+  "Middle manager": 12,
+  "Evil Director of Human Resources": 10,
+  "Chief Financial Officer (CFO)": 10,
+  "Adviser": 8,
+  "Whistleblower": 6,
+  "Court jester": 5,
+  "The owner's nephew": 4,
+};
+const DOTTED_PAIRS = [
+  ["Chef", "Sous-chef"],
+  ["Coffee maker", "Coffee officer"],
+  ["Office cat", "Head of Marketing (rat)"],
+  ["Executioner", "Evil Director of Human Resources"],
+  ["The last of the Mohicans", "Eternal student"],
+  ["Accounting Troll", "Creative accountant"],
+  ["Bicycle repairman", "Full-stack alchemist"],
+  ["Chargé d'affaires", "Interim deputy"],
+  ["Punch card operator", "Professor emeritus"],
+  ["Sommelier", "Director of the Christmas Party"],
+  ["Pessimist and night owl", "Doomsday prophet"],
+  ["Optimist and early bird", "Chief Happiness Officer"],
+  ["Sporting director", "Bicycle repairman"],
+  ["Water carrier", "Coffee officer"],
+  ["Tyrant", "Evil Director of Human Resources"],
+  ["Submarine captain", "The Groke"],
+  ["Prompter", "The one who is always on mute"],
+  ["Lanterne rouge", "Eternal student"],  ["Optimist", "Pessimist"],
+  ["Misanthrope", "Chief Happiness Officer"],
+  ["Mental coach", "Spiritual adviser"],
+  ["Orthopaedist", "Team captain"],
+  ["Jurist", "Whistleblower"],
+  ["Senior economist", "Creative accountant"],
+  ["Senior researcher", "Nobel laureate (incoming)"],
+  ["Developer", "Prompt engineer"],
+  ["Consultant", "Adviser (contractor)"],
+  ["Driver", "Racing driver"],
+  ["Personal assistant", "He who knows where the key is"],
+  ["Clerk", "Office plant"],
+  ["Secretary", "Scrivener"],
+  ["Researcher", "Eternal student"],
+  ["Economist", "Pawnbroker"],
+  ["Director of Mining", "Master of mines"],
+  ["Mineworker", "Miner"],
+  ["Shotfirer", "Powder maker"],
+  ["Canary", "Whistleblower"],
+  ["Canary", "Office cat"],
+  ["Head of rare earths", "GPU buyer"],
+  ["Director of deep-sea minerals", "Submarine captain"],
+  ["Geopolitical adviser", "Ambassadeur extraordinaire et plénipotentiaire"],
+  ["Licence hunter", "Lawyer"],
+  ["Lithium optimist", "Optimist"],
+  ["Cobalt sceptic", "Pessimist"],
+  ["Head of waste disposal", "Worry officer"],
+  ["Gold digger", "Growth Hacker"],
+  ["Smelter master", "Blacksmith"],
+  ["Deputy chief", "Sous-chef"],
+  ["Oppressor", "Tyrant"],
+  ["Keyboard presser", "Typist"],
+  ["Chaos Monkey", "Site Reliability Engineer (on call)"],
+  ["Scapegoat", "Pointy-Haired Boss"],
+  ["Yes-man", "Pointy-Haired Boss"],
+  ["Director of Compliance", "Whistleblower"],
+  ["Owner (on paper)", "Creative accountant"],
+  ["Consul (honorary)", "Consul honoraire"],
+  ["Diplomat", "Geopolitical adviser"],
+  ["Chief Product Officer (CPO)", "Product owner"],
+  ["Head of calculations", "Creative accountant"],
+  ["Driver's mate", "Mechanic in the team car"],
+  ["Philosopher", "Eternal student"],
+  ["Sceptic", "Cobalt sceptic"],
+  ["Good-for-nothing", "Office plant"],
+  ["Grumbler", "Lawyer"],
+  ["Know-it-all", "Leader of thought"],
+  ["Chief Innovation Officer (CINO)", "Chief Vision Officer"],
+  ["Head of Innovation", "Innovation manager"],
+  ["Digital transformation lead", "Director of Transformation"],
+  ["Innovation Evangelist", "Evangelist"],
+  ["Idea crusher", "Chief Financial Officer (CFO)"],
+  ["Futures researcher", "Doomsday prophet"],
+  ["Disruptor", "Blockchain evangelist (retrained)"],
+  ["Unicorn keeper", "Master of the Horse"],
+  ["Service designer", "Product designer"],
+  ["Agile transformation coach", "Agile Coach"],
+  ["Thinker outside the box", "Thought leader"],
+  ["Chief Investment Officer (CIO)", "Asset manager"],
+  ["Managing Partner", "Corporate Venture Lead"],
+  ["Rich uncle", "The owner's nephew"],
+  ["Guardian angel", "Spiritual adviser"],
+  ["CEO of a unicorn (incoming)", "Unicorn keeper"],
+  ["Founder (promising)", "Founder (internal)"],
+  ["Pivoter", "Pivot officer"],
+  ["Writer-down", "Creative accountant"],
+  ["Term sheet author", "Lawyer"],
+  ["Startup evangelist", "Innovation Evangelist"],
+  ["LinkedIn prophet", "Thought leader"],
+  ["Office dog", "Office cat"],
+  ["Mentor (unsolicited)", "Know-it-all"],
+  ["Holder of the Negatives from Last Year's Christmas Party", "Director of the Christmas Party"],
+  ["Chief Bearer of Grudge (CBG)", "Grumbler"],
+  ["Landowner", "Landowner liaison"],
+  ["Property holder", "Rentier"],
+  ["Architect", "Chief architect"],
+  ["Architect of castles in the air", "Chief Vision Officer"],
+  ["Land speculator", "Chief Investment Officer (CIO)"],
+  ["Shipowner", "Skipper"],
+  ["Arborist", "Timber marker"],
+  ["Fisherman", "Chef de cuisine"],
+  ["Chief Events Officer (CEvO)", "Director of the Christmas Party"],
+  ["Toastmaster", "Master of ceremonies"],
+  ["Bar manager", "Cupbearer"],
+  ["Clown", "Court jester"],
+  ["Bandleader", "Troubadour"],
+  ["Almond ring cake baker", "Cake officer"],
+  ["Party photographer", "Holder of the Negatives from Last Year's Christmas Party"],
+  ["Neighbour (banging on the wall)", "Neighbour (in dispute)"],
+  ["Event coordinator", "Meetup organiser"],
+  ["Senior Vice President of Midnight Snacks", "Chef de cuisine"],
+  ["Senior Vice President of the Morning After", "Personal physician"],
+  ["Vice President of Regret", "Chief Bearer of Grudge (CBG)"],
+];
+/* Titles that several people hold. */
+const SEVERAL = new Set([
+  "Analyst", "Developer", "Consultant", "Project manager", "Clerk",
+  "Economist", "Senior economist", "Researcher", "Senior researcher", "Jurist",
+  "Assistant", "Secretary", "Personal assistant", "Mental coach", "Spiritual adviser",
+  "Optimist", "Pessimist", "Misanthrope", "Orthopaedist", "Driver",
+  "Geologist", "Mineworker", "Deputy chief", "Product manager",
+]);
+const RANDOM_DOTTED = 40;
+
+(() => {
+  const tip = document.getElementById("tip"), stage = document.getElementById("stage");
+  if (!window.G3) { location.replace("org-2d.html"); return; }
+  const { ForceGraph3D, UnrealBloomPass, THREE, forceX, forceY, forceZ, forceCollide } = G3;
+  // A device that asks for reduced motion gets a still chart, and a link in the footer that turns motion on in this browser.
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let wants = false;
+  try { wants = localStorage.lovMotion === "1"; } catch (e) {} // ponytail: no storage (private mode), no switch
+  const reduce = still && !wants;
+  // org.html?debug prints what the page is doing in the corner, for a device that cannot be inspected.
+  const dbg = location.search.includes("debug") && document.body.appendChild(Object.assign(document.createElement("pre"),
+    { style: "position:fixed;top:8px;left:8px;right:8px;z-index:9;margin:0;font:11px/1.4 monospace;color:#fff;background:rgba(0,0,0,.6);pointer-events:none;white-space:pre-wrap" }));
+  let err = "";
+  if (dbg) addEventListener("error", e => { err = "\nERR " + e.message + " @" + e.lineno; dbg.textContent += err; });
+  const coarse = matchMedia("(pointer: coarse)").matches;
+
+  // ---- Build nodes and links from the text above ----
+  const nodes = [], links = [], byTitle = new Map(), stack = [], seen = new Set();
+  const key = (a, b) => a.id < b.id ? a.id + "|" + b.id : b.id + "|" + a.id;
+  function link(a, b, dotted) {
+    if (a === b || seen.has(key(a, b))) return null;
+    seen.add(key(a, b));
+    const l = { source: a.id, target: b.id, dotted };
+    links.push(l);
+    a.deg++; b.deg++; a.near.add(b); b.near.add(a);
+    return l;
+  }
+  for (const line of ORG.split("\n")) {
+    if (!line.trim()) continue;
+    const depth = line.search(/\S/) / 2, name = line.trim(), again = byTitle.has(name);
+    if (again && !SEVERAL.has(name)) throw new Error("Duplicate title: " + name);
+    const id = again ? name + " #" + nodes.length : name; // the id is unique, the name is what is shown
+    // b = brightness now, glow = a flash that decays; up = the link to the boss
+    const n = { id, name, deg: 0, boss: depth ? stack[depth - 1] : null, kids: [], near: new Set(), up: null, b: 0, glow: 0 };
+    if (depth && !n.boss) throw new Error("Bad indent at: " + id);
+    if (!again) byTitle.set(name, n);
+    nodes.push(n);
+    stack.length = depth; stack[depth] = n;
+    if (n.boss) { n.up = link(n.boss, n, false); n.boss.kids.push(n); }
+  }
+  const get = t => { const n = byTitle.get(t); if (!n) throw new Error("Unknown title: " + t); return n; };
+  const root = nodes[0];
+
+  // Seeded random numbers (mulberry32), so the dotted lines are the same on every visit.
+  let seed = 938636087;
+  const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const anyone = () => nodes[Math.floor(rnd() * nodes.length)];
+  DOTTED_PAIRS.forEach(([a, b]) => link(get(a), get(b), true));
+  Object.entries(DOTTED_HUBS).forEach(([t, count]) => { const hub = get(t); for (let i = 0; i < count; i++) link(hub, anyone(), true); });
+  for (let i = 0; i < RANDOM_DOTTED; i++) link(anyone(), anyone(), true);
+  const BIG = innerWidth < 500 ? 1.3 : 1; // a phone shows the cloud from further away, so the balls are larger there
+  nodes.forEach(n => {
+    n.r = (1.5 + Math.sqrt(n.deg) * 1.05) * BIG;
+    n.base = 0.1 + (Math.min(n.deg, 24) / 24) ** 0.6 * 0.75; // resting brightness: the well connected shine
+  });
+  root.base = 0.9;
+
+  // ---- Scene ----
+  let W = innerWidth - 24, H = innerHeight - 24, sink = 0; // sink: how far below the middle the chosen title is drawn, in pixels
+  let finger = coarse, hover = null, focus = null, lit = null, path = new Set(); // lit = the titles kept bright while one is hovered or chosen
+  const centre = () => hover || focus;
+  const linkLit = l => path.has(l) || (centre() && (l.source === centre() || l.target === centre()));
+  const BALL = new THREE.SphereGeometry(1, 20, 14), HIT = new THREE.SphereGeometry(1, 8, 6);
+  const UNSEEN = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+
+  let Graph;
+  try {
+    Graph = new ForceGraph3D(stage, { controlType: "trackball", rendererConfig: { antialias: true, alpha: false, powerPreference: "high-performance" } });
+  } catch (e) { location.replace("org-2d.html"); return; } // no WebGL: the flat chart still works
+  Graph.width(W).height(H).backgroundColor("#000000").showNavInfo(false)
+    .nodeLabel(() => "")
+    .nodeThreeObject(n => {
+      const ball = new THREE.Mesh(BALL, new THREE.MeshBasicMaterial({ color: 0x000000 }));
+      ball.scale.setScalar(n.r);
+      n.mat = ball.material; n.ball = ball;
+      // An unseen, larger ball around the small ones, so they can be hit with a pointer or a finger.
+      const hit = new THREE.Mesh(HIT, UNSEEN);
+      hit.scale.setScalar(Math.max(coarse ? 9 : 6, n.r + 2) / n.r);
+      ball.add(hit);
+      return ball;
+    })
+    .linkColor(l => lit ? (linkLit(l) ? "#ffffff" : "#141414") : l.dotted ? "#424242" : "#8c8c8c")
+    .linkOpacity(0.5)
+    .linkWidth(l => path.has(l) ? 0.8 : 0)
+    .linkDirectionalParticleWidth(3).linkDirectionalParticleSpeed(16.7 / 1100).linkDirectionalParticleResolution(8)
+    .linkDirectionalParticleColor(() => "#ffffff")
+    .onNodeHover(n => { hover = finger ? null : n || null; relight(); })
+    .onNodeClick(n => setFocus(n === focus ? null : n))
+    .onBackgroundClick(() => setFocus(null))
+    .onNodeDrag(() => { touched(); })
+    .onNodeDragEnd(n => { n.fx = n.fy = n.fz = undefined; rest(); })
+    .cooldownTime(reduce ? 0 : 25000).warmupTicks(reduce ? 300 : 0);
+
+  // Forces. Gravity is weaker across than down on a wide window and the other way on a tall one,
+  // so the cloud becomes a disc on a laptop and a column on a phone. It turns around the upright axis either way.
+  const ASPECT = W / H, G = 0.05;
+  Graph.d3Force("link").distance(l => l.dotted ? 120 : 34).strength(l => l.dotted ? 0.02 : 0.5);
+  Graph.d3Force("charge").strength(d => -(45 + Math.min(d.deg, 30) * 6)).distanceMax(480);
+  Graph.d3Force("collide", forceCollide(d => d.r + 3));
+  const FLAT = ASPECT > 1 ? [0.5, 1.3] : [0.9, 2];
+  Graph.d3Force("x", forceX(0).strength(G / ASPECT ** FLAT[0]));
+  Graph.d3Force("z", forceZ(0).strength(G / ASPECT ** FLAT[0]));
+  Graph.d3Force("y", forceY(0).strength(G * ASPECT ** FLAT[1]));
+  Graph.graphData({ nodes, links });
+
+  const BLOOM = innerWidth < 500 ? 0.4 : 0.7; // the glow is wider on a small screen, so it gets less strength there
+  const scene = Graph.scene(), cam = Graph.camera(), controls = Graph.controls(), Quat = cam.quaternion.constructor; // the bundle's THREE has no Quaternion of its own
+  scene.fog = new THREE.FogExp2(0x000000, 0.001);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), BLOOM, 0.5, 0);
+  Graph.postProcessingComposer().addPass(bloom);
+
+  // Dust: faint points far out, so the depth shows when the cloud turns.
+  const dustAt = [];
+  for (let i = 0; i < 1600; i++) {
+    const u = Math.random() * 2 - 1, a = Math.random() * 6.2832, d = 500 + Math.cbrt(Math.random()) * 1500, s = Math.sqrt(1 - u * u);
+    dustAt.push(d * s * Math.cos(a), d * u, d * s * Math.sin(a));
+  }
+  const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(dustAt, 3)),
+    new THREE.PointsMaterial({ color: 0x8a8a8a, size: 1.2 * Math.min(devicePixelRatio || 1, 2), sizeAttenuation: false, transparent: true, opacity: 0.28, depthWrite: false, fog: false }));
+  scene.add(dust);
+
+  // ---- Camera: turns slowly by itself, and keeps the whole cloud in view until the visitor takes over ----
+  // Trackball: the cloud can be rolled any way, over the top and on, as far as the visitor likes. "Up" rolls along with it,
+  // and the page's own turning and nodding go around that up, so they keep making sense after a roll.
+  controls.rotateSpeed = 3; controls.dynamicDampingFactor = 0.12; // a drag across the screen is about a half turn; let go and it glides to rest
+  controls.keys = ["", "", ""]; // no keys switch the drag to zoom or pan: letters are typed in the search box
+  controls.minDistance = 30; controls.maxDistance = 3200;
+  const TILT = ASPECT > 1 ? 0.5 : 0.14; // radians above the disc's plane
+  Graph.cameraPosition({ x: 0, y: 220 * Math.sin(TILT), z: 220 * Math.cos(TILT) }, { x: 0, y: 0, z: 0 });
+  let busy = false, autoFit = true, flightEnds = 0, restTimer = 0, homeR = 800; // homeR = the distance that last held the whole cloud
+  const hint = document.getElementById("hint");
+  function touched() { busy = true; autoFit = false; flight = null; clearTimeout(restTimer); hint.style.display = "none"; }
+  function rest() { clearTimeout(restTimer); restTimer = setTimeout(() => { busy = false; }, 3500); }
+  controls.addEventListener("start", touched);
+  // A finger leaves no pointer behind, but the library keeps the spot it last touched as hovered.
+  // That title would stay lit and the turning would stay off for good, so a touch never counts as hovering.
+  stage.addEventListener("pointerdown", e => { closeFind(); closePicture(); finger = e.pointerType === "touch"; if (finger && hover) { hover = null; relight(); } }, true);
+  stage.addEventListener("pointermove", e => { if (e.pointerType === "mouse") finger = false; }, true);
+  controls.addEventListener("end", rest);
+
+  // ---- Light: what is lit, pulses along the lines, a decree from the top ----
+  function relight() {
+    const c = centre();
+    lit = null; path = new Set();
+    if (c) { lit = new Set(c.near); lit.add(c); }
+    if (focus) for (let n = focus; n.boss; n = n.boss) { path.add(n.up); lit.add(n); lit.add(n.boss); }
+    Graph.linkColor(Graph.linkColor()).linkWidth(Graph.linkWidth());
+    stage.style.cursor = hover ? "pointer" : "";
+    showTip();
+  }
+  // A pulse takes TRAVEL ms to cross a line. The library moves pulses per frame, so the frame loop below sets the speed from the screen's own rate.
+  const TRAVEL = 1100, popping = new Set();
+  function pulse(n, flash) {
+    if (!n.up || document.hidden) return;
+    Graph.emitParticle(n.up);
+    setTimeout(() => { n.glow = Math.max(n.glow, flash); }, TRAVEL);
+  }
+  // A word from `from` travels down through everyone below, one level at a time.
+  function decree(from) {
+    from.glow = 1.4;
+    (function down(n, level) {
+      n.kids.forEach(k => { setTimeout(() => pulse(k, 0.9), level * TRAVEL); down(k, level + 1); });
+    })(from, 0);
+  }
+  if (!reduce) {
+    setInterval(() => { if (!lit) pulse(anyone(), 0.3); }, 140);
+    // Now and then one of the best connected titles pops: it swells and flashes, then settles. Only while nothing is hovered or chosen.
+    const hubs = [...nodes].sort((a, b) => b.deg - a.deg).slice(0, 60);
+    setInterval(() => {
+      const n = hubs[Math.floor(Math.random() * hubs.length)];
+      if (lit || document.hidden || n.pop) return;
+      n.pop = 1; popping.add(n); n.glow = Math.max(n.glow, 1);
+    }, 450);
+    setTimeout(() => { decree(root); setInterval(() => { if (!focus && !document.hidden) decree(root); }, 18000); }, 5000);
+  }
+
+  // A flight starts and ends at rest. The library's own starts at full speed, so the page moves the camera itself; with reduced motion it jumps.
+  let flight = null;
+  // upright: the flight also turns "up" back to the world's up, and swings round the target instead of cutting through the cloud.
+  function fly(to, at, upright) {
+    if (reduce) { if (upright) cam.up.set(0, 1, 0); Graph.cameraPosition(to, at, 0); return; }
+    flight = { from: cam.position.clone(), to: new THREE.Vector3(to.x, to.y, to.z), sees: controls.target.clone(), willSee: new THREE.Vector3(at.x, at.y, at.z), t0: performance.now() };
+    if (upright) {
+      const a = flight.from.clone().sub(flight.sees), b = flight.to.clone().sub(flight.willSee);
+      Object.assign(flight, { up: cam.up.clone().normalize(), right: new Quat().setFromUnitVectors(cam.up.clone().normalize(), new THREE.Vector3(0, 1, 0)), dir: a.clone().normalize(), turn: new Quat().setFromUnitVectors(a.clone().normalize(), b.clone().normalize()), r0: a.length(), r1: b.length() });
+    }
+  }
+  // Statistics (stats.js): which title is chosen and how, and which is shared. The values are what the reports show. Nothing is sent if Google's script is blocked.
+  const tell = (event, about) => window.gtag && gtag("event", event, about);
+  function setFocus(n, how = "tittel") {
+    focus = n; autoFit = false; hint.style.display = "none";
+    if (n) tell("select_content", { content_type: how, content_id: n.name });
+    if (n !== portrait) { portrait = null; shot = null; face.hidden = true; } // the picture belongs to the title it got
+    history.replaceState(null, "", n ? "#" + linkTo(n) : location.pathname + location.search); // the address follows the choice, without adding to the back button's list
+    relight();
+    if (n) {
+      // Fly in along the line of sight and stop where the title and those it is tied to fill the view; the camera then turns around it.
+      let reach = 0;
+      n.near.forEach(m => { reach = Math.max(reach, Math.hypot(m.x - n.x, m.y - n.y, m.z - n.z)); });
+      const half = cam.fov * Math.PI / 360, narrow = Math.min(Math.tan(half), Math.tan(half) * W / H); // the tighter of the two view angles
+      let d = Math.max(160, Math.min(700 / Math.min(1, W / H), reach * 0.75 / narrow + 40));
+      if (n === portrait) d = Math.max(160, H / 2 / Math.tan(half) * 34 / (face.offsetWidth * 0.8)); // near enough that the boss and those under come clear of the picture: a link is 34 long, and lands at 1.6 times the picture's radius
+      const o = cam.position.clone().sub(new THREE.Vector3(n.x, n.y, n.z)).normalize().multiplyScalar(d);
+      fly({ x: n.x + o.x, y: n.y + o.y, z: n.z + o.z }, { x: n.x, y: n.y, z: n.z });
+      if (!reduce) setTimeout(() => focus === n && decree(n), 700);
+    } else {
+      // Back out to where the whole cloud was in view, the right way up again after any roll: from the side the camera is on,
+      // at the height it starts at. Then let the camera frame it again.
+      const o = cam.position.clone().sub(controls.target), side = Math.hypot(o.x, o.z) > 1e-3 * o.length() ? Math.atan2(o.x, o.z) : 0;
+      fly({ x: homeR * Math.cos(TILT) * Math.sin(side), y: homeR * Math.sin(TILT), z: homeR * Math.cos(TILT) * Math.cos(side) }, { x: 0, y: 0, z: 0 }, true);
+      autoFit = true;
+    }
+    flightEnds = performance.now() + 1700;
+  }
+  addEventListener("keydown", e => {
+    if (e.key === "Escape") { if (!closeFind() && !closePicture() && focus) setFocus(null); }
+    else if (e.key === "/" && find.hidden) { e.preventDefault(); openFind(); }
+  });
+
+  // ---- Search: "Søk" in the footer, or the / key, opens a box at the top. Up to six titles match as you type, and choosing one flies there. ----
+  const find = document.getElementById("find"), ask = find.querySelector("input"), hits = document.getElementById("hits");
+  const plain = s => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, ""); // secretaire finds secrétaire
+  const held = new Map(); // how many hold each title: a title several hold is listed with its boss
+  nodes.forEach(n => { n.plain = plain(n.name); held.set(n.name, (held.get(n.name) || 0) + 1); });
+  let found = [], at = 0;
+  function search() {
+    const q = plain(ask.value.trim());
+    // Best first: a title that starts with what is typed, then one with a word that does, then the rest; the best connected first within each.
+    const rank = n => { const i = n.plain.indexOf(q); return i === 0 ? 0 : /[\s(-]/.test(n.plain[i - 1]) ? 1 : 2; };
+    // Several with the same title under the same boss are one line: nothing tells them apart.
+    const seen = new Set(), once = n => { const k = n.name + "|" + (n.boss && n.boss.id); return !seen.has(k) && seen.add(k); };
+    found = q ? nodes.filter(n => n.plain.includes(q)).sort((a, b) => rank(a) - rank(b) || b.deg - a.deg).filter(once).slice(0, 6) : [];
+    at = 0;
+    list();
+  }
+  function list() {
+    hits.replaceChildren(...found.map((n, i) => {
+      const hit = document.createElement("button");
+      hit.type = "button"; hit.className = i === at ? "on" : "";
+      hit.append(Object.assign(document.createElement("b"), { textContent: n.name }));
+      if (held.get(n.name) > 1 && n.boss) hit.append(Object.assign(document.createElement("small"), { textContent: "under " + n.boss.name }));
+      hit.onclick = () => pick(n);
+      return hit;
+    }));
+    if (ask.value.trim() && !found.length) hits.append(Object.assign(document.createElement("p"), { textContent: "No matches" }));
+  }
+  function openFind() { closePicture(); find.hidden = false; hint.style.display = "none"; ask.value = ""; search(); ask.focus(); }
+  function closeFind() { if (find.hidden) return false; find.hidden = true; ask.blur(); return true; }
+  function pick(n) { closeFind(); setFocus(n); }
+  ask.addEventListener("input", search);
+  ask.addEventListener("keydown", e => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp" || !found.length) return;
+    e.preventDefault();
+    at = (at + (e.key === "ArrowDown" ? 1 : found.length - 1)) % found.length;
+    list();
+  });
+  find.addEventListener("submit", e => { e.preventDefault(); if (found[at]) pick(found[at]); });
+  document.getElementById("seek").onclick = e => { e.preventDefault(); openFind(); };
+
+  // ---- A link to a title: org.html#direktor-fungerende. A title several hold names its boss too: #soussjef/disponent. ----
+  // ponytail: several with one title under one boss share a link, and it opens the first of them
+  const slug = s => plain(s).replace(/ø/g, "o").replace(/æ/g, "ae").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const linkTo = n => slug(n.name) + (held.get(n.name) > 1 && n.boss ? "/" + slug(n.boss.name) : "");
+  const urlTo = n => location.origin + location.pathname + "#" + linkTo(n); // what is shared: made from the title itself, not read from the address bar
+  function fromLink() {
+    let a = "", b;
+    try { [a, b] = decodeURIComponent(location.hash.slice(1)).split("/"); } catch (e) {} // a mangled link opens the whole chart
+    return a && nodes.find(n => slug(n.name) === a && (!b || n.boss && slug(n.boss.name) === b)) || null;
+  }
+  addEventListener("hashchange", () => { const n = fromLink(); if (n !== focus) setFocus(n); });
+  const linked = fromLink(); // the frame loop flies to it once the cloud has found its shape
+
+  // The icon in the box of a chosen title: a phone opens its own sharing sheet, anything else gets the link on the clipboard.
+  const shared = (n, method) => tell("share", { method, content_type: "tittel", content_id: n.name, item_id: n.name }); // counted when it has happened, so not for a sheet that was closed
+  document.getElementById("share").onclick = async () => {
+    if (portrait) return sharePicture();
+    const url = urlTo(focus);
+    if (coarse && navigator.share) { try { await navigator.share({ title: focus.name + " · Løv AS", url }); shared(focus, "delingsark"); } catch (e) {} return; } // a closed sheet is no error
+    try { await navigator.clipboard.writeText(url); shared(focus, "lenke kopiert"); tip.lastChild.textContent = "Link copied"; setTimeout(showTip, 1600); }
+    catch (e) { prompt("Copy the link", url); } // no clipboard (old browser, or not https)
+  };
+
+  // ---- Visualiser: a picture from the visitor gets a title. All of it happens in this browser; the picture is never sent anywhere. ----
+  const picture = document.getElementById("picture"), file = picture.querySelector("input"), face = document.getElementById("face");
+  const ASK = "Choose a picture and the chart finds your title. The picture stays in your browser and is sent nowhere.";
+  let portrait = null; // the title the picture got, for as long as the picture is shown
+  let shot = null; // the picture itself and the part of it that shows: the middle of the square, and the zoom
+  let hinting = 0; // the timer that ends the hint about cropping
+  let sitter = null; // the title a picture is being chosen for, from the icon in its box; none when the picture is to choose
+  function closePicture() { if (picture.hidden) return false; picture.hidden = true; return true; }
+  document.getElementById("see").onclick = e => { e.preventDefault(); closeFind(); picture.firstChild.textContent = ASK; picture.hidden = false; hint.style.display = "none"; };
+  picture.querySelector("button").onclick = () => { sitter = null; file.click(); };
+  document.getElementById("portray").onclick = () => { sitter = focus; file.click(); }; // the icon in the box: a picture for the title already chosen
+  file.onchange = () => { const f = file.files[0]; file.value = ""; if (f) visualise(f, sitter); }; // emptied, so the same picture can be chosen again
+  // The part of the picture that shows, in grey: a square around shot.x, shot.y, the whole short side wide at zoom 1. Returns how light each of 8 by 8 cells is.
+  function paint() {
+    const { img, x, y, z } = shot, g = face.getContext("2d", { willReadFrequently: true }), side = Math.min(img.naturalWidth, img.naturalHeight) / z, cell = new Array(64).fill(0);
+    g.fillRect(0, 0, 512, 512);
+    g.drawImage(img, x - side / 2, y - side / 2, side, side, 0, 0, 512, 512);
+    const px = g.getImageData(0, 0, 512, 512), d = px.data;
+    for (let i = 0, at = 0; i < d.length; i += 4, at++) {
+      const grey = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+      d[i] = d[i + 1] = d[i + 2] = grey;
+      cell[(at >> 15) * 8 + (at >> 6 & 7)] += grey; // 8 by 8 cells of 64 by 64 points
+    }
+    g.putImageData(px, 0, 0);
+    return cell;
+  }
+  // Cropping: drag the picture to move it within its circle, pinch or scroll to zoom. The square never leaves the picture.
+  function crop(dx, dy, k) { // moved dx, dy points on the screen, zoomed k times
+    const w = shot.img.naturalWidth, h = shot.img.naturalHeight;
+    shot.z = Math.min(8, Math.max(1, shot.z * k));
+    const side = Math.min(w, h) / shot.z, per = side / face.offsetWidth; // points of the picture per point on the screen
+    shot.x = Math.min(w - side / 2, Math.max(side / 2, shot.x - dx * per));
+    shot.y = Math.min(h - side / 2, Math.max(side / 2, shot.y - dy * per));
+    paint(); // ponytail: the whole square is greyed again on every move, 262 144 points; paint once per frame if a phone stutters
+    if (hinting) { clearTimeout(hinting); hinting = 0; showTip(); }
+  }
+  const fingers = new Map(); // the fingers (or the mouse button) on the picture, each with where it last was
+  face.onpointerdown = e => { face.setPointerCapture(e.pointerId); fingers.set(e.pointerId, e); };
+  face.onpointermove = e => {
+    const was = fingers.get(e.pointerId), far = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    if (!was) return;
+    fingers.set(e.pointerId, e);
+    const other = [...fingers.values()].find(f => f !== e); // a second finger: the two zoom, and each moves the picture half its way
+    crop((e.clientX - was.clientX) / (other ? 2 : 1), (e.clientY - was.clientY) / (other ? 2 : 1), other ? far(e, other) / (far(was, other) || 1) : 1);
+  };
+  face.onpointerup = face.onpointercancel = e => fingers.delete(e.pointerId);
+  face.onwheel = e => { e.preventDefault(); crop(0, 0, Math.exp(-e.deltaY / 300)); };
+  async function visualise(blob, n) {
+    const img = new Image();
+    img.src = URL.createObjectURL(blob);
+    try { await img.decode(); }
+    catch (e) { // said where the picture was asked for: in the box at the top, or in the title's own box
+      const no = "That picture could not be opened. Try another.";
+      if (picture.hidden) { tip.lastChild.textContent = no; setTimeout(showTip, 2500); } else picture.firstChild.textContent = no;
+      return;
+    } finally { URL.revokeObjectURL(img.src); }
+    // To begin with, the square in the middle of the picture. The title comes from that square, however the picture is cropped afterwards.
+    shot = { img, x: img.naturalWidth / 2, y: img.naturalHeight / 2, z: 1 };
+    const cell = paint();
+    // The title comes from the picture: each of the 64 cells is lighter or darker than the average, and that pattern picks one of the titles.
+    // So the same picture always gets the same title, also after a phone has saved it anew.
+    const mean = cell.reduce((a, b) => a + b) / 64;
+    let h = 2166136261;
+    for (const c of cell) h = Math.imul(h ^ (c > mean ? 1 : 2), 16777619);
+    portrait = n || nodes[(h >>> 0) % nodes.length]; // from the icon in a title's box, the title is given
+    closePicture(); face.hidden = false;
+    setFocus(portrait, "bilde");
+    clearTimeout(hinting); hinting = setTimeout(() => { hinting = 0; showTip(); }, 8000); // how to crop is said in the title's box, until it is done or the time is up
+  }
+  // One picture of it all, to share: the chart as it looks now, the portrait in the middle and the title underneath.
+  function snapshot(n) {
+    const gl = Graph.renderer().domElement, c = Object.assign(document.createElement("canvas"), { width: gl.width, height: gl.height }), g = c.getContext("2d");
+    const k = gl.width / W, x = c.width / 2, y = c.height / 2 + sink * k, r = face.offsetWidth / 2 * k, ring = () => { g.beginPath(); g.arc(x, y, r, 0, 7); };
+    Graph.postProcessingComposer().render(); // the chart's own canvas can only be read right after it is drawn
+    g.drawImage(gl, 0, 0);
+    g.drawImage(labels, 0, 0, c.width, c.height);
+    for (const [blur, a] of [[140, 0.14], [60, 0.3], [18, 0.45]]) { g.save(); g.shadowColor = `rgba(255,255,255,${a})`; g.shadowBlur = blur * k; ring(); g.fill(); g.restore(); } // the glow, in the same layers as on the screen
+    g.save(); ring(); g.clip(); g.drawImage(face, x - r, y - r, 2 * r, 2 * r); g.restore();
+    g.strokeStyle = "rgba(255,255,255,0.6)"; g.lineWidth = k; ring(); g.stroke();
+    const shade = g.createLinearGradient(0, c.height - 190 * k, 0, c.height); // darker towards the bottom, so the words can be read
+    shade.addColorStop(0, "rgba(0,0,0,0)"); shade.addColorStop(0.5, "rgba(0,0,0,0.8)");
+    g.fillStyle = shade; g.fillRect(0, c.height - 190 * k, c.width, 190 * k);
+    const write = (text, size, weight, alpha, up) => {
+      g.font = weight + " " + size * k + "px" + FONT.slice(FONT.indexOf(" "));
+      const fit = Math.min(1, (c.width - 48 * k) / g.measureText(text).width); // a long title is set smaller, never cut
+      if (fit < 1) g.font = weight + " " + size * k * fit + "px" + FONT.slice(FONT.indexOf(" "));
+      g.fillStyle = "rgba(255,255,255," + alpha + ")"; g.fillText(text, x, c.height - up * k);
+    };
+    const top = g.createLinearGradient(0, 0, 0, 150 * k); // darker towards the top too, for the name
+    top.addColorStop(0.4, "rgba(0,0,0,0.8)"); top.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = top; g.fillRect(0, 0, c.width, 150 * k);
+    // The name as on the front page: thin, with air between the letters. Set letter by letter, since older Safari has no letterSpacing on a canvas.
+    const spaced = (text, size, weight, alpha, down, gap) => {
+      g.font = weight + " " + size * k + "px" + FONT.slice(FONT.indexOf(" "));
+      const air = gap * size * k, wide = ch => g.measureText(ch).width;
+      let at = x - ([...text].reduce((w, ch) => w + wide(ch), 0) + air * (text.length - 1)) / 2;
+      g.fillStyle = "rgba(255,255,255," + alpha + ")";
+      for (const ch of text) { g.fillText(ch, at, down * k); at += wide(ch) + air; }
+    };
+    g.textAlign = "left";
+    spaced("LØV AS", 22, 200, 0.92, 60, 0.5);
+    spaced("PRIVATE INVESTMENT COMPANY", 7.5, 400, 0.5, 82, 0.34);
+    g.textAlign = "center";
+    write(n.name, 24, "bold", 0.92, 96);
+    write((n.boss ? "Reports to " + n.boss.name : "Reports to no one") + " · " + n.deg + (n.deg === 1 ? " connection" : " connections"), 13, "normal", 0.55, 70);
+    write("løv.net", 10, "normal", 0.4, 30);
+    return c;
+  }
+  async function sharePicture() {
+    const n = portrait, shot = snapshot(n), name = "lov-as-" + slug(n.name) + ".jpg";
+    const blob = await new Promise(done => shot.toBlob(done, "image/jpeg", 0.9)), made = new File([blob], name, { type: "image/jpeg" });
+    const pack = { files: [made], title: n.name + " · Løv AS", text: n.name + " · Løv AS\n" + urlTo(n) }; // the link to the title goes in the text: a url beside files is dropped by some apps
+    if (coarse && navigator.canShare && navigator.canShare(pack)) { try { await navigator.share(pack); shared(n, "bilde delt"); } catch (e) {} return; } // a closed sheet is no error
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name }); // anything else: the picture is saved as a file
+    a.click(); shared(n, "bilde lagret");
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // ---- Tooltip ----
+  let mouse = null;
+  stage.addEventListener("pointermove", e => { mouse = e.pointerType === "mouse" ? e : null; placeTip(); });
+  stage.addEventListener("pointerleave", () => { mouse = null; });
+  function showTip() {
+    const n = centre();
+    tip.style.display = n ? "block" : "none";
+    if (!n) return;
+    tip.classList.toggle("shares", n === focus && !(hover && mouse)); // the sharing icon only in the box at the bottom, for the chosen title
+    tip.firstChild.textContent = n.name;
+    tip.lastChild.textContent = hinting && n === portrait ? "Drag the picture to move it. " + (coarse ? "Pinch" : "Scroll") + " to zoom." : (n.boss ? "Reports to " + n.boss.name : "Reports to no one") + " · " + n.deg + (n.deg === 1 ? " connection" : " connections");
+    placeTip();
+  }
+  function placeTip() {
+    const n = centre();
+    if (!n) return;
+    // Beside the mouse while it points at a title; otherwise (a chosen title, or a finger) at the bottom, out of the way.
+    let x = (innerWidth - tip.offsetWidth) / 2, y = innerHeight - 64 - tip.offsetHeight;
+    if (hover && mouse) { x = mouse.clientX + 14; y = mouse.clientY + 16; }
+    tip.style.left = Math.max(16, Math.min(x, innerWidth - tip.offsetWidth - 16)) + "px";
+    tip.style.top = Math.max(16, Math.min(y, innerHeight - tip.offsetHeight - 16)) + "px";
+  }
+
+  // ---- Titles: drawn flat, above the scene ----
+  const labels = document.getElementById("labels"), ctx = labels.getContext("2d");
+  const FONT = '11px "Helvetica Neue", Helvetica, Arial, sans-serif';
+  const v = new THREE.Vector3(), w = new THREE.Vector3(), up = new THREE.Vector3();
+  function drawLabels(dt = 16) {
+    ctx.clearRect(0, 0, W, H);
+    const px = H / (2 * Math.tan(cam.fov * Math.PI / 360)); // pixels per unit, one unit away
+    const hub = W < 500 ? 17 : 9, near = 300, list = [], passers = [];
+    for (const n of nodes) {
+      if (n.x === undefined) continue;
+      v.set(n.x, n.y, n.z);
+      const dist = cam.position.distanceTo(v);
+      v.project(cam);
+      if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) continue;
+      let a, rank = n.deg;
+      const was = n.passing || 0; // how visible its title was as a passer-by, last frame
+      n.passing = 0;
+      if (n === hover || n === focus) { a = 1; rank = 1e4; }
+      else if (lit && lit.has(n)) { a = 0.9; rank = 1e3 + n.deg; }
+      else if (lit) {
+        // Around a chosen title the others drift past. Those in view and clear of the box at the bottom may get a faint title, below.
+        if (focus && !hover && Math.abs(v.x) < 0.85 && v.y < 0.8 && v.y > (W < 500 ? -0.5 : -0.75))
+          passers.push({ n, was, dist, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H - n.r * px / dist - 7 });
+        continue;
+      }
+      // Hubs keep their title, fading with distance like the scene; anything close to the camera gets one.
+      else a = Math.max(n.deg >= hub ? 0.35 + 0.6 * Math.exp(-((scene.fog.density * dist) ** 2)) : 0, Math.min(1, (near - dist) / near * 1.8));
+      if (a < 0.05) continue;
+      list.push({ n, a, rank, b: n.r * px / dist, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H - n.r * px / dist - 7 });
+    }
+    list.sort((p, q) => q.rank - p.rank);
+    const placed = [], balls = [];
+    if (portrait) { const r = face.offsetWidth / 2 + 6; placed.push([W / 2 - r, H / 2 + sink - r, W / 2 + r, H / 2 + sink + r]); } // no title half hidden behind the picture
+    ctx.font = FONT; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 6;
+    for (const l of list) {
+      const half = (l.n.tw ??= ctx.measureText(l.n.name).width) / 2 + 5, box = [l.x - half, l.y - 12, l.x + half, l.y + 4];
+      if (l.rank >= 1e3) balls.push([l.x - l.b - 4, l.y + 3, l.x + l.b + 4, l.y + 11 + 2 * l.b]); // a lit ball: no passer's title across it
+      if (placed.some(p => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) continue; // no title on top of another
+      placed.push(box);
+      ctx.fillStyle = "rgba(217,217,217," + l.a.toFixed(3) + ")";
+      ctx.fillText(l.n.name, l.x, l.y);
+    }
+    // Passers-by get their title, about as faint as their balls and fading in and out as they come and go:
+    // three in front of the chosen title and three behind it. A title stays while its ball is in view;
+    // a free place goes to the ball nearest the camera, and no title is shown twice.
+    const chosen = focus ? cam.position.distanceTo(v.set(focus.x, focus.y, focus.z)) : 0, shown = [0, 0], names = new Set();
+    placed.push(...balls);
+    passers.sort((p, q) => (q.was > 0.02) - (p.was > 0.02) || p.dist - q.dist);
+    for (const l of passers) {
+      const side = l.dist < chosen ? 0 : 1;
+      if (shown[side] >= PASSERS && !l.was) continue;
+      const half = (l.n.tw ??= ctx.measureText(l.n.name).width) / 2 + 5, box = [l.x - half, l.y - 12, l.x + half, l.y + 4];
+      const free = !placed.some(p => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1]), wanted = free && shown[side] < PASSERS && !names.has(l.n.name);
+      if (wanted) { shown[side]++; names.add(l.n.name); }
+      l.n.passing = l.was + ((wanted ? (side ? 0.18 : 0.26) : 0) - l.was) * (1 - Math.exp(-dt / 350)); // those behind a little fainter, like their balls
+      if (!free || l.n.passing < 0.02) { if (!free) l.n.passing = 0; continue; }
+      placed.push(box);
+      ctx.fillStyle = "rgba(217,217,217," + l.n.passing.toFixed(3) + ")";
+      ctx.fillText(l.n.name, l.x, l.y);
+    }
+  }
+
+  function resize() {
+    W = innerWidth - 24; H = innerHeight - 24;
+    Graph.width(W).height(H);
+    controls.handleResize?.();
+    if (sink) cam.setViewOffset(W, H, 0, -sink, W, H);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    labels.width = W * dpr; labels.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener("resize", resize);
+  resize();
+
+  // ---- Every frame ----
+  const GAIN = 1.8, NOD = 0.1, PASSERS = 3, HALF_TURN = Array.from({ length: 13 }, (_, i) => [Math.cos(i * Math.PI / 12), Math.sin(i * Math.PI / 12)]);
+  let last = performance.now(), frames = 0, since = last, lean = 0, spin = 0;
+  requestAnimationFrame(function frame(now) {
+    const dt = Math.min(50, now - last); last = now;
+    if (++frames === 45) Graph.linkDirectionalParticleSpeed((now - since) / 45 / TRAVEL);
+    if (frames === (reduce ? 3 : 160) && linked && !focus) setFocus(linked, "delt lenke"); // a link to a title: the layout moves one step per frame and is all but at rest by then (measured: 4 units left to go, on average)
+
+    // Brightness eases towards its target; a pulse that arrives leaves a flash.
+    for (const n of nodes) {
+      const target = lit ? (lit.has(n) ? Math.max(n.base, 0.8) : n.base * 0.02) : n.base; // the screen shows the square root of this, roughly: 0.02 is a sixth of white for the largest ball
+      n.b += (target - n.b) * (1 - Math.exp(-dt / 130));
+      n.glow *= Math.exp(-dt / 420);
+      // A pulse through a title outside the chosen ones is turned down with it, or the pulses light the background up again.
+      if (n.mat) n.mat.color.setScalar(n.b * GAIN + n.glow * (lit && !lit.has(n) ? 0.05 : 1.5));
+    }
+
+    // A pop lasts 700 ms: up fast to about 1.6 times the size, then slowly back.
+    for (const n of popping) {
+      n.pop = Math.max(0, n.pop - dt / 700);
+      const t = 1 - n.pop;
+      if (n.ball) n.ball.scale.setScalar(n.r * (1 + 1.1 * Math.sin(Math.PI * t) * (1 - t)));
+      if (!n.pop) popping.delete(n);
+    }
+
+    if (flight) {
+      const t = Math.min(1, (now - flight.t0) / 1600), e = t * t * (3 - 2 * t);
+      controls.target.lerpVectors(flight.sees, flight.willSee, e);
+      if (flight.up) {
+        cam.up.copy(flight.up).applyQuaternion(new Quat().slerp(flight.right, e)); // turned, not blended: upside down blends through nothing
+        cam.position.copy(flight.dir).applyQuaternion(new Quat().slerp(flight.turn, e)).multiplyScalar(flight.r0 + (flight.r1 - flight.r0) * e).add(controls.target);
+      } else cam.position.lerpVectors(flight.from, flight.to, e);
+      cam.lookAt(controls.target);
+      if (t === 1) flight = null;
+    }
+
+    cam.updateMatrixWorld();
+    // Fog follows the camera, whatever the distance: the near side is fully lit and the far side fades to a tenth.
+    // GAIN on the balls and brighter lines make up for what the thicker fog takes from the middle.
+    // The cap is what a close-up gets: thicker than 0.003 and the line of bosses up to the owner fades out.
+    scene.fog.density = Math.min(0.003, 1.25 / cam.position.distanceTo(controls.target));
+    const idle = !busy && now > flightEnds;
+    // The turning speeds up and slows down gently, around the camera's up. 60 / speed = seconds per turn; negative: the near side moves to the left.
+    spin += ((!reduce && idle && !hover ? (focus ? -0.5 : -60 / 45) : 0) - spin) * (1 - Math.exp(-dt / 900));
+    up.copy(cam.up).normalize();
+    if (!flight && Math.abs(spin) > 0.004) {
+      v.copy(cam.position).sub(controls.target).applyAxisAngle(up, -2 * Math.PI * spin / 60 * dt / 1000);
+      cam.position.copy(controls.target).add(v);
+    }
+    if (idle && (autoFit || !reduce)) {
+      // A slow nod up and down on top of the turning, and breathing: the cloud comes a little closer and glows, then backs off and dims.
+      // With reduced motion only the framing below runs.
+      const breath = reduce ? 0 : Math.sin(now * 0.0013);
+      v.copy(cam.position).sub(controls.target);
+      let r = v.length();
+      // lean = how far the nod has tipped the camera down from where it rests; it follows a slow sine, at no more than twice the sine's top speed.
+      // Heights and the nod are measured along the camera's up, which is the world's up until the visitor rolls the cloud.
+      const high = Math.max(-1, Math.min(1, v.dot(up) / r)), rests = Math.asin(high) + lean;
+      const want = Math.max(-dt * 0.000032, Math.min(dt * 0.000032, (reduce ? 0 : NOD * Math.sin(now * 0.00016)) - lean));
+      const phi = Math.acos(high), nod = Math.max(0.2, Math.min(2.94, phi + want)) - phi; // never right over or under: there "up" has no side to point to
+      lean += nod;
+      if (autoFit) {
+        // Far enough back to hold the whole cloud at every angle of its turn and its nod, so the distance stays put while it moves:
+        // each title is tried at 13 places on its half circle around the up axis (the other half mirrors it),
+        // seen from the top, the middle and the bottom of the nod, and the worst one decides how much of the window is filled.
+        // Then ease towards a good fill.
+        const tan = Math.tan(cam.fov * Math.PI / 360);
+        let fill = 0;
+        for (const tip of reduce ? [0] : [-NOD, 0, NOD]) {
+          const sinE = Math.sin(rests + tip), cosE = Math.cos(rests + tip);
+          for (const n of nodes) {
+            if (n.x === undefined) continue;
+            w.set(n.x, n.y, n.z).sub(controls.target);
+            const y = w.dot(up), rho = Math.sqrt(Math.max(0, w.lengthSq() - y * y));
+            for (const [c, t] of HALF_TURN) {
+              const d = r - rho * c * cosE - y * sinE; // how far in front of the camera
+              if (d <= 0) { fill = 2; break; } // a title behind the camera: back off
+              fill = Math.max(fill, rho * t / (d * tan * cam.aspect) / 0.92, Math.abs(y * cosE - rho * c * sinE) / (d * tan) / 0.86);
+            }
+          }
+        }
+        r += (r * fill * (1 + 0.006 * breath) - r) * (reduce ? 1 : 1 - Math.exp(-dt / 500)); // the breath in size is barely there; the glow carries it
+        homeR = r;
+      }
+      if (nod) v.applyAxisAngle(w.crossVectors(up, v).normalize(), nod); // tips the camera away from up by nod
+      cam.position.copy(controls.target).add(v.setLength(r));
+      if (!reduce) { bloom.strength = BLOOM * (1 - 0.3 * breath); dust.rotation.y += dt * 0.000012; }
+    }
+
+    // With a picture, the chosen title is drawn a tenth of the height below the middle, so the line of bosses above it has room.
+    // The view is shifted, not the camera, so the turning still goes around the title; the picture slides down with it.
+    const low = portrait ? Math.round(H * 0.1) : 0;
+    if (sink !== low) {
+      sink += (low - sink) * (1 - Math.exp(-dt / 250));
+      if (Math.abs(low - sink) < 0.5) sink = low;
+      if (sink) cam.setViewOffset(W, H, 0, -sink, W, H); else cam.clearViewOffset();
+      face.style.transform = `translate(-50%, calc(-50% + ${sink.toFixed(1)}px))`;
+    }
+
+    cam.updateMatrixWorld();
+    drawLabels(dt);
+    requestAnimationFrame(frame);
+  });
+
+  if (still) {
+    const a = document.createElement("a");
+    a.href = "#"; a.textContent = reduce ? "Turn motion on" : "Turn motion off";
+    a.onclick = e => { e.preventDefault(); try { localStorage.lovMotion = reduce ? "1" : "0"; } catch (e) {} location.reload(); };
+    document.getElementById("lang").before(a, " · "); // the language link stays last
+  }
+  if (dbg) {
+    let seen = 0;
+    setInterval(() => {
+      dbg.textContent = `build 2026-12-05x  fps ${(frames - seen) * 2}\n`
+        + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
+        + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
+        + `spin ${spin.toFixed(2)}  up ${cam.up.toArray().map(c => c.toFixed(2)).join(" ")}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
+      seen = frames;
+    }, 500);
+  }
+
+  hint.textContent = coarse
+    ? "Drag to turn · Pinch to zoom · Tap a title"
+    : "Drag to turn · Scroll to zoom · Click a title";
+
+  // The light in the panel follows the mouse while it is on the page (same as index.html).
+  if (!reduce) {
+    const html = document.documentElement, frame = 12;
+    addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse") return;
+      html.style.setProperty("--mx", (e.clientX - frame) / (innerWidth - 2 * frame) * 100 + "%");
+      html.style.setProperty("--my", (e.clientY - frame) / (innerHeight - 2 * frame) * 100 + "%");
+      html.classList.add("pointer");
+    });
+    html.addEventListener("pointerleave", () => html.classList.remove("pointer"));
+  }
+
+  window.__org = { Graph, nodes, links, setFocus, decree, visualise, snapshot, get state() { return { autoFit, busy, hover: hover && hover.id, focus: focus && focus.id }; } }; // for the console and for tests
+})();
+</script>
+</body>
+</html>

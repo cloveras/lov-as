@@ -15,6 +15,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="canonical" href="https://xn--lv-lka.net/">
 <link rel="alternate" hreflang="nb" href="https://xn--lv-lka.net/">
+<link rel="alternate" hreflang="en" href="https://xn--lv-lka.net/en/">
 <link rel="alternate" hreflang="x-default" href="https://xn--lv-lka.net/">
 <meta name="application-name" content="Løv AS">
 <meta name="apple-mobile-web-app-title" content="Løv AS">
@@ -81,7 +82,7 @@
       "url": "https://xn--lv-lka.net/",
       "name": "Løv AS",
       "alternateName": "løv.net",
-      "inLanguage": "nb",
+      "inLanguage": ["nb", "en"],
       "publisher": {
         "@id": "https://xn--lv-lka.net/#organization"
       }
@@ -93,7 +94,7 @@
       "name": "Løv AS · Privat investeringsselskap",
       "description": "Løv AS er et privat investeringsselskap i Oslo. Org.nr. 938 636 087.",
       "inLanguage": "nb",
-      "dateModified": "2026-12-04",
+      "dateModified": "2026-12-05",
       "isPartOf": {
         "@id": "https://xn--lv-lka.net/#website"
       },
@@ -227,11 +228,12 @@
     color: rgba(255, 255, 255, 0.35);
   }
 
-  footer span + span::before { content: "\00B7"; margin: 0 0.9em; }
+  footer span + span::before, footer .lang::before { content: "\00B7"; margin: 0 0.9em; }
   @media (max-width: 480px) {
     footer span { display: block; }
     footer span + span::before { content: none; }
     footer span + span { margin-top: 0.6em; }
+    footer span.lang { display: inline; } /* the language link stays on the last line, to the right */
   }
 
   /* Links look exactly like the text around them, unmarked; hover inverts them. */
@@ -270,7 +272,7 @@
   <p>Privat investeringsselskap</p>
 </main>
 <footer>
-  <span><a class="quiet" href="org.html">Org</a>.nr. 938&nbsp;636&nbsp;087</span><span>Kastellhagen&nbsp;2, 1176&nbsp;Oslo</span><span><a href="personvern.html">Personvern</a></span>
+  <span><a class="quiet" href="org.html">Org</a>.nr. 938&nbsp;636&nbsp;087</span><span>Kastellhagen&nbsp;2, 1176&nbsp;Oslo</span><span><a href="personvern.html">Personvern</a><span class="lang"><a href="en/" hreflang="en" lang="en" title="English">EN</a></span></span>
 </footer>
 <script>
   // The light follows the mouse while it is on the page, and a finger while it touches; the slow drift takes over when it leaves or lifts.

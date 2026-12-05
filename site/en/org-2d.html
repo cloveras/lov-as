@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Løv AS · Organisation</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  /* Background, frame, light and link styles are the same as index.html. */
+  @property --x { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
+  @property --y { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
+  @property --mx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+  @property --my { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 12px; /* the 12px of pure black left around this panel is the frame */
+    background:
+      radial-gradient(60vmax 45vmax at var(--x) var(--y), rgba(255, 255, 255, 0.04), transparent 70%),
+      radial-gradient(80vmax 60vmax at calc(100% - var(--x)) calc(100% - var(--y)), rgba(255, 255, 255, 0.016), transparent 70%);
+    animation: drift 90s ease-in-out infinite alternate;
+    transition: opacity 1.4s ease;
+  }
+  html::before {
+    content: "";
+    position: fixed;
+    inset: 12px;
+    background: radial-gradient(60vmax 45vmax at var(--mx) var(--my), rgba(255, 255, 255, 0.04), transparent 70%);
+    opacity: 0;
+    transition: opacity 1.4s ease, --mx 1.1s cubic-bezier(.2, .8, .2, 1), --my 1.1s cubic-bezier(.2, .8, .2, 1);
+  }
+  html.pointer::before { opacity: 1; }
+  html.pointer body::before { opacity: 0; }
+  @keyframes drift {
+    25%  { --x: 70%; --y: 30%; }
+    50%  { --x: 60%; --y: 75%; }
+    75%  { --x: 25%; --y: 65%; }
+    100% { --x: 40%; --y: 25%; }
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 12px;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* The graph fills the panel inside the frame. */
+  canvas {
+    position: fixed;
+    inset: 12px;
+    width: calc(100% - 24px);
+    height: calc(100% - 24px);
+    display: block;
+    z-index: 1;
+    touch-action: none;
+    cursor: grab;
+    animation: in 2.5s ease-out both;
+  }
+  #tip {
+    position: fixed;
+    z-index: 3;
+    display: none;
+    max-width: 270px;
+    padding: 9px 12px 10px;
+    pointer-events: none;
+    background: rgba(0, 0, 0, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  #tip small {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.45);
+  }
+  footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 36px;
+    z-index: 2;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.35);
+    pointer-events: none;
+    animation: in 2s ease-out 0.5s both;
+  }
+  footer a { pointer-events: auto; }
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+  }
+  a.quiet { text-decoration: none; } /* unmarked until hovered */
+  a:hover, a:focus-visible {
+    background: currentColor;
+    -webkit-text-fill-color: #000;
+    text-decoration: none;
+    outline: none;
+  }
+  @keyframes in { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+  }
+</style>
+<script src="../stats.js"></script>
+</head>
+<body>
+<canvas id="graph" aria-label="Organisation chart for Løv AS: a network of titles"></canvas>
+<div id="tip"><b></b><small></small></div>
+<footer><a class="quiet" href="./">Løv AS</a> · <a class="quiet" href="privacy.html">Privacy</a> · <a class="quiet" href="../org-2d.html" hreflang="nb" lang="nb" title="Norsk">NO</a></footer>
+
+<script src="../d3.min.js"></script>
+<script>
+/* The organisation. One title per line; two spaces of indent = reports to the nearest line above
+   with less indent. Every title is fictional and must be unique, except those listed in SEVERAL below. */
+const ORG = `
+Owner
+  Driver
+  Spiritual adviser
+  Personal assistant
+  Tyrant
+    Spiritual adviser
+  The owner's nephew
+    Heir (incoming)
+  Owner (on paper)
+  Chair of the board
+    Personal assistant
+    Secretary
+    Chair of the board (incoming)
+    Deputy chair of the board (acting)
+    Board member (asleep)
+    Board member (awake)
+    Alternate member
+    Honorary member
+    Moderator
+    Minute-taker
+    Chief Executive Officer (CEO)
+      Director of Mining
+        Chief geologist
+          Geologist
+          Geologist
+          Geologist
+          Geologist
+          Geophysicist
+          Geochemist
+          Mineralogist
+          Prospector
+            Gold digger
+            Dowser
+            Rock collector (hobby)
+        Mine manager
+          Deputy chief
+          Shift supervisor (day)
+            Mineworker
+            Mineworker
+            Mineworker
+            Mineworker
+          Shift supervisor (night)
+            Mineworker
+            Mineworker
+            Mineworker
+            Mineworker
+          Shotfirer
+            Fuse holder
+          Drilling rig operator
+          Dump truck driver
+          Shaft hoist operator
+          Canary
+            Canary (temp)
+        Head of rare earths
+          Neodymium officer
+          Praseodymium officer
+          Dysprosium hunter
+          Terbium broker
+          Yttrium custodian
+          Scandium seller
+          Lanthanide bookkeeper
+          Fen Complex enthusiast
+          The only one who can spell praseodymium
+        Head of mineral processing
+          Metallurgist
+          Hydrometallurgist
+          Flotation operator
+          Crusher
+          Sifter
+          Smelter master
+        Head of battery minerals
+          Lithium optimist
+          Cobalt sceptic
+          Nickel broker
+          Graphite officer
+        Director of deep-sea minerals
+          Manganese nodule picker
+          ROV pilot
+          Seabed mapper
+        Licence hunter
+          Mineral rights manager
+          Landowner liaison
+          Consultation response writer
+        Geopolitical adviser
+          Head of Greenland
+          Tariff barrier guard
+          Analyst
+        Head of waste disposal
+          Sea tailings defender
+          Waste rock custodian
+          Tailings poet
+        Director of Asteroid Mining (incoming)
+      Driver
+      Mental coach
+      Personal assistant
+      People and Operations
+        Chief of Staff
+        Head of People
+        People Partner
+        People Operations Specialist
+        Talent Acquisition Lead
+        Onboarding officer
+        Offboarding officer
+        Analyst
+      Over-director
+        Director (acting)
+        Director (without portfolio)
+        Under-director
+          Under-director (interim)
+          Assistant under-director (on leave)
+        General manager
+          General manager (outgoing)
+          Under-manager
+          Deputy chief
+      Head of research (acting)
+        Senior researcher
+          Researcher
+          Researcher
+          Researcher
+        Senior researcher
+          Researcher
+          Researcher
+          Researcher
+        Senior researcher
+          Researcher
+          Researcher
+        Analyst
+        Physicist
+          Physicist (in theory)
+          Theoretical physicist
+          Experimental physicist (on trial)
+          Quantum physicist (present and not present)
+        Chemist
+          Lab technician
+          Alchemist (contractor)
+        Data scientist
+          Data engineer
+          Spreadsheet officer
+          Data scientist (on loan)
+      Sporting director
+        Mental coach
+        Mental coach
+        Team doctor
+          Orthopaedist
+          Orthopaedist
+          Orthopaedist
+        Personal trainer
+        Impersonal trainer
+        Soigneur
+        Coach (promoted)
+        Coach (relegated)
+        Team captain
+          Team captain (acting)
+          Lieutenant
+          Domestique
+            Water carrier
+          Lead-out man
+          Sprinter
+          Climber
+          Time trialist
+          Rouleur
+          Puncheur
+          Baroudeur
+          Lanterne rouge
+        Mechanic in the team car
+          Driver
+        Driver of the broom wagon
+        Feeder in the feed zone
+        Commissaire
+        Radio Tour
+      Deputy group CEO
+        Group CEO (on leave)
+        Assistant deputy group CEO
+        Interim deputy
+          Acting stand-in
+        Director of Sustainability
+        Director of Transformation
+          Change manager
+          Culture carrier
+      Chief Financial Officer (CFO)
+        Personal assistant
+        Chief economist
+          Head of calculations
+          Senior economist
+            Economist
+            Economist
+            Economist
+          Senior economist
+            Economist
+            Economist
+            Economist
+        Accountant
+          Assistant
+          Bookkeeper
+          Creative accountant
+        Treasurer
+          Treasurer (acting)
+        Controller
+          Pessimist
+          Analyst
+          Controller (temp)
+          Controller (in doubt)
+        Internal auditor
+          Pessimist
+          Internal auditor (furloughed)
+        Auditor (external, worried)
+        Asset manager
+          Asset manager (without portfolio)
+          Quant
+            Quant (on leave)
+          Senior analyst
+            Analyst
+            Analyst
+            Analyst
+            Junior analyst (on probation)
+            Analyst (temp)
+          Coupon clipper
+          Rentier
+        Tax bailiff
+          Misanthrope
+        Town treasurer
+        Customs clerk
+        Mint master
+          Mint assayer
+        Pawnbroker
+        Money changer
+        Accounting Troll
+      Chief Technology Officer (CTO)
+        Head of development
+          Overpresser
+            Oppressor
+              Keyboard presser
+              Button presser
+            Repressor
+            Impressor
+            Uppresser (promoted)
+            Depressor (relegated)
+          Project manager
+            Developer
+            Developer
+            Developer
+            Developer
+            Enveloper
+          Project manager
+            Developer
+            Developer
+            Developer
+            Consultant
+          Project manager
+            Developer
+            Developer
+            Consultant
+            Consultant
+        Chief AI Officer (CAIO)
+          Head of AI Safety
+            Red teamer
+            AI ethicist
+            Hallucination officer
+            Human in the loop
+          AI researcher
+            Evaluation engineer
+            Model trainer
+            Data labeller
+          Machine learning engineer
+            MLOps engineer
+            RAG architect
+            Vector database administrator
+            GPU buyer
+          Agent orchestrator
+            Agent (autonomous)
+            Agent (supervised)
+            Agent (awaiting approval)
+          LLM whisperer
+          Context engineer
+          Vibe coder
+          Chief Prompt Officer
+          Analyst
+        Chief Information Security Officer (CISO)
+          Security architect
+          Ethical hacker
+          Password officer
+        Distinguished Engineer
+          Principal Engineer
+          Staff Engineer
+            10x developer
+            0.1x developer
+        Head of platform
+          Site Reliability Engineer (on call)
+          DevOps engineer
+          Platform engineer
+          Kubernetes whisperer
+          Deputy chief
+          Chaos Gorilla
+            Chaos Monkey
+          Firefighter
+          Bottleneck
+          Scapegoat
+          Single Point of Failure
+          Rubber duck (adviser)
+        Product designer
+          UX researcher
+        Forward Deployed Engineer
+        Developer Advocate
+        Quantum computing engineer
+        Blockchain evangelist (retrained)
+        Director of Metaverse (discontinued)
+        Full-stack developer
+          Front-end developer
+          Back-end developer
+          Half-stack developer (part-time)
+        Technician
+          Technician (on call)
+          Service technician (on loan)
+        Chief architect
+          Assistant
+          Architect of architects
+        Scrum Master
+          Agile Coach
+          Product owner
+        Full-stack alchemist
+        Prompt engineer
+        Cloud officer
+        System administrator
+          Misanthrope
+          Head of turning it off and on again
+        Punch card operator
+        Telegraphist
+          Telegraphist (retired)
+        Switchboard lady
+        Preventer of Information Services
+        Production manager
+          Production unit no. 3 (charging)
+          Production unit no. 1
+          Production unit no. 2
+          Production unit no. 7
+          Production unit no. 12
+          Production unit no. 113 (temp)
+          Production unit (defective)
+      Chief Operating Officer (COO)
+        Analyst
+        Co-operative coordinator
+        Chauffeur
+          Driver
+          Driver
+          Driver
+          Driver
+            Driver's mate
+          Removal man
+        Director-general
+          Office manager
+            Deputy chief
+            Clerk
+            Clerk
+            Clerk
+            Clerk
+            Clerk
+            Clerk
+          Dispatch clerk
+          Bureau chief
+          Chief clerk
+        Middle manager
+          Project manager
+          Project manager
+          Middle manager (acting)
+          Middle manager (incoming)
+          Stresshead
+          Middle manager of middle managers
+          Assistant middle manager
+          Good-for-nothing
+            Idler
+            Layabout
+            Shirker
+            Lazybones
+            Flâneur
+              Boulevardier
+              Dandy
+              Fop
+              Bohemian
+              Bon vivant
+          Harum-scarum
+            Muddlehead
+            Scatterbrain
+            Flibbertigibbet
+            Slowcoach
+          Nincompoop
+            Tomfool
+            Nitwit
+            Butterfingers
+            Buffoon
+          Project manager
+            Project manager (outgoing)
+            Project owner
+            Project team member
+            Sub-project manager
+          Coordinator
+            Coordinator coordinator
+          Meeting chair
+            Yes-man
+            No-man
+            Brake block
+            Prompter
+            Note-taker
+            The one who is always on mute
+        Caretaker
+          Misanthrope
+          Caretaker (incoming)
+          Lift attendant
+          Pinsetter
+          He who knows where the key is
+          Porter
+          Stoker
+        Receptionist
+          Misanthrope
+          Receptionist (temp)
+        Executive secretary
+          Secretary
+          Secretary
+          Secretary
+          Mail opener
+      Chief Human Resources Officer (CHRO)
+        Secretary
+        Evil Director of Human Resources
+          Misanthrope
+          Misanthrope
+          Chief Bearer of Grudge (CBG)
+            Holder of the Negatives from Last Year's Christmas Party
+        Personnel manager
+          Deputy chief
+          Assistant
+          Personnel manager (temp)
+          Permanent employee (temporary)
+          Union rep
+            Union rep (acting)
+          Safety rep
+            Safety rep (on leave)
+          Temp
+            Temp (permanent)
+            The temp's temp
+          Trainee
+            Trainee (eighth year)
+            Unpaid trainee
+        Chief Happiness Officer
+          Optimist
+          Optimist
+          Optimist (with reservations)
+          Spiritual adviser
+          Mental coach
+          Coffee officer
+            Barista
+              Barista (temp)
+          Cake officer
+          Director of the Christmas Party
+            Director of the Christmas Party (acting)
+          Head of motivational posters
+        Employee of the Year 1987
+        Office cat
+          Office cat (temp)
+        Office plant
+      Chief Marketing Officer (CMO)
+        Optimist
+        Optimist
+        Optimist
+        Personal assistant
+        Analyst
+        Thought leader
+        Brand custodian
+          Assistant
+        Leader of thought
+          Leader of thought (incoming)
+        Evangelist
+        Storyteller
+        Growth Hacker
+        Ninja
+        Rock star
+        Guru
+        Influencer
+        Salesperson
+          Mental coach
+          Door-to-door salesman
+          Pedlar
+          Vacuum cleaner salesman
+          Encyclopaedia salesman
+          Used car salesman
+          Raffle ticket seller
+          Telemarketer (in the middle of dinner)
+        Town crier
+        Bill poster
+      Chief Product Officer (CPO)
+        Senior product manager
+          Product manager
+          Product manager
+          Product manager
+        Roadmap officer
+        Requirements specifier
+      Chief Innovation Officer (CINO)
+        Personal assistant
+        Optimist
+        Visionary
+          Visionary (incoming)
+        Innovation manager
+          Innovation lead
+            Innovation adviser
+            Innovation coordinator
+            Innovation ambassador
+          Innovation lead (acting)
+          Product and innovation officer
+          Strategy and innovation analyst
+          Innovation accountant
+        Head of Innovation
+          Head of Ideation
+            Idea maker
+            Idea crusher
+            Suggestion box custodian
+          Head of What's Next
+          Head of Blue Sky Thinking
+          Innovation Evangelist
+          Chief Imagination Officer
+        Digital transformation lead
+          Head of Digital Transformation
+          Digitalisation adviser
+          Cloud journey guide
+          Paperlessness officer
+          Agile transformation coach
+          Metaverse officer (reassigned)
+        Corporate Venture Lead
+          Venture Builder
+          Incubator manager
+            Intrapreneur
+            Founder (internal)
+          Accelerator manager
+          Unicorn keeper
+          Pivot officer
+        Business developer
+          Business undeveloper
+          Business modeller
+          Ecosystem architect
+          Value creation architect
+          Picker of low-hanging fruit
+          Benefits realisation officer
+        Service designer
+          Design Thinking facilitator
+            Custodian of sticky notes
+            Marker pen officer
+            Icebreaker
+          Customer journey mapper
+          Empathy mapper
+          User insight lead
+        Futures researcher
+          Futurist
+          Trendspotter
+          Scenario planner
+          Paradigm shift manager
+        Chief Disruption Officer
+          Disruptor
+          Disruptor (disrupted)
+          Moonshot captain
+          Head of failing fast
+        Head of the innovation lab
+          Hackathon general
+          Prototype builder
+          Pilot project manager (eternal)
+          Proof of Concept officer
+          Beanbag custodian
+          Table tennis officer
+          Whiteboard cleaner
+        Catalyst
+        Change agent
+        Opportunity space custodian
+        Thinker outside the box
+          Thinker inside the box
+        North Star custodian
+        OKR custodian
+        Lean sensei
+      Chief Investment Officer (CIO)
+        Personal assistant
+        Optimist
+        Managing Partner
+          General Partner
+            Venture Partner
+            Operating Partner
+            Partner (sleeping)
+            Entrepreneur in Residence
+            Principal
+              Associate
+                Analyst
+                Trainee (unpaid)
+          Limited Partner
+            Limited Partner (impatient)
+            Silent partner
+          Scout
+          Deal flow officer
+            Coffee meeting booker
+            Broker of warm introductions
+        Angel investor
+          Super angel
+          Archangel
+          Guardian angel
+          Business angel
+          Angel (fallen)
+        Seed investor
+          Pre-seed investor
+            Pre-pre-seed investor
+          Rich uncle
+          Friend, family or fool
+          Crowdfunder
+        Fund manager
+          Fund-of-funds manager
+            Fund-of-funds-of-funds manager
+          Capital caller
+          Custodian of dry powder
+          Recipient of carried interest
+        Due diligence lead
+          Keeper of the data room
+          Valuer
+            Valuer (optimistic)
+            Writer-down
+          Term sheet author
+          Negotiator of liquidation preferences
+          Dilution officer
+          Cap table custodian
+        Portfolio manager
+          Board observer
+          Burn rate monitor
+          Runway calculator
+          Founder (promising)
+            Co-founder (technical)
+            Co-founder (diluted)
+            First employee
+            Trainee with options
+          Serial founder (fourth attempt)
+            Chief Everything Officer
+            Pivoter
+            Head of growth (pre-product)
+          Solo founder
+            The solo founder's partner
+            Office dog
+          Founder (in stealth)
+            Employee (secret)
+          CEO of a unicorn (incoming)
+            Head of Hypergrowth
+            Vibe Manager
+          CEO of a zombie company
+            Last employee
+          Founder (burnt out)
+        Exit officer
+          IPO lead
+          Acquisition suitor
+          Bridge lender
+          Secondary seller
+          Writer-off
+        Pitch coach
+          Elevator pitcher
+          Slide designer
+          Hockey stick drawer
+          TAM calculator
+          Demo day compère
+        Ecosystem builder
+          Mentor
+          Mentor (unsolicited)
+          Adviser (for equity)
+          Networker
+          Panellist
+          Podcast host
+          LinkedIn prophet
+          Startup evangelist
+          Startup hub manager
+          Meetup organiser
+          Pizza and beer officer
+      Director of Property
+        Property holder
+          Building owner
+            Landlord
+            Janitor
+            Yard boy
+            Tenant (given notice)
+          Landowner
+            Ground lessor
+            Land speculator
+            Neighbour (in dispute)
+          Estate owner
+            Landed proprietor
+            Tenant farmer
+            Forest owner
+              Arborist
+              Forest ranger
+              Tree surgeon (unqualified)
+        Architect
+          Landscape architect
+          Interior architect
+          Town planner
+          Architect of castles in the air
+          Architect (no commissions)
+        Property developer
+          Building contractor
+          Master builder
+          Surveyor
+        Estate agent
+          Estate agent (optimistic)
+          Home stager
+          Viewing host
+      Chief Legal Officer (CLO)
+        Lawyer
+          Devil's advocate
+          Trainee lawyer
+          Jurist
+          Jurist
+          Jurist
+          Jurist
+        Secretary
+        Pessimist
+        Solicitor
+        Patent agent
+        District judge
+        Lawspeaker
+        Procurator
+        Scrivener
+        Notarius publicus
+        Data protection officer
+          Jurist
+        Director of Compliance
+          Compliance Officer
+            Compliance Officer (on leave)
+      Chief Risk Officer (CRO)
+        Pessimist
+        Pessimist
+        Pessimist
+        Spiritual adviser
+        Analyst
+        The Groke
+          The Groke (temp)
+        Doomsday prophet
+        Worry officer
+        Whistleblower
+      Chief Vision Officer
+        Optimist
+        Personal assistant
+        Chief Synergy Officer
+        Senior Vice President of Buzzwords
+        Director of directors
+        Group director of miscellaneous
+      Pointy-Haired Boss
+        Engineer
+        Senior Engineer (coffee)
+        Intern
+        Tech Writer
+        Secretary (bitter)
+        Consultant (overpriced)
+          Elbonian Consultant
+          Management consultant
+            Senior consultant
+              Consultant
+              Consultant
+              Consultant
+              Consultant
+            Junior consultant
+        Company Bungee Boss
+        Head of Marketing (rat)
+        World's Smartest Garbage Man
+        Induhvidual
+        Prince of Insufficient Light
+          Director of Heck
+      Supreme Ruler, Dogbert's New Ruling Class
+        Member of the New Ruling Class
+        Saint, Exorcist of the Demons of Stupidity
+        Network Administrator (dog)
+        Tech Support (dog)
+      Editor-in-chief
+        Newspaperman
+        Bicycle repairman
+          Inventor
+        Optimist and early bird
+        Pessimist and night owl
+        Oil sheikh
+          Driver and gorilla
+        Ornithologist
+        Racing driver
+        Widow
+        Village eccentric
+        Printer's devil
+      Ambassadeur extraordinaire et plénipotentiaire
+        Ministre plénipotentiaire
+          Conseiller d'ambassade
+            Premier secrétaire
+              Deuxième secrétaire
+                Troisième secrétaire
+        Chargé d'affaires
+          Chargé d'affaires ad interim
+        Envoyé extraordinaire
+        Attaché culturel
+        Attaché militaire
+        Attaché de presse
+        Consul général
+          Vice-consul
+          Consul honoraire
+        Chef du protocole
+          Introducteur des ambassadeurs
+        Doyen du corps diplomatique
+        Nonce apostolique
+        Chancelier
+        Courrier de cabinet
+        Plénipotentiaire sans portefeuille
+        Ambassador
+          Ambassador (ad interim)
+          Minister counsellor
+          Embassy counsellor
+          Legation counsellor
+          Diplomat
+          Aspirant
+          Aspirant (aspiring)
+          Special envoy
+          Consul general (career)
+            Consul (honorary)
+      Chief Events Officer (CEvO)
+        Executive Vice President of Party
+          Senior Vice President of Pre-drinks
+            Vice President of Warming Up
+            Pre-drinks host
+            Pre-drinks host (reluctant)
+            Playlist officer
+          Senior Vice President of Afterparty
+            Vice President of Just One More
+            Afterparty host
+            Neighbour (banging on the wall)
+            Last one home
+          Senior Vice President of the Morning After
+            Vice President of Regret
+            Brunch officer
+            Painkiller officer
+        Executive Vice President of Dance Floor
+          Senior Vice President of Dance
+            Choreographer
+            Dancing master
+            Dancer
+            Dancer (reluctant)
+            Go-go dancer
+            Limbo dancer
+            Line dancer
+            Conga line leader
+            Wallflower
+            Air guitarist
+          Senior Vice President of Music
+            DJ
+              DJ (no requests)
+              DJ (uncle with a playlist)
+            Bandleader
+              Vocalist
+              Backing singer
+              Accordionist
+              Saxophonist (unsolicited)
+            Karaoke host
+              Karaoke singer (overconfident)
+            Singalong leader
+        Executive Vice President of Bar
+          Senior Vice President of Drinks
+            Bar manager
+              Bartender
+              Bartender (temp)
+              Mixologist
+              Sommelier (self-appointed)
+              Ice cube officer
+            Vice President of Champagne
+              Sabreur
+            Punch bowl officer
+          Senior Vice President of Midnight Snacks
+            Vice President of Crisps
+            Sausage griller
+            Almond ring cake baker
+        Executive Vice President of Atmosphere
+          Senior Vice President of Confetti
+            Vice President of Balloons
+              Balloon blower
+            Decorating committee
+            Streamer thrower
+            Pyrotechnician
+            Smoke machine operator
+            Disco ball officer
+          Senior Vice President of Entertainment
+            Toastmaster
+              Toastmaster (involuntary)
+            Compère
+            Magician
+            Clown
+            Quizmaster
+            Bingo caller
+            Speaker (too long)
+            Speaker (unprepared)
+            Author of a song with home-made lyrics
+        Executive Vice President of Guests
+          Senior Vice President of the Guest List
+            Invitations officer
+            Seating planner
+            Guest of honour
+            Guest
+            Guest (uninvited)
+            Guest (plus one)
+            Dinner partner
+          Senior Vice President of Door
+            Bouncer
+              Bouncer (strict)
+            Cloakroom attendant
+            Taxi booker
+          Senior Vice President of Clearing Up
+            Vice President of Empties
+            Bottle deposit officer
+            Finder of forgotten jackets
+        Head of the party committee
+          Member of the party committee (signed up by others)
+        Wedding planner
+        Russ president
+        Party photographer
+        Event coordinator
+      Chef de cuisine
+        Sous-chef
+          Sous-chef (incoming)
+          Chef de partie
+            Commis
+          Saucier
+          Pâtissier
+          Poissonnier
+          Rôtisseur
+          Garde-manger
+        Chef
+        Plongeur
+        Sommelier
+          Wine waiter
+          Beer sommelier
+          Water sommelier
+          Cellar master
+        Maître d'hôtel
+          Head waiter
+          Open-sandwich maker
+        Coffee maker
+      Chieftain
+        Chieftain (incoming)
+        Sachem
+        Sagamore
+        War chief
+        Peace chief
+        Clan mother
+        Wampum keeper
+        Speaker at the council fire
+        Medicine man
+        Pathfinder
+        The last of the Mohicans
+      Alderman
+        Alderman (emeritus)
+        Master of mines
+          Overman
+          Hewer
+          Miner
+          Powder maker
+          Saltpetre boiler
+          Potash burner
+          Salt boiler
+          Blubber boiler
+        Harbour master
+          Docker
+          Coal heaver
+          Ferryman
+          Wherryman
+          Lock keeper
+          Bridge keeper
+          Toll keeper
+          Fish grader
+          Weigher and measurer
+          Whaler
+            Harpooner
+          Sealer
+          Trapper
+            Fur hunter
+          Shipowner
+            Part shipowner
+            Shipbroker
+            Charterer
+            Ship chandler
+          Fisherman
+            Seine boss
+            Baiter
+            Inshore fisherman
+            Fishmonger
+            Angler (no catch)
+        Blacksmith
+          Farrier
+          Locksmith
+          Coppersmith
+          Tinsmith
+          Tinker
+          Knife grinder
+        Printer
+          Hand compositor
+          Typographer
+          Bookbinder
+          Copyist
+          Stenographer
+          Typist
+          Telephonist
+        Housekeeper
+          Parlourmaid
+          Maidservant
+          Nursemaid
+          Governess
+          Cook
+          Dairymaid
+          Milkman
+          Iceman
+          Errand boy
+        Churchwarden
+          Spiritual adviser
+          Organ blower
+          Precentor
+          Professional mourner
+        Miller
+        Crofter
+          Lodger
+        Brush maker
+        Basket maker
+        Needle maker
+        Trimmings maker
+        Button maker
+        Spinning-wheel turner
+        Guild master
+          Journeyman
+            Apprentice
+              Apprentice boy
+          Unskilled
+          Unskilled (certified)
+        Cooper
+        Wheelwright
+        Saddler
+        Tanner
+        Fellmonger
+        Furrier
+        Pewterer
+        Brass founder
+        Chandler
+        Ropemaker
+        Sailmaker
+        Gunsmith
+        Sword cutler
+        Hatter
+        Wigmaker
+        Barber-surgeon
+          Bloodletter
+          Leech keeper
+        Charcoal burner
+        Tar burner
+        Ice cutter
+        Log driver
+        Timber marker
+        Navvy
+        Lamplighter
+          Lamp trimmer
+        Watchman
+          Tower watchman
+          Knocker-up
+        Night soil man
+          Night soil man (daytime)
+        Knacker
+          Rat catcher
+        Executioner
+        Sexton
+        Bell ringer
+        Gravedigger
+        Posting master
+          Carter
+          Coachman
+          Stable hand
+        Mail carrier
+        Harbour pilot
+        Skipper
+          Submarine captain
+          Mate
+          Able seaman
+          Ordinary seaman
+          Helmsman
+        Lighthouse keeper
+          Lighthouse keeper (automated)
+        Milkmaid
+        Herdsman
+          Sheep shearer
+        Farmhand
+        Midwife
+        Wet nurse
+      Rector magnificus
+        Secretary
+        Class monitor
+        Pro-rector
+        University director
+          Assistant
+        Dean
+          Dean (interim)
+          Vice-dean
+          Professor
+            Professor (on sabbatical)
+            Professor emeritus
+            Professor II
+            Professor ordinarius
+            Professor extraordinarius
+            Professor honoris causa
+            Professor of applied opinion
+            Professor of useless subjects
+            Associate professor
+              Amanuensis
+              University lecturer
+                Itinerant schoolteacher
+            Postdoc
+            PhD fellow
+              PhD fellow (on leave)
+              Research assistant
+          Docent
+          Privatdozent
+          Philosopher
+            Stoic
+            Cynic
+            Sceptic
+            Sophist
+            Amateur philosopher
+        Doctor philosophiae
+        Doctor honoris causa
+        Magister artium
+        Baccalaureus
+        Eternal student
+        Librarian
+          Assistant
+        Beadle
+        First opponent
+        Second opponent
+        Opponent ex auditorio
+        External examiner
+        Guest lecturer
+        Nobel laureate (incoming)
+      Marshal of the Court
+        Conductor
+          Concertmaster
+          Second violinist
+          Triangle player (temp)
+          Page turner
+        Chamberlain
+        Lady-in-waiting
+        Court jester
+          Court jester (temp)
+          Humorist
+        Master of ceremonies
+        Master of the Horse
+          Horse whisperer
+        Cupbearer
+        Personal physician
+          Orthopaedist
+          Matron
+        Bodyguard
+        Herald
+        Skald
+        Troubadour
+          Fiddler
+          Organ grinder
+        Seneschal
+        Stadtholder
+        District governor
+        Feudal lord
+          Squire
+        Bailiff
+          Rural sheriff
+        County governor
+      Adviser
+        Adviser (contractor)
+        Senior adviser
+        Special adviser
+        The adviser's adviser
+        Know-it-all
+          Self-appointed expert
+          Pundit
+          Grumbler
+          Hair-splitter
+          Pedant
+        Head of inquiries
+          Report writer
+`;
+
+/* Dotted-line reporting: how many extra, informal connections each of these has across the house. */
+const DOTTED_HUBS = {
+  "Coffee officer": 30,
+  "The Groke": 28,
+  "He who knows where the key is": 14,
+  "Middle manager": 12,
+  "Evil Director of Human Resources": 10,
+  "Chief Financial Officer (CFO)": 10,
+  "Adviser": 8,
+  "Whistleblower": 6,
+  "Court jester": 5,
+  "The owner's nephew": 4,
+};
+const DOTTED_PAIRS = [
+  ["Chef", "Sous-chef"],
+  ["Coffee maker", "Coffee officer"],
+  ["Office cat", "Head of Marketing (rat)"],
+  ["Executioner", "Evil Director of Human Resources"],
+  ["The last of the Mohicans", "Eternal student"],
+  ["Accounting Troll", "Creative accountant"],
+  ["Bicycle repairman", "Full-stack alchemist"],
+  ["Chargé d'affaires", "Interim deputy"],
+  ["Punch card operator", "Professor emeritus"],
+  ["Sommelier", "Director of the Christmas Party"],
+  ["Pessimist and night owl", "Doomsday prophet"],
+  ["Optimist and early bird", "Chief Happiness Officer"],
+  ["Sporting director", "Bicycle repairman"],
+  ["Water carrier", "Coffee officer"],
+  ["Tyrant", "Evil Director of Human Resources"],
+  ["Submarine captain", "The Groke"],
+  ["Prompter", "The one who is always on mute"],
+  ["Lanterne rouge", "Eternal student"],  ["Optimist", "Pessimist"],
+  ["Misanthrope", "Chief Happiness Officer"],
+  ["Mental coach", "Spiritual adviser"],
+  ["Orthopaedist", "Team captain"],
+  ["Jurist", "Whistleblower"],
+  ["Senior economist", "Creative accountant"],
+  ["Senior researcher", "Nobel laureate (incoming)"],
+  ["Developer", "Prompt engineer"],
+  ["Consultant", "Adviser (contractor)"],
+  ["Driver", "Racing driver"],
+  ["Personal assistant", "He who knows where the key is"],
+  ["Clerk", "Office plant"],
+  ["Secretary", "Scrivener"],
+  ["Researcher", "Eternal student"],
+  ["Economist", "Pawnbroker"],
+  ["Director of Mining", "Master of mines"],
+  ["Mineworker", "Miner"],
+  ["Shotfirer", "Powder maker"],
+  ["Canary", "Whistleblower"],
+  ["Canary", "Office cat"],
+  ["Head of rare earths", "GPU buyer"],
+  ["Director of deep-sea minerals", "Submarine captain"],
+  ["Geopolitical adviser", "Ambassadeur extraordinaire et plénipotentiaire"],
+  ["Licence hunter", "Lawyer"],
+  ["Lithium optimist", "Optimist"],
+  ["Cobalt sceptic", "Pessimist"],
+  ["Head of waste disposal", "Worry officer"],
+  ["Gold digger", "Growth Hacker"],
+  ["Smelter master", "Blacksmith"],
+  ["Deputy chief", "Sous-chef"],
+  ["Oppressor", "Tyrant"],
+  ["Keyboard presser", "Typist"],
+  ["Chaos Monkey", "Site Reliability Engineer (on call)"],
+  ["Scapegoat", "Pointy-Haired Boss"],
+  ["Yes-man", "Pointy-Haired Boss"],
+  ["Director of Compliance", "Whistleblower"],
+  ["Owner (on paper)", "Creative accountant"],
+  ["Consul (honorary)", "Consul honoraire"],
+  ["Diplomat", "Geopolitical adviser"],
+  ["Chief Product Officer (CPO)", "Product owner"],
+  ["Head of calculations", "Creative accountant"],
+  ["Driver's mate", "Mechanic in the team car"],
+  ["Philosopher", "Eternal student"],
+  ["Sceptic", "Cobalt sceptic"],
+  ["Good-for-nothing", "Office plant"],
+  ["Grumbler", "Lawyer"],
+  ["Know-it-all", "Leader of thought"],
+  ["Chief Innovation Officer (CINO)", "Chief Vision Officer"],
+  ["Head of Innovation", "Innovation manager"],
+  ["Digital transformation lead", "Director of Transformation"],
+  ["Innovation Evangelist", "Evangelist"],
+  ["Idea crusher", "Chief Financial Officer (CFO)"],
+  ["Futures researcher", "Doomsday prophet"],
+  ["Disruptor", "Blockchain evangelist (retrained)"],
+  ["Unicorn keeper", "Master of the Horse"],
+  ["Service designer", "Product designer"],
+  ["Agile transformation coach", "Agile Coach"],
+  ["Thinker outside the box", "Thought leader"],
+  ["Chief Investment Officer (CIO)", "Asset manager"],
+  ["Managing Partner", "Corporate Venture Lead"],
+  ["Rich uncle", "The owner's nephew"],
+  ["Guardian angel", "Spiritual adviser"],
+  ["CEO of a unicorn (incoming)", "Unicorn keeper"],
+  ["Founder (promising)", "Founder (internal)"],
+  ["Pivoter", "Pivot officer"],
+  ["Writer-down", "Creative accountant"],
+  ["Term sheet author", "Lawyer"],
+  ["Startup evangelist", "Innovation Evangelist"],
+  ["LinkedIn prophet", "Thought leader"],
+  ["Office dog", "Office cat"],
+  ["Mentor (unsolicited)", "Know-it-all"],
+  ["Holder of the Negatives from Last Year's Christmas Party", "Director of the Christmas Party"],
+  ["Chief Bearer of Grudge (CBG)", "Grumbler"],
+  ["Landowner", "Landowner liaison"],
+  ["Property holder", "Rentier"],
+  ["Architect", "Chief architect"],
+  ["Architect of castles in the air", "Chief Vision Officer"],
+  ["Land speculator", "Chief Investment Officer (CIO)"],
+  ["Shipowner", "Skipper"],
+  ["Arborist", "Timber marker"],
+  ["Fisherman", "Chef de cuisine"],
+  ["Chief Events Officer (CEvO)", "Director of the Christmas Party"],
+  ["Toastmaster", "Master of ceremonies"],
+  ["Bar manager", "Cupbearer"],
+  ["Clown", "Court jester"],
+  ["Bandleader", "Troubadour"],
+  ["Almond ring cake baker", "Cake officer"],
+  ["Party photographer", "Holder of the Negatives from Last Year's Christmas Party"],
+  ["Neighbour (banging on the wall)", "Neighbour (in dispute)"],
+  ["Event coordinator", "Meetup organiser"],
+  ["Senior Vice President of Midnight Snacks", "Chef de cuisine"],
+  ["Senior Vice President of the Morning After", "Personal physician"],
+  ["Vice President of Regret", "Chief Bearer of Grudge (CBG)"],
+];
+/* Titles that several people hold. */
+const SEVERAL = new Set([
+  "Analyst", "Developer", "Consultant", "Project manager", "Clerk",
+  "Economist", "Senior economist", "Researcher", "Senior researcher", "Jurist",
+  "Assistant", "Secretary", "Personal assistant", "Mental coach", "Spiritual adviser",
+  "Optimist", "Pessimist", "Misanthrope", "Orthopaedist", "Driver",
+  "Geologist", "Mineworker", "Deputy chief", "Product manager",
+]);
+const RANDOM_DOTTED = 40;
+
+(() => {
+  // ---- Build nodes and links from the text above ----
+  const nodes = [], links = [], byTitle = new Map(), stack = [], seen = new Set();
+  const key = (a, b) => a.id < b.id ? a.id + "|" + b.id : b.id + "|" + a.id;
+  function link(a, b, dotted) {
+    if (a === b || seen.has(key(a, b))) return;
+    seen.add(key(a, b));
+    links.push({ source: a, target: b, dotted });
+    a.deg++; b.deg++;
+  }
+  for (const line of ORG.split("\n")) {
+    if (!line.trim()) continue;
+    const depth = line.search(/\S/) / 2, name = line.trim(), again = byTitle.has(name);
+    if (again && !SEVERAL.has(name)) throw new Error("Duplicate title: " + name);
+    const id = again ? name + " #" + nodes.length : name; // the id is unique, the name is what is shown
+    const n = { id, name, deg: 0, boss: depth ? stack[depth - 1] : null };
+    if (depth && !n.boss) throw new Error("Bad indent at: " + id);
+    if (!again) byTitle.set(name, n);
+    nodes.push(n);
+    stack.length = depth; stack[depth] = n;
+    if (n.boss) link(n.boss, n, false);
+  }
+  const get = t => { const n = byTitle.get(t); if (!n) throw new Error("Unknown title: " + t); return n; };
+
+  // Seeded random numbers (mulberry32), so the dotted lines are the same on every visit.
+  let seed = 938636087;
+  const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const anyone = () => nodes[Math.floor(rnd() * nodes.length)];
+  DOTTED_PAIRS.forEach(([a, b]) => link(get(a), get(b), true));
+  Object.entries(DOTTED_HUBS).forEach(([t, count]) => { const hub = get(t); for (let i = 0; i < count; i++) link(hub, anyone(), true); });
+  for (let i = 0; i < RANDOM_DOTTED; i++) link(anyone(), anyone(), true);
+  nodes.forEach(n => { n.r = 2.2 + Math.sqrt(n.deg) * 1.7; n.z = (rnd() * 2 - 1) * 110; });
+
+  // ---- Simulation and drawing ----
+  const canvas = document.getElementById("graph"), ctx = canvas.getContext("2d"), tip = document.getElementById("tip");
+  const INK = "#d9d9d9"; // the wordmark's colour on the front page
+  const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+  // Gravity towards the centre, separately across and down. shape() steers the two so the graph takes the panel's proportions.
+  const ASPECT = (innerWidth - 24) / (innerHeight - 24);
+  let gx = 0.035 / ASPECT, gy = 0.035 * ASPECT;
+  const forceX = d3.forceX(0).strength(gx), forceY = d3.forceY(0).strength(gy);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W = 0, H = 0, dpr = 1, transform = d3.zoomIdentity, hover = null, focus = null, neighbours = new Set();
+  // Idle motion: 0 = still, 1 = full. It eases to still while the mouse is over the graph or a finger is down.
+  let motion = 0, over = false, held = false, now = 0, pulse = 1;
+  let autoFit = true; // the view keeps fitting the graph to the window until the visitor pans, zooms or drags
+
+  const sim = d3.forceSimulation(nodes)
+    .force("link", d3.forceLink(links).distance(l => l.dotted ? 120 : 34).strength(l => l.dotted ? 0.02 : 0.5))
+    .force("charge", d3.forceManyBody().strength(d => -(45 + Math.min(d.deg, 30) * 6)).distanceMax(480))
+    .force("collide", d3.forceCollide(d => d.r + 3))
+    .force("x", forceX).force("y", forceY)
+    .alphaDecay(0.03).on("tick", () => { if (autoFit) { shape(); fit(); } else draw(); });
+  if (reduce) { sim.stop(); sim.tick(300); } // ponytail: no shaping without motion; the fit still fills one direction
+
+  function setFocus(n) {
+    focus = n; neighbours = new Set();
+    if (!n) return;
+    if (window.gtag) gtag("event", "select_content", { content_type: "tittel", content_id: n.name }); // statistics, see stats.js
+    neighbours.add(n);
+    links.forEach(l => { if (l.source === n) neighbours.add(l.target); if (l.target === n) neighbours.add(l.source); });
+  }
+  function draw() {
+    if (!W) return;
+    const k = transform.k, dim = !!focus, t = now / 1000;
+    // Idle motion. Tilt: a few degrees left/right and up/down, as if the graph were a body turning slowly;
+    // nodes shift by their depth (a dome plus their own z). Pulse: the whole graph breathes, and a ripple runs outwards.
+    const tiltX = motion * 0.10 * Math.sin(t * 0.31), tiltY = motion * 0.075 * Math.sin(t * 0.23 + 1);
+    pulse = 1 + motion * 0.012 * Math.sin(t * 0.9);
+    nodes.forEach(d => {
+      const far = Math.hypot(d.x, d.y), depth = d.z + 0.35 * (500 - far);
+      d.ox = depth * tiltX; d.oy = depth * tiltY; d.px = d.x + d.ox; d.py = d.y + d.oy;
+      d.pr = d.r * (1 + motion * 0.09 * Math.sin(t * 1.3 - far * 0.012));
+    });
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.translate(W / 2, H / 2); ctx.scale(pulse, pulse); ctx.translate(transform.x, transform.y); ctx.scale(k, k);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1 / Math.sqrt(k);
+    links.forEach(l => {
+      const on = dim && (l.source === focus || l.target === focus);
+      ctx.globalAlpha = dim ? (on ? 0.8 : 0.035) : (l.dotted ? 0.1 : 0.2);
+      ctx.setLineDash(l.dotted ? [2, 4] : []);
+      ctx.beginPath(); ctx.moveTo(l.source.px, l.source.py); ctx.lineTo(l.target.px, l.target.py); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.fillStyle = INK;
+    nodes.forEach(d => {
+      ctx.globalAlpha = dim && !neighbours.has(d) ? 0.1 : 0.45 + Math.min(d.deg, 12) / 12 * 0.55;
+      ctx.beginPath(); ctx.arc(d.px, d.py, d.pr, 0, Math.PI * 2); ctx.fill();
+      if (d === focus || d === hover) { ctx.globalAlpha = 1; ctx.lineWidth = 1 / k; ctx.beginPath(); ctx.arc(d.px, d.py, d.pr + 4, 0, Math.PI * 2); ctx.stroke(); }
+    });
+    ctx.font = `300 ${11 / k}px ${FONT}`; ctx.textBaseline = "middle";
+    nodes.forEach(d => {
+      const show = dim ? neighbours.has(d) : (d.deg >= (k < 0.55 || W < 500 ? 17 : 9) || k > 1.7 || d === hover);
+      if (!show) return;
+      ctx.globalAlpha = d === focus || d === hover ? 1 : dim ? 0.8 : 0.5;
+      ctx.fillText(d.name, d.px + d.pr + 5 / k, d.py);
+    });
+    ctx.globalAlpha = 1;
+  }
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    W = r.width; H = r.height; dpr = window.devicePixelRatio || 1;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    autoFit ? fit() : draw();
+  }
+  // Zoom and centre so the whole graph fills the panel, with room for labels on the right and the footer below.
+  function bounds() {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    nodes.forEach(d => { x0 = Math.min(x0, d.x - d.r); x1 = Math.max(x1, d.x + d.r); y0 = Math.min(y0, d.y - d.r); y1 = Math.max(y1, d.y + d.r); });
+    return [x0, x1, y0, y1];
+  }
+  // Too wide for the panel: pull harder sideways and less up and down. Too tall: the opposite.
+  function shape() {
+    const [x0, x1, y0, y1] = bounds(), off = ((x1 - x0) / (y1 - y0)) / (W / H), f = off ** 0.08;
+    gx = Math.min(0.5, Math.max(0.004, gx * f)); gy = Math.min(0.5, Math.max(0.004, gy / f));
+    forceX.strength(gx); forceY.strength(gy);
+  }
+  function fit() {
+    const [x0, x1, y0, y1] = bounds();
+    const m = Math.min(W, H) < 500 ? 16 : 36, left = m, right = m + (W < 500 ? 0 : 70), top = m, bottom = m + 36;
+    const k = Math.min((W - left - right) / (x1 - x0), (H - top - bottom) / (y1 - y0));
+    const cx = (left + W - right) / 2 - W / 2, cy = (top + H - bottom) / 2 - H / 2;
+    sel.call(zoom.transform, d3.zoomIdentity.translate(cx - (x0 + x1) / 2 * k, cy - (y0 + y1) / 2 * k).scale(k));
+  }
+  // Pointer position in graph coordinates, undoing the pulse and the zoom.
+  function toWorld(ev) { const r = canvas.getBoundingClientRect(); return [((ev.clientX - r.left - W / 2) / pulse - transform.x) / transform.k, ((ev.clientY - r.top - H / 2) / pulse - transform.y) / transform.k]; }
+  // Nodes are picked where they are drawn (px, py), which includes the tilt.
+  function pick(ev) {
+    const [x, y] = toWorld(ev); let best = null, bd = 1e9;
+    nodes.forEach(d => { const dd = Math.hypot(d.px - x, d.py - y); if (dd < d.r + 6 / transform.k && dd < bd) { bd = dd; best = d; } });
+    return best;
+  }
+
+  // ---- Interaction: drag a node, drag the background to pan, wheel or pinch to zoom, click to focus ----
+  const sel = d3.select(canvas);
+  const zoom = d3.zoom().scaleExtent([0.15, 6]).on("zoom", e => { if (e.sourceEvent) autoFit = false; transform = e.transform; draw(); });
+  // Drag is registered before zoom: when a node is under the pointer the drag takes the gesture, otherwise the zoom pans.
+  sel.call(d3.drag().container(canvas)
+      .subject(ev => pick(ev.sourceEvent.touches ? ev.sourceEvent.touches[0] : ev.sourceEvent) || null)
+      .on("start", ev => { autoFit = false; if (!ev.active) sim.alphaTarget(0.25).restart(); ev.subject.fx = ev.subject.x; ev.subject.fy = ev.subject.y; })
+      .on("drag", ev => { const [x, y] = toWorld(ev.sourceEvent.touches ? ev.sourceEvent.touches[0] : ev.sourceEvent); ev.subject.fx = x - ev.subject.ox; ev.subject.fy = y - ev.subject.oy; if (reduce) { ev.subject.x = x; ev.subject.y = y; draw(); } })
+      .on("end", ev => { if (!ev.active) sim.alphaTarget(0); ev.subject.fx = null; ev.subject.fy = null; if (reduce) sim.stop(); }))
+    .call(zoom).on("dblclick.zoom", null).on("wheel.zoom", null);
+  // The wheel zooms around the centre of the view, so the graph does not slide sideways.
+  canvas.addEventListener("wheel", ev => {
+    ev.preventDefault(); autoFit = false;
+    zoom.scaleBy(sel, 2 ** (-ev.deltaY * (ev.deltaMode === 1 ? 0.05 : ev.deltaMode ? 1 : 0.002) * (ev.ctrlKey ? 10 : 1)), [0, 0]);
+  }, { passive: false });
+  canvas.addEventListener("mousemove", ev => {
+    const d = pick(ev);
+    if (d !== hover) { hover = d; draw(); }
+    canvas.style.cursor = d ? "pointer" : "grab";
+    if (!d) { tip.style.display = "none"; return; }
+    tip.firstChild.textContent = d.name;
+    tip.lastChild.textContent = (d.boss ? "Reports to " + d.boss.name : "Reports to no one") + " · " + d.deg + (d.deg === 1 ? " connection" : " connections");
+    tip.style.display = "block";
+    tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 20) + "px";
+    tip.style.top = Math.min(ev.clientY + 14, innerHeight - tip.offsetHeight - 20) + "px";
+  });
+  canvas.addEventListener("mouseleave", () => { hover = null; tip.style.display = "none"; draw(); });
+  canvas.addEventListener("click", ev => { setFocus(pick(ev)); draw(); });
+
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+
+  // Idle loop: redraws every frame while there is motion to show. Browsers pause it in a hidden tab.
+  if (!reduce) {
+    canvas.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") over = true; });
+    canvas.addEventListener("pointerleave", () => { over = false; });
+    canvas.addEventListener("pointerdown", () => { held = true; });
+    addEventListener("pointerup", () => { held = false; });
+    addEventListener("pointercancel", () => { held = false; });
+    requestAnimationFrame(function frame(t) {
+      const was = motion;
+      now = t;
+      motion += ((over || held ? 0 : 1) - motion) * 0.04;
+      if (motion < 0.002) motion = 0;
+      if (motion || was) draw(); // the last frame, at rest, is drawn once
+      requestAnimationFrame(frame);
+    });
+  }
+
+  // The light follows the mouse while it is on the page; the slow drift takes over when it leaves.
+  if (!reduce) {
+    const root = document.documentElement, frame = 12;
+    addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse") return;
+      root.style.setProperty("--mx", (e.clientX - frame) / (innerWidth - 2 * frame) * 100 + "%");
+      root.style.setProperty("--my", (e.clientY - frame) / (innerHeight - 2 * frame) * 100 + "%");
+      root.classList.add("pointer");
+    });
+    root.addEventListener("pointerleave", () => root.classList.remove("pointer"));
+  }
+
+  window.__org = { nodes, links, sim, get motion() { return motion; } }; // for the console
+  console.assert(nodes.length >= 200, "Fewer than 200 titles: " + nodes.length);
+})();
+</script>
+</body>
+</html>
