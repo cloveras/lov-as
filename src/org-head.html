@@ -147,7 +147,8 @@
     border: 1px solid rgba(255, 255, 255, 0.6);
     border-radius: 50%;
     box-shadow: 0 0 44px rgba(255, 255, 255, 0.28);
-    pointer-events: none;
+    touch-action: none; /* dragged and pinched to crop the picture */
+    cursor: move;
     animation: in 1.2s ease-out 1.1s both; /* comes forward as the camera arrives */
   }
   #hint, footer {
