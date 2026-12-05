@@ -180,6 +180,7 @@
   }
   function setFocus(n) {
     focus = n; autoFit = false; hint.style.display = "none";
+    history.replaceState(null, "", n ? "#" + linkTo(n) : location.pathname + location.search); // the address follows the choice, without adding to the back button's list
     relight();
     if (n) {
       // Fly in along the line of sight and stop where the title and those it is tied to fill the view; the camera then turns around it.
@@ -242,6 +243,26 @@
   find.addEventListener("submit", e => { e.preventDefault(); if (found[at]) pick(found[at]); });
   document.getElementById("seek").onclick = e => { e.preventDefault(); openFind(); };
 
+  // ---- A link to a title: org.html#direktor-fungerende. A title several hold names its boss too: #soussjef/disponent. ----
+  // ponytail: several with one title under one boss share a link, and it opens the first of them
+  const slug = s => plain(s).replace(/ø/g, "o").replace(/æ/g, "ae").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const linkTo = n => slug(n.name) + (held.get(n.name) > 1 && n.boss ? "/" + slug(n.boss.name) : "");
+  function fromLink() {
+    let a = "", b;
+    try { [a, b] = decodeURIComponent(location.hash.slice(1)).split("/"); } catch (e) {} // a mangled link opens the whole chart
+    return a && nodes.find(n => slug(n.name) === a && (!b || n.boss && slug(n.boss.name) === b)) || null;
+  }
+  addEventListener("hashchange", () => { const n = fromLink(); if (n !== focus) setFocus(n); });
+  const linked = fromLink(); // the frame loop flies to it once the cloud has found its shape
+
+  // The icon in the box of a chosen title: a phone opens its own sharing sheet, anything else gets the link on the clipboard.
+  document.getElementById("share").onclick = async () => {
+    const url = location.href;
+    if (coarse && navigator.share) { try { await navigator.share({ title: focus.name + " · Løv AS", url }); } catch (e) {} return; } // a closed sheet is no error
+    try { await navigator.clipboard.writeText(url); tip.lastChild.textContent = "Lenken er kopiert"; setTimeout(showTip, 1600); }
+    catch (e) { prompt("Kopier lenken", url); } // no clipboard (old browser, or not https)
+  };
+
   // ---- Tooltip ----
   let mouse = null;
   stage.addEventListener("pointermove", e => { mouse = e.pointerType === "mouse" ? e : null; placeTip(); });
@@ -250,6 +271,7 @@
     const n = centre();
     tip.style.display = n ? "block" : "none";
     if (!n) return;
+    tip.classList.toggle("shares", n === focus && !(hover && mouse)); // the sharing icon only in the box at the bottom, for the chosen title
     tip.firstChild.textContent = n.name;
     tip.lastChild.textContent = (n.boss ? "Rapporterer til " + n.boss.name : "Rapporterer ikke til noen") + " · " + n.deg + (n.deg === 1 ? " forbindelse" : " forbindelser");
     placeTip();
@@ -341,6 +363,7 @@
   requestAnimationFrame(function frame(now) {
     const dt = Math.min(50, now - last); last = now;
     if (++frames === 45) Graph.linkDirectionalParticleSpeed((now - since) / 45 / TRAVEL);
+    if (frames === (reduce ? 3 : 160) && linked && !focus) setFocus(linked); // a link to a title: the layout moves one step per frame and is all but at rest by then (measured: 4 units left to go, on average)
 
     // Brightness eases towards its target; a pulse that arrives leaves a flash.
     for (const n of nodes) {
@@ -427,7 +450,7 @@
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05i  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-06c  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;

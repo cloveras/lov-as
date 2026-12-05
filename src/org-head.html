@@ -160,12 +160,32 @@
     text-decoration: none;
     outline: none;
   }
+  /* The sharing icon, top right in the box of a chosen title. The box lets clicks through; the icon takes them. */
+  #share {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: none;
+    padding: 10px 11px;
+    background: none;
+    border: 0;
+    color: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  #share svg { display: block; width: 14px; height: 14px; }
+  #share:hover, #share:focus-visible { color: #fff; outline: none; }
+  #tip.shares #share { display: block; }
+  #tip.shares b { display: block; padding-right: 26px; }
   @keyframes in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes hint { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } }
   /* On a phone the box with the chosen title is read at arm's length: larger type, and nearly the full width. */
   @media (max-width: 500px) {
     #tip { max-width: calc(100vw - 56px); padding: 12px 16px 14px; font-size: 20px; line-height: 1.25; }
     #tip small { margin-top: 6px; font-size: 13px; line-height: 1.4; }
+    #share { padding: 14px 16px; } /* a finger needs more to hit */
+    #share svg { width: 18px; height: 18px; }
+    #tip.shares b { padding-right: 38px; }
     #find { width: calc(100vw - 56px); font-size: 18px; } /* 16 px or more also keeps iOS from zooming in on the field */
     #find input { padding: 12px 16px 13px; }
     #find button { padding: 10px 16px 11px; font-size: 16px; }
@@ -181,7 +201,7 @@
 <body>
 <div id="stage" role="img" aria-label="Organisasjonskart for Løv AS: et nettverk av titler i tre dimensjoner"></div>
 <canvas id="labels"></canvas>
-<div id="tip"><b></b><small></small></div>
+<div id="tip"><b></b><button id="share" type="button" aria-label="Del lenke til tittelen" title="Del lenke til tittelen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M8 10V1.5M5 4.5l3-3 3 3M5 7.5H2.5v7h11v-7H11"/></svg></button><small></small></div>
 <p id="hint"></p>
 <form id="find" role="search" hidden>
   <input type="search" aria-label="Søk etter tittel" placeholder="Søk etter tittel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">

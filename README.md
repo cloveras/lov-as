@@ -263,6 +263,7 @@ De stiplede linjene kommer fra tre kilder. Alle 226 som er definert, tegnes. En 
 | Peker på en kule med musen | Viser tittelen, hvem den rapporterer til og antall forbindelser |
 | Klikker eller trykker på en kule | Flyr inn, lyser opp tittelen, dem den er knyttet til og linjen opp til Eier, og sender en puls nedover til alle under |
 | Trykker Esc eller klikker på bakgrunnen | Flyr ut igjen |
+| Trykker dele-ikonet i boksen med den valgte tittelen | Deler en lenke til tittelen: på telefon åpnes delingsarket, ellers kopieres lenken |
 | Trykker «Søk» nederst, eller tasten / | Åpner et søkefelt øverst. Opptil seks titler som passer, vises mens du skriver, og den du velger, flyr kartet til |
 
 <p>
@@ -292,6 +293,7 @@ Det som er laget for denne siden, ligger i [`src/org-app.js`](src/org-app.js):
 - **Navn.** Titlene tegnes på et eget lerret over grafen, de med flest forbindelser først, og et navn som ville dekket et annet, tegnes ikke. Rundt en valgt tittel får også noen av kulene som driver forbi, navnet sitt: opptil tre foran den valgte og tre bak, omtrent like svake som kulene selv. Et navn blir stående så lenge kulen er i bildet, og samme tittel vises ikke to ganger.
 - **Form.** På brede skjermer er skyen en flat skive, på høye skjermer en søyle.
 - **Søk.** Feltet har samme utseende som boksen med den valgte tittelen. Treffene rangeres etter om tittelen begynner med det som er skrevet, så om et ord i den gjør det, og til slutt etter antall forbindelser. Aksenter spiller ingen rolle, så `secretaire` finner «Deuxième secrétaire». En tittel flere har, vises med sjefen bak.
+- **Lenke til en tittel.** Adressen følger den valgte tittelen, for eksempel `org.html#direktor-fungerende`, uten å legge noe i nettleserens historikk. En tittel flere har, får sjefen med: `org.html#soussjef/disponent`. Den som åpner en slik lenke, ser først hele skyen og flys så inn til tittelen. En lenke som ikke passer med noen tittel, åpner kartet som vanlig.
 - **Myke overganger.** Rotasjonen bremser og tar seg opp over omtrent ett sekund, og kameraet flyr til og fra en tittel med myk start og myk stopp.
 - **Hensyn.** Med «reduser bevegelse» slått på står skyen stille, og kameraet flytter seg uten flyturer. Bunnteksten får da lenken «Slå på bevegelse», som slår bevegelsen på i den nettleseren.
 - **Feilsøking.** `org.html?debug` skriver sidens tilstand i hjørnet: redusert bevegelse, pekertype, valgt tittel, rotasjon, bilder per sekund og skriptfeil.
