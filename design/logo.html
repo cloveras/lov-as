@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1200px;height:1200px;overflow:hidden}
+body{background:radial-gradient(900px 700px at 38% 30%,rgba(255,255,255,.055),transparent 70%),#000;
+  display:flex;align-items:center;justify-content:center;
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;color:#d9d9d9}
+h1{font-weight:300;line-height:1;white-space:nowrap}
+.lov h1{font-size:300px;letter-spacing:.3em;margin-right:-.3em;transform:translateX(-10px)}
+.icon h1{color:#fff;font-size:420px;font-weight:400;letter-spacing:.1em;margin-right:-.1em;transform:translateX(-8px)}
+.lovas h1{font-size:170px;letter-spacing:.34em;margin-right:-.34em;word-spacing:-.2em}
+</style></head><body><h1></h1><script>
+const v=location.hash.slice(1)||"lov";document.body.className=v;document.querySelector("h1").textContent=v==="lovas"?"LØV AS":"LØV";
+</script></body></html>

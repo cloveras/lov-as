@@ -1,0 +1,380 @@
+# Løv AS
+
+Nettsiden til Løv AS, et privat investeringsselskap i Oslo, og organisasjonskartet som ligger gjemt bak den: [løv.net](https://xn--lv-lka.net/).
+
+![Organisasjonskartet til Løv AS i 3D, sett utenfra](docs/img/org-oversikt.jpg)
+
+## Innhold
+
+- [Selskapet](#selskapet)
+- [Forsiden](#forsiden)
+- [Organisasjonen](#organisasjonen)
+- [Slik brukes kartet](#slik-brukes-kartet)
+- [Teknikken](#teknikken)
+- [Mappene](#mappene)
+- [Bygge, endre og publisere](#bygge-endre-og-publisere)
+- [Logo og bannere](#logo-og-bannere)
+- [Tredjepartskode](#tredjepartskode)
+- [In English](#in-english)
+
+## Selskapet
+
+| | |
+|---|---|
+| Navn | Løv AS |
+| Virksomhet | Privat investeringsselskap |
+| Organisasjonsnummer | 938 636 087 |
+| Adresse | Kastellhagen 2, 1176 Oslo |
+| Nettsted | [løv.net](https://xn--lv-lka.net/) |
+| LinkedIn | [linkedin.com/company/løv-as](https://www.linkedin.com/company/l%C3%B8v-as/) |
+
+Dette er alt nettsiden sier om selskapet. Organisasjonskartet lenger ned er oppdiktet.
+
+## Forsiden
+
+Forsiden er svart, med navnet, én linje om hva selskapet er, og organisasjonsnummer og adresse nederst. Et svakt lys driver over flaten i løpet av 90 sekunder, og navnet får et langsomt skinn hvert 14. sekund. Når musen er på siden, følger lyset pekeren.
+
+<p>
+  <img src="docs/img/forside.jpg" alt="Forsiden på skjerm" width="68%">
+  <img src="docs/img/forside-mobil.jpg" alt="Forsiden på telefon" width="20%">
+</p>
+
+Ordet «Org» i «Org.nr.» nederst på siden er en lenke uten understrek. Den går til organisasjonskartet.
+
+Forsiden er den eneste siden søkemotorer får indeksere. Den har beskrivelse, kanonisk adresse, Open Graph-bilde, strukturerte data (`Organization`, `WebSite` og `WebPage` i JSON-LD), og ved siden av ligger `robots.txt`, `sitemap.xml`, `llms.txt` og `manifest.json`. Organisasjonskartet er merket `noindex` og står ikke i nettstedskartet.
+
+<p>
+  <img src="site/og.png" alt="Bildet som vises når lenken deles" width="55%">
+  <img src="site/icon-512.png" alt="Ikonet" width="18%">
+</p>
+
+## Organisasjonen
+
+Organisasjonen er fiksjon. Ingen av titlene er stillinger i Løv AS, og ingen av dem viser til virkelige personer.
+
+Kartet ligger på [løv.net/org.html](https://xn--lv-lka.net/org.html). Hver kule er en tittel, hver hel linje er «rapporterer til», og hver stiplet linje er en forbindelse på tvers.
+
+### Nøkkeltall
+
+| | |
+|---|---|
+| Titler | 748 |
+| Ulike titler | 637 |
+| Ledere, altså titler med noen under seg | 167 |
+| Titler uten noen under seg | 581 |
+| Nivåer fra Eier og ned | 9 |
+| Rapporteringslinjer | 747 |
+| Stiplede forbindelser på tvers | 212 |
+| Titler med forbehold i parentes | 84 |
+
+Forbeholdene i parentes er slike som `(vikar)`, `(fungerende)`, `(påtroppende)`, `(i permisjon)`, `(på prøve)`, `(innleid)` og `(avviklet)`. Lengst ned i hierarkiet, på niende nivå, sitter Troisième secrétaire og Omgangsskolelærer.
+
+### Toppen
+
+Eier sitter øverst og har egen Sjåfør, Åndelig veileder og Personlig assistent. Under Eier står Tyrann, Eierens nevø med Arving (påtroppende), og Styreleder. Styret har Styreleder (påtroppende), Nestleder i styret (fungerende), Styremedlem (sovende), Styremedlem (våken), Varamedlem og Æresmedlem. Alt annet ligger under Administrerende direktør (CEO), som har 24 ledere under seg, og i tillegg egen Sjåfør, Mental trener og Personlig assistent.
+
+Tallene i figuren er antall titler under hver leder.
+
+```mermaid
+flowchart LR
+  eier["Eier"] --> tyrann["Tyrann"]
+  eier --> nevo["Eierens nevø"]
+  nevo --> arving["Arving (påtroppende)"]
+  eier --> styreleder["Styreleder"]
+  styreleder --> styret["Styret: 6"]
+  styreleder --> ceo["Administrerende direktør (CEO)"]
+  ceo --> oldermann["Oldermann: 124"]
+  ceo --> cto["Teknologidirektør (CTO): 93"]
+  ceo --> gruve["Gruvedirektør: 69"]
+  ceo --> coo["Driftsdirektør (COO): 53"]
+  ceo --> cfo["Finansdirektør (CFO): 44"]
+  ceo --> rektor["Rector magnificus: 41"]
+  ceo --> chro["Personaldirektør (CHRO): 34"]
+  ceo --> hoff["Hoffmarskalk: 29"]
+  ceo --> sport["Sportssjef: 28"]
+  ceo --> andre["15 andre ledere: 188"]
+```
+
+### Lederne under administrerende direktør
+
+| Leder | Titler under | Direkte under | Noen av dem |
+|---|---:|---:|---|
+| Oldermann | 124 | 55 | Bergmester, Havnefogd, Grovsmed, Boktrykker, Husholderske, Laugsmester, Skipper |
+| Teknologidirektør (CTO) | 93 | 24 | Chief AI Officer (CAIO), Sikkerhetsdirektør (CISO), Utviklingssjef, Plattformsjef, Distinguished Engineer |
+| Gruvedirektør | 69 | 10 | Sjefsgeolog, Gruvesjef, Sjef for sjeldne jordarter, Oppredningssjef, Batterimineralsjef |
+| Driftsdirektør (COO) | 53 | 8 | Ekspedisjonssjef, Mellomleder, Vaktmester, Chauffør, Resepsjonist, Direksjonssekretær |
+| Finansdirektør (CFO) | 44 | 15 | Regnskapsfører, Controller, Kapitalforvalter, Sjeføkonom, Skattefut, Myntmester |
+| Rector magnificus | 41 | 18 | Dekan, Prorektor, Bibliotekar, Første opponent, Evig student |
+| Personaldirektør (CHRO) | 34 | 7 | Personalsjef, Chief Happiness Officer, Evil Director of Human Resources, Kontorkatt, Kontorplante |
+| Hoffmarskalk | 29 | 17 | Dirigent, Hoffnarr, Trubadur, Livlege, Stallmester, Kammerherre |
+| Sportssjef | 28 | 12 | Lagkaptein, Lagets lege, Personlig trener, Upersonlig trener, Mekaniker i følgebilen |
+| Forskningssjef (fungerende) | 23 | 7 | Seniorforsker, Fysiker, Kjemiker, Data scientist |
+| Markedsdirektør (CMO) | 23 | 18 | Thought leader, Tankeleder, Growth Hacker, Evangelist, Selger |
+| Ambassadeur extraordinaire et plénipotentiaire | 21 | 13 | Ministre plénipotentiaire, Chargé d'affaires, Consul général, Chef du protocole |
+| Pointy-Haired Boss | 20 | 11 | Engineer, Intern, Consultant (overpriset), Head of Marketing (rotte) |
+| Juridisk direktør (CLO) | 19 | 12 | Advokat, Sakfører, Sorenskriver, Personvernombud, Compliance Officer |
+| Chef de cuisine | 16 | 6 | Souschef, Chef, Sommelier, Maître d'hôtel, Kaffekoker |
+| Ansvarlig redaktør | 12 | 10 | Avismann, Sykkelreparatør, Oljesjeik, Ornitolog, Racerfører |
+| Høvding | 11 | 11 | Sachem, Sagamore, Krigshøvding, Fredshøvding, Stifinner |
+| Risikodirektør (CRO) | 10 | 9 | Hufsa, Dommedagsprofet, Bekymringsansvarlig, Varsler |
+| People and Operations | 8 | 8 | Chief of Staff, Head of People, People Partner, Onboarding-ansvarlig, Offboarding-ansvarlig |
+| Overdirektør | 7 | 3 | Direktør (fungerende), Underdirektør, Disponent |
+| Chief Vision Officer | 6 | 6 | Chief Synergy Officer, Senior Vice President of Buzzwords, Direktør for direktører |
+| Visekonsernsjef | 4 | 3 | Konsernsjef (i permisjon), Assisterende visekonsernsjef, Konstituert nestleder |
+| Supreme Ruler, Dogbert's New Ruling Class | 4 | 4 | Network Administrator (hund), Tech Support (hund) |
+| Rådgiver | 4 | 4 | Rådgiver (innleid), Seniorrådgiver, Spesialrådgiver, Rådgiverens rådgiver |
+
+Flest direkte under seg har Oldermann (55), Administrerende direktør (27), Teknologidirektør (24), Rector magnificus (18) og Markedsdirektør (18).
+
+### Gruver og sjeldne jordarter
+
+Gruvedirektør leder geologi, gruvedrift, oppredning, batterimineraler, dyphavsmineraler, konsesjoner, geopolitikk og deponi, og en Asteroidegruvedirektør (påtroppende) som ikke har noen under seg ennå.
+
+<p>
+  <img src="docs/img/org-gruvedirektor.jpg" alt="Gruvedirektør valgt" width="49%">
+  <img src="docs/img/org-gruvesjef.jpg" alt="Gruvesjef valgt" width="49%">
+</p>
+
+Gruvesjef har to skift med fire Gruvearbeidere hver, Skytebas med Lunteholder, og Kanarifugl med Kanarifugl (vikar). Sjef for sjeldne jordarter har blant andre Neodym-ansvarlig, Dysprosium-jeger, Terbium-megler, Fensfeltet-entusiast og Den eneste som kan stave praseodym.
+
+![Sjef for sjeldne jordarter valgt](docs/img/org-sjeldne-jordarter.jpg)
+
+### Teknologi og kunstig intelligens
+
+Teknologidirektør (CTO) har den største moderne avdelingen. Chief AI Officer (CAIO) leder Head of AI Safety, AI-forsker, Maskinlæringsingeniør og Agentorkestrator, og har LLM-hvisker, Context engineer, Vibe-koder og Chief Prompt Officer direkte under seg. Agentorkestrator har Agent (autonom), Agent (under oppsyn) og Agent (venter på godkjenning).
+
+<p>
+  <img src="docs/img/org-teknologidirektor.jpg" alt="Teknologidirektør valgt" width="49%">
+  <img src="docs/img/org-chief-ai-officer.jpg" alt="Chief AI Officer valgt" width="49%">
+</p>
+
+Utviklingssjef har tre Prosjektledere med hvert sitt team av Utviklere og innleide Konsulenter.
+
+![Utviklingssjef valgt, med tre prosjektledere](docs/img/org-utviklingssjef.jpg)
+
+### Økonomi, personal og drift
+
+Sjeføkonom har to Seniorøkonomer med tre Økonomer hver. People and Operations rapporterer rett til administrerende direktør.
+
+<p>
+  <img src="docs/img/org-sjefokonom.jpg" alt="Sjeføkonom valgt" width="49%">
+  <img src="docs/img/org-people-and-operations.jpg" alt="People and Operations valgt" width="49%">
+</p>
+
+### Laug, hoff, universitet og sport
+
+Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet som har flest under seg.
+
+<p>
+  <img src="docs/img/org-oldermann.jpg" alt="Oldermann valgt" width="49%">
+  <img src="docs/img/org-hoffmarskalk.jpg" alt="Hoffmarskalk valgt" width="49%">
+</p>
+<p>
+  <img src="docs/img/org-rector-magnificus.jpg" alt="Rector magnificus valgt" width="49%">
+  <img src="docs/img/org-sportssjef.jpg" alt="Sportssjef valgt" width="49%">
+</p>
+
+### Titler som flere har
+
+22 titler finnes flere steder i kartet. Til sammen har 133 kuler en slik tittel. Alle andre titler er unike.
+
+| Tittel | Antall | Hvor |
+|---|---:|---|
+| Analytiker | 11 | Tre under Senioranalytiker, resten én og én rundt i avdelingene |
+| Utvikler | 9 | Tre team under hver sin Prosjektleder |
+| Forsker | 8 | Under tre Seniorforskere |
+| Gruvearbeider | 8 | Fire på dagskift, fire på nattskift |
+| Konsulent | 7 | Fire under Seniorkonsulent, tre innleid i utviklerteamene |
+| Sekretær | 7 | Tre under Direksjonssekretær, resten hos hver sin leder |
+| Sjåfør | 7 | Fire under Chauffør, og én hver for Eier, administrerende direktør og Mekaniker i følgebilen |
+| Assistent | 6 | Én hver hos seks ledere |
+| Kontorist | 6 | Under Kontorsjef |
+| Misantrop | 6 | To under Evil Director of Human Resources, resten spredt |
+| Optimist | 6 | Markedsdirektør, Chief Happiness Officer og Chief Vision Officer |
+| Personlig assistent | 6 | Eier, Styreleder og fire direktører |
+| Pessimist | 6 | Tre under Risikodirektør, resten hos revisjon, controller og jus |
+| Prosjektleder | 6 | Tre under Utviklingssjef, tre under Mellomleder |
+| Økonom | 6 | Under to Seniorøkonomer |
+| Jurist | 5 | Fire under Advokat, én under Personvernombud |
+| Mental trener | 5 | To under Sportssjef, resten hos hver sin leder |
+| Åndelig veileder | 5 | Eier, Tyrann, Chief Happiness Officer, Kirkeverge og Risikodirektør |
+| Geolog | 4 | Under Sjefsgeolog |
+| Ortoped | 4 | Tre under Lagets lege, én under Livlege |
+| Seniorforsker | 3 | Under Forskningssjef (fungerende) |
+| Seniorøkonom | 2 | Under Sjeføkonom |
+
+### Forbindelser på tvers
+
+De stiplede linjene kommer fra tre kilder. Av 214 som er definert, tegnes 212. De to siste faller bort fordi de treffer en forbindelse som finnes fra før, eller går fra en tittel til den selv.
+
+**47 par som er valgt for hånd.** Noen av dem:
+
+| Fra | Til |
+|---|---|
+| Kanarifugl | Varsler |
+| Kanarifugl | Kontorkatt |
+| Kontorkatt | Head of Marketing (rotte) |
+| Sjef for sjeldne jordarter | GPU-innkjøper |
+| Direktør for dyphavsmineraler | Ubåtkaptein |
+| Gruvedirektør | Bergmester |
+| Optimist | Pessimist |
+| Misantrop | Chief Happiness Officer |
+| Mental trener | Åndelig veileder |
+| Tyrann | Evil Director of Human Resources |
+| Accounting Troll | Kreativ bokfører |
+| Sufflør | Den som alltid sitter på mute |
+| Gullgraver | Growth Hacker |
+
+**Ti knutepunkter** som alle later til å ha noe med. Hvem de kobles til, trekkes tilfeldig.
+
+| Tittel | Forbindelser |
+|---|---:|
+| Kaffeansvarlig | 30 |
+| Hufsa | 28 |
+| Han som vet hvor nøkkelen er | 14 |
+| Mellomleder | 12 |
+| Evil Director of Human Resources | 10 |
+| Finansdirektør (CFO) | 10 |
+| Rådgiver | 8 |
+| Varsler | 6 |
+| Hoffnarr | 5 |
+| Eierens nevø | 4 |
+
+**40 helt tilfeldige.** Tilfeldighetene har organisasjonsnummeret som frø, så kartet er likt hver gang siden lastes.
+
+## Slik brukes kartet
+
+| Du gjør | Kartet gjør |
+|---|---|
+| Ingenting | Skyen snur seg langsomt, og lyspulser går mellom titlene |
+| Drar | Snur skyen |
+| Ruller eller kniper | Zoomer |
+| Peker på en kule | Viser tittelen, hvem den rapporterer til og antall forbindelser |
+| Klikker eller trykker på en kule | Flyr inn, lyser opp tittelen, dem den er knyttet til og linjen opp til Eier, og sender en puls nedover til alle under |
+| Trykker Esc eller klikker på bakgrunnen | Flyr ut igjen |
+
+<p>
+  <img src="docs/img/org-mobil.jpg" alt="Kartet på telefon" width="30%">
+  <img src="docs/img/org-mobil-valgt.jpg" alt="En valgt tittel på telefon" width="30%">
+</p>
+
+På telefon står skyen på høykant, kulene er større og gløden svakere.
+
+## Teknikken
+
+Kartet er én HTML-fil og ett JavaScript-bibliotek som ligger på samme server. Ingenting hentes fra andre nettsteder.
+
+| Del | Hva |
+|---|---|
+| [three.js](https://threejs.org/) 0.187 | WebGL, glød (`UnrealBloomPass`), tåke og støv |
+| [3d-force-graph](https://github.com/vasturiano/3d-force-graph) 1.80.3 | Grafen, kamerastyringen og partiklene langs linjene |
+| [d3-force-3d](https://github.com/vasturiano/d3-force-3d) 3.0.8 | Kreftene som legger ut grafen |
+| [esbuild](https://esbuild.github.io/) 0.28 | Pakker det over til `graph3d.min.js`, 921 kB, 250 kB komprimert |
+| [d3](https://d3js.org/) 7.9.0 | Den flate reserveutgaven, `org-2d.html` |
+
+Det som er laget for denne siden, ligger i [`src/org-app.js`](src/org-app.js):
+
+- **Kuler og lys.** Hver tittel er en kule uten skyggelegging. Størrelsen og lysstyrken følger antall forbindelser, og gløden puster langsomt.
+- **Dybde.** Tåken følger kameraet, så forsiden av skyen er lys og baksiden mørk uansett avstand. Bak ligger 1600 støvkorn.
+- **Kamera.** Siden holder selv hele skyen i bildet ved å måle hvor på skjermen kulene havner, og flyr inn til en valgt tittel så den og naboene fyller bildet.
+- **Navn.** Titlene tegnes på et eget lerret over grafen, de med flest forbindelser først, og et navn som ville dekket et annet, tegnes ikke.
+- **Form.** På brede skjermer er skyen en flat skive, på høye skjermer en søyle.
+- **Hensyn.** Med «reduser bevegelse» slått på står skyen stille, og kameraet flytter seg uten flyturer.
+- **Reserve.** Uten WebGL sender siden deg til `org-2d.html`, som viser de samme titlene flatt.
+
+![Den flate reserveutgaven](docs/img/org-2d.jpg)
+
+## Mappene
+
+| Mappe | Innhold |
+|---|---|
+| [`site/`](site/) | Det som ligger på serveren, fil for fil |
+| [`src/`](src/) | Kildene til `site/org.html`: [`org-head.html`](src/org-head.html), [`org-app.js`](src/org-app.js) og [`build.py`](src/build.py) |
+| [`src/bundle/`](src/bundle/) | Oppskriften på `site/graph3d.min.js` |
+| [`design/`](design/) | HTML-sidene logo, bannere og delebilde er laget fra |
+| [`design/linkedin/`](design/linkedin/) | Ferdige bilder til LinkedIn |
+| [`docs/img/`](docs/img/) | Skjermbildene i dette dokumentet |
+
+Filene i `site/`:
+
+| Fil | Hva |
+|---|---|
+| `index.html` | Forsiden |
+| `org.html` | Organisasjonskartet i 3D. Bygges, endres ikke for hånd |
+| `org-2d.html` | Den flate reserveutgaven. Her ligger tittellisten |
+| `graph3d.min.js` | three.js og 3d-force-graph i én fil. Bygges |
+| `d3.min.js` | d3, til reserveutgaven |
+| `og.png`, `favicon.ico`, `favicon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | Delebilde og ikoner |
+| `manifest.json`, `robots.txt`, `sitemap.xml`, `llms.txt` | For nettlesere, søkemotorer og språkmodeller |
+| `.htaccess` | Setter UTF-8 som tegnsett |
+
+## Bygge, endre og publisere
+
+### Legge til eller endre titler
+
+Tittellisten har ett hjem: blokken `const ORG` i [`site/org-2d.html`](site/org-2d.html). Én tittel per linje, og to mellomrom innrykk betyr «rapporterer til linjen over med mindre innrykk».
+
+```text
+Gruvedirektør
+  Gruvesjef
+    Skiftleder (dag)
+      Gruvearbeider
+      Gruvearbeider
+```
+
+- En tittel kan bare stå ett sted, med mindre den er ført opp i `SEVERAL` rett under listen.
+- Forbindelser på tvers legges i `DOTTED_PAIRS`, og knutepunktene i `DOTTED_HUBS`.
+- Står en tittel to steder uten å være i `SEVERAL`, eller viser et par til en tittel som ikke finnes, stopper siden med en feilmelding i konsollen.
+
+Bygg så 3D-siden på nytt:
+
+```sh
+python3 src/build.py
+```
+
+Skriptet setter sammen `src/org-head.html`, tittellisten fra `site/org-2d.html` og `src/org-app.js` til `site/org.html`.
+
+### Endre utseende eller oppførsel i 3D-kartet
+
+Endre `src/org-head.html` (markup og CSS) eller `src/org-app.js` (alt annet), og kjør `python3 src/build.py`. Åpne `site/org.html` rett fra disk for å se resultatet.
+
+### Bygge biblioteket på nytt
+
+Trengs bare når three.js eller 3d-force-graph skal oppgraderes.
+
+```sh
+cd src/bundle
+npm install
+npm run build
+```
+
+Med versjonene i `package-lock.json` gir dette en `site/graph3d.min.js` som er lik den som ligger på serveren, byte for byte.
+
+### Publisere
+
+Nettstedet ligger i mappen `www-lov` på et webhotell hos Domeneshop. Publisering er å kopiere de endrede filene fra `site/` dit med `scp`, og så sjekke at filen på [løv.net](https://xn--lv-lka.net/) er lik den lokale.
+
+## Logo og bannere
+
+Laget fra HTML-sidene i [`design/`](design/) med en nettleser uten vindu. Logoene er 1200 × 1200 piksler, bannerne 4512 × 764.
+
+<p>
+  <img src="design/linkedin/logo.png" alt="Logo: LØV" width="24%">
+  <img src="design/linkedin/logo-lov-as.png" alt="Logo: LØV AS" width="24%">
+</p>
+
+![Banner på norsk](design/linkedin/banner.png)
+
+![Banner på engelsk](design/linkedin/banner-english.png)
+
+![Banner uten tekst](design/linkedin/banner-no-text.png)
+
+![Helsvart banner](design/linkedin/banner-black.png)
+
+## Tredjepartskode
+
+`site/graph3d.min.js` inneholder [three.js](https://github.com/mrdoob/three.js), [3d-force-graph](https://github.com/vasturiano/3d-force-graph), [three-forcegraph](https://github.com/vasturiano/three-forcegraph), [three-render-objects](https://github.com/vasturiano/three-render-objects) og [d3-force-3d](https://github.com/vasturiano/d3-force-3d), alle under MIT-lisens, og det de selv bygger på. `site/d3.min.js` er [d3](https://github.com/d3/d3) 7.9.0 under ISC-lisens.
+
+## In English
+
+This is the website of Løv AS, a private investment company in Oslo, Norway (organisation number 938 636 087). The front page states the company's name, what it is and where it is registered. Behind the word "Org" in the footer sits a 3D organisation chart with 748 titles, from Owner down to Third Secretary. The chart is fiction: none of the titles is a position in the company. `site/` holds what is on the server, `src/` the sources of the 3D page, and `python3 src/build.py` rebuilds it.

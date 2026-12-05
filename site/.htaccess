@@ -1,0 +1,2 @@
+# Text files are UTF-8 (the ø in Løv); without this, llms.txt can be read with the wrong letters.
+AddDefaultCharset UTF-8

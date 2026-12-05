@@ -1,0 +1,311 @@
+
+(() => {
+  const tip = document.getElementById("tip"), stage = document.getElementById("stage");
+  if (!window.G3) { location.replace("org-2d.html"); return; }
+  const { ForceGraph3D, UnrealBloomPass, THREE, forceX, forceY, forceZ, forceCollide } = G3;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const coarse = matchMedia("(pointer: coarse)").matches;
+
+  // ---- Build nodes and links from the text above ----
+  const nodes = [], links = [], byTitle = new Map(), stack = [], seen = new Set();
+  const key = (a, b) => a.id < b.id ? a.id + "|" + b.id : b.id + "|" + a.id;
+  function link(a, b, dotted) {
+    if (a === b || seen.has(key(a, b))) return null;
+    seen.add(key(a, b));
+    const l = { source: a.id, target: b.id, dotted };
+    links.push(l);
+    a.deg++; b.deg++; a.near.add(b); b.near.add(a);
+    return l;
+  }
+  for (const line of ORG.split("\n")) {
+    if (!line.trim()) continue;
+    const depth = line.search(/\S/) / 2, name = line.trim(), again = byTitle.has(name);
+    if (again && !SEVERAL.has(name)) throw new Error("Duplicate title: " + name);
+    const id = again ? name + " #" + nodes.length : name; // the id is unique, the name is what is shown
+    // b = brightness now, glow = a flash that decays; up = the link to the boss
+    const n = { id, name, deg: 0, boss: depth ? stack[depth - 1] : null, kids: [], near: new Set(), up: null, b: 0, glow: 0 };
+    if (depth && !n.boss) throw new Error("Bad indent at: " + id);
+    if (!again) byTitle.set(name, n);
+    nodes.push(n);
+    stack.length = depth; stack[depth] = n;
+    if (n.boss) { n.up = link(n.boss, n, false); n.boss.kids.push(n); }
+  }
+  const get = t => { const n = byTitle.get(t); if (!n) throw new Error("Unknown title: " + t); return n; };
+  const root = nodes[0];
+
+  // Seeded random numbers (mulberry32), so the dotted lines are the same on every visit.
+  let seed = 938636087;
+  const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const anyone = () => nodes[Math.floor(rnd() * nodes.length)];
+  DOTTED_PAIRS.forEach(([a, b]) => link(get(a), get(b), true));
+  Object.entries(DOTTED_HUBS).forEach(([t, count]) => { const hub = get(t); for (let i = 0; i < count; i++) link(hub, anyone(), true); });
+  for (let i = 0; i < RANDOM_DOTTED; i++) link(anyone(), anyone(), true);
+  const BIG = innerWidth < 500 ? 1.3 : 1; // a phone shows the cloud from further away, so the balls are larger there
+  nodes.forEach(n => {
+    n.r = (1.5 + Math.sqrt(n.deg) * 1.05) * BIG;
+    n.base = 0.1 + (Math.min(n.deg, 24) / 24) ** 0.6 * 0.75; // resting brightness: the well connected shine
+  });
+  root.base = 0.9;
+
+  // ---- Scene ----
+  let W = innerWidth - 24, H = innerHeight - 24;
+  let hover = null, focus = null, lit = null, path = new Set(); // lit = the titles kept bright while one is hovered or chosen
+  const centre = () => hover || focus;
+  const linkLit = l => path.has(l) || (centre() && (l.source === centre() || l.target === centre()));
+  const BALL = new THREE.SphereGeometry(1, 20, 14), HIT = new THREE.SphereGeometry(1, 8, 6);
+  const UNSEEN = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+
+  let Graph;
+  try {
+    Graph = new ForceGraph3D(stage, { controlType: "orbit", rendererConfig: { antialias: true, alpha: false, powerPreference: "high-performance" } });
+  } catch (e) { location.replace("org-2d.html"); return; } // no WebGL: the flat chart still works
+  Graph.width(W).height(H).backgroundColor("#000000").showNavInfo(false)
+    .nodeLabel(() => "")
+    .nodeThreeObject(n => {
+      const ball = new THREE.Mesh(BALL, new THREE.MeshBasicMaterial({ color: 0x000000 }));
+      ball.scale.setScalar(n.r);
+      n.mat = ball.material;
+      // An unseen, larger ball around the small ones, so they can be hit with a pointer or a finger.
+      const hit = new THREE.Mesh(HIT, UNSEEN);
+      hit.scale.setScalar(Math.max(coarse ? 9 : 6, n.r + 2) / n.r);
+      ball.add(hit);
+      return ball;
+    })
+    .linkColor(l => lit ? (linkLit(l) ? "#ffffff" : "#141414") : l.dotted ? "#424242" : "#8c8c8c")
+    .linkOpacity(0.5)
+    .linkWidth(l => path.has(l) ? 0.8 : 0)
+    .linkDirectionalParticleWidth(3).linkDirectionalParticleSpeed(16.7 / 1100).linkDirectionalParticleResolution(8)
+    .linkDirectionalParticleColor(() => "#ffffff")
+    .onNodeHover(n => { hover = n || null; relight(); })
+    .onNodeClick(n => setFocus(n === focus ? null : n))
+    .onBackgroundClick(() => setFocus(null))
+    .onNodeDrag(() => { touched(); })
+    .onNodeDragEnd(n => { n.fx = n.fy = n.fz = undefined; rest(); })
+    .cooldownTime(reduce ? 0 : 25000).warmupTicks(reduce ? 300 : 0);
+
+  // Forces. Gravity is weaker across than down on a wide window and the other way on a tall one,
+  // so the cloud becomes a disc on a laptop and a column on a phone. It turns around the upright axis either way.
+  const ASPECT = W / H, G = 0.05;
+  Graph.d3Force("link").distance(l => l.dotted ? 120 : 34).strength(l => l.dotted ? 0.02 : 0.5);
+  Graph.d3Force("charge").strength(d => -(45 + Math.min(d.deg, 30) * 6)).distanceMax(480);
+  Graph.d3Force("collide", forceCollide(d => d.r + 3));
+  const FLAT = ASPECT > 1 ? [0.5, 1.3] : [0.9, 2];
+  Graph.d3Force("x", forceX(0).strength(G / ASPECT ** FLAT[0]));
+  Graph.d3Force("z", forceZ(0).strength(G / ASPECT ** FLAT[0]));
+  Graph.d3Force("y", forceY(0).strength(G * ASPECT ** FLAT[1]));
+  Graph.graphData({ nodes, links });
+
+  const BLOOM = innerWidth < 500 ? 0.4 : 0.7; // the glow is wider on a small screen, so it gets less strength there
+  const scene = Graph.scene(), cam = Graph.camera(), controls = Graph.controls();
+  scene.fog = new THREE.FogExp2(0x000000, 0.001);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), BLOOM, 0.5, 0);
+  Graph.postProcessingComposer().addPass(bloom);
+
+  // Dust: faint points far out, so the depth shows when the cloud turns.
+  const dustAt = [];
+  for (let i = 0; i < 1600; i++) {
+    const u = Math.random() * 2 - 1, a = Math.random() * 6.2832, d = 500 + Math.cbrt(Math.random()) * 1500, s = Math.sqrt(1 - u * u);
+    dustAt.push(d * s * Math.cos(a), d * u, d * s * Math.sin(a));
+  }
+  const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(dustAt, 3)),
+    new THREE.PointsMaterial({ color: 0x8a8a8a, size: 1.2 * Math.min(devicePixelRatio || 1, 2), sizeAttenuation: false, transparent: true, opacity: 0.28, depthWrite: false, fog: false }));
+  scene.add(dust);
+
+  // ---- Camera: turns slowly by itself, and keeps the whole cloud in view until the visitor takes over ----
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.autoRotateSpeed = 0.5; controls.minDistance = 30; controls.maxDistance = 3200;
+  const TILT = ASPECT > 1 ? 0.5 : 0.14; // radians above the disc's plane
+  Graph.cameraPosition({ x: 0, y: 220 * Math.sin(TILT), z: 220 * Math.cos(TILT) }, { x: 0, y: 0, z: 0 });
+  let busy = false, autoFit = true, flightEnds = 0, restTimer = 0, homeR = 800; // homeR = the distance that last held the whole cloud
+  const hint = document.getElementById("hint");
+  function touched() { busy = true; autoFit = false; clearTimeout(restTimer); hint.style.display = "none"; }
+  function rest() { clearTimeout(restTimer); restTimer = setTimeout(() => { busy = false; }, 3500); }
+  controls.addEventListener("start", touched);
+  controls.addEventListener("end", rest);
+
+  // ---- Light: what is lit, pulses along the lines, a decree from the top ----
+  function relight() {
+    const c = centre();
+    lit = null; path = new Set();
+    if (c) { lit = new Set(c.near); lit.add(c); }
+    if (focus) for (let n = focus; n.boss; n = n.boss) { path.add(n.up); lit.add(n); lit.add(n.boss); }
+    Graph.linkColor(Graph.linkColor()).linkWidth(Graph.linkWidth());
+    stage.style.cursor = hover ? "pointer" : "";
+    showTip();
+  }
+  // A pulse takes TRAVEL ms to cross a line. The library moves pulses per frame, so the frame loop below sets the speed from the screen's own rate.
+  const TRAVEL = 1100;
+  function pulse(n, flash) {
+    if (!n.up || document.hidden) return;
+    Graph.emitParticle(n.up);
+    setTimeout(() => { n.glow = Math.max(n.glow, flash); }, TRAVEL);
+  }
+  // A word from `from` travels down through everyone below, one level at a time.
+  function decree(from) {
+    from.glow = 1.4;
+    (function down(n, level) {
+      n.kids.forEach(k => { setTimeout(() => pulse(k, 0.9), level * TRAVEL); down(k, level + 1); });
+    })(from, 0);
+  }
+  if (!reduce) {
+    setInterval(() => { if (!lit) pulse(anyone(), 0.3); }, 140);
+    setTimeout(() => { decree(root); setInterval(() => { if (!focus && !document.hidden) decree(root); }, 18000); }, 5000);
+  }
+
+  function setFocus(n) {
+    focus = n; autoFit = false; hint.style.display = "none";
+    relight();
+    if (n) {
+      // Fly in along the line of sight and stop where the title and those it is tied to fill the view; the camera then turns around it.
+      let reach = 0;
+      n.near.forEach(m => { reach = Math.max(reach, Math.hypot(m.x - n.x, m.y - n.y, m.z - n.z)); });
+      const half = cam.fov * Math.PI / 360, narrow = Math.min(Math.tan(half), Math.tan(half) * W / H); // the tighter of the two view angles
+      const d = Math.max(160, Math.min(700 / Math.min(1, W / H), reach * 0.75 / narrow + 40)), o = cam.position.clone().sub(new THREE.Vector3(n.x, n.y, n.z)).normalize().multiplyScalar(d);
+      Graph.cameraPosition({ x: n.x + o.x, y: n.y + o.y, z: n.z + o.z }, { x: n.x, y: n.y, z: n.z }, reduce ? 0 : 1600);
+      if (!reduce) setTimeout(() => focus === n && decree(n), 700);
+    } else {
+      // Back out along the line of sight to where the whole cloud was in view, and let the camera frame it again.
+      const o = cam.position.clone().sub(controls.target).normalize().multiplyScalar(homeR);
+      Graph.cameraPosition({ x: o.x, y: o.y, z: o.z }, { x: 0, y: 0, z: 0 }, reduce ? 0 : 1600);
+      autoFit = true;
+    }
+    flightEnds = performance.now() + 1700;
+  }
+  addEventListener("keydown", e => { if (e.key === "Escape" && focus) setFocus(null); });
+
+  // ---- Tooltip ----
+  let mouse = null;
+  stage.addEventListener("pointermove", e => { mouse = e.pointerType === "mouse" ? e : null; placeTip(); });
+  stage.addEventListener("pointerleave", () => { mouse = null; });
+  function showTip() {
+    const n = centre();
+    tip.style.display = n ? "block" : "none";
+    if (!n) return;
+    tip.firstChild.textContent = n.name;
+    tip.lastChild.textContent = (n.boss ? "Rapporterer til " + n.boss.name : "Rapporterer ikke til noen") + " · " + n.deg + (n.deg === 1 ? " forbindelse" : " forbindelser");
+    placeTip();
+  }
+  function placeTip() {
+    const n = centre();
+    if (!n) return;
+    // Beside the mouse while it points at a title; otherwise (a chosen title, or a finger) at the bottom, out of the way.
+    let x = (innerWidth - tip.offsetWidth) / 2, y = innerHeight - 64 - tip.offsetHeight;
+    if (hover && mouse) { x = mouse.clientX + 14; y = mouse.clientY + 16; }
+    tip.style.left = Math.max(16, Math.min(x, innerWidth - tip.offsetWidth - 16)) + "px";
+    tip.style.top = Math.max(16, Math.min(y, innerHeight - tip.offsetHeight - 16)) + "px";
+  }
+
+  // ---- Titles: drawn flat, above the scene ----
+  const labels = document.getElementById("labels"), ctx = labels.getContext("2d");
+  const FONT = '11px "Helvetica Neue", Helvetica, Arial, sans-serif';
+  const v = new THREE.Vector3(), w = new THREE.Vector3();
+  function drawLabels() {
+    ctx.clearRect(0, 0, W, H);
+    const px = H / (2 * Math.tan(cam.fov * Math.PI / 360)); // pixels per unit, one unit away
+    const hub = W < 500 ? 17 : 9, near = 300, list = [];
+    for (const n of nodes) {
+      if (n.x === undefined) continue;
+      v.set(n.x, n.y, n.z);
+      const dist = cam.position.distanceTo(v);
+      v.project(cam);
+      if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) continue;
+      let a, rank = n.deg;
+      if (n === hover || n === focus) { a = 1; rank = 1e4; }
+      else if (lit) { if (!lit.has(n)) continue; a = 0.9; rank = 1e3 + n.deg; }
+      // Hubs keep their title, fading with distance like the scene; anything close to the camera gets one.
+      else a = Math.max(n.deg >= hub ? 0.35 + 0.6 * Math.exp(-((scene.fog.density * dist) ** 2)) : 0, Math.min(1, (near - dist) / near * 1.8));
+      if (a < 0.05) continue;
+      list.push({ n, a, rank, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H - n.r * px / dist - 7 });
+    }
+    list.sort((p, q) => q.rank - p.rank);
+    const placed = [];
+    ctx.font = FONT; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 6;
+    for (const l of list) {
+      const half = (l.n.tw ??= ctx.measureText(l.n.name).width) / 2 + 5, box = [l.x - half, l.y - 12, l.x + half, l.y + 4];
+      if (placed.some(p => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) continue; // no title on top of another
+      placed.push(box);
+      ctx.fillStyle = "rgba(217,217,217," + l.a.toFixed(3) + ")";
+      ctx.fillText(l.n.name, l.x, l.y);
+    }
+  }
+
+  function resize() {
+    W = innerWidth - 24; H = innerHeight - 24;
+    Graph.width(W).height(H);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    labels.width = W * dpr; labels.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener("resize", resize);
+  resize();
+
+  // ---- Every frame ----
+  const GAIN = 1.8;
+  let last = performance.now(), frames = 0, since = last;
+  requestAnimationFrame(function frame(now) {
+    const dt = Math.min(50, now - last); last = now;
+    if (++frames === 45) Graph.linkDirectionalParticleSpeed((now - since) / 45 / TRAVEL);
+
+    // Brightness eases towards its target; a pulse that arrives leaves a flash.
+    for (const n of nodes) {
+      const target = lit ? (lit.has(n) ? Math.max(n.base, 0.8) : n.base * 0.008) : n.base; // the screen shows the square root of this, roughly: 0.008 is a tenth of white for the largest ball
+      n.b += (target - n.b) * (1 - Math.exp(-dt / 130));
+      n.glow *= Math.exp(-dt / 420);
+      // A pulse through a title outside the chosen ones is turned down with it, or the pulses light the background up again.
+      if (n.mat) n.mat.color.setScalar(n.b * GAIN + n.glow * (lit && !lit.has(n) ? 0.05 : 1.5));
+    }
+
+    cam.updateMatrixWorld();
+    // Fog follows the camera, whatever the distance: the near side is fully lit and the far side fades to a tenth.
+    // GAIN on the balls and brighter lines make up for what the thicker fog takes from the middle.
+    // The cap is what a close-up gets: thicker than 0.003 and the line of bosses up to the owner fades out.
+    scene.fog.density = Math.min(0.003, 1.25 / cam.position.distanceTo(controls.target));
+    const idle = !busy && now > flightEnds;
+    controls.autoRotate = !reduce && idle && !hover;
+    if (idle && (autoFit || !reduce)) {
+      // A slow nod up and down on top of the turning, and breathing light. With reduced motion only the framing below runs.
+      v.copy(cam.position).sub(controls.target);
+      let r = v.length();
+      const nod = reduce ? 0 : 0.1 * 0.00016 * Math.cos(now * 0.00016) * dt;
+      const phi = Math.max(0.2, Math.min(2.94, Math.acos(v.y / r) + nod)), theta = Math.atan2(v.x, v.z);
+      if (autoFit) {
+        // Far enough back to hold the whole cloud: see how much of the window it fills now, and ease towards a good fill.
+        let fill = 0;
+        for (const n of nodes) {
+          if (n.x === undefined) continue;
+          w.set(n.x, n.y, n.z).project(cam);
+          fill = w.z > 1 ? 2 : Math.max(fill, Math.abs(w.x) / 0.92, Math.abs(w.y) / 0.86); // a title behind the camera: back off
+        }
+        r += (r * fill - r) * (reduce ? 1 : 1 - Math.exp(-dt / 500));
+        homeR = r;
+      }
+      cam.position.set(controls.target.x + r * Math.sin(phi) * Math.sin(theta), controls.target.y + r * Math.cos(phi), controls.target.z + r * Math.sin(phi) * Math.cos(theta));
+      if (!reduce) { bloom.strength = BLOOM * (1 + 0.14 * Math.sin(now * 0.0009)); dust.rotation.y += dt * 0.000012; }
+    }
+
+    cam.updateMatrixWorld();
+    drawLabels();
+    requestAnimationFrame(frame);
+  });
+
+  hint.textContent = coarse
+    ? "Dra for å snu · Knip for å zoome · Trykk på en tittel"
+    : "Dra for å snu · Rull for å zoome · Klikk på en tittel";
+
+  // The light in the panel follows the mouse while it is on the page (same as index.html).
+  if (!reduce) {
+    const html = document.documentElement, frame = 12;
+    addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse") return;
+      html.style.setProperty("--mx", (e.clientX - frame) / (innerWidth - 2 * frame) * 100 + "%");
+      html.style.setProperty("--my", (e.clientY - frame) / (innerHeight - 2 * frame) * 100 + "%");
+      html.classList.add("pointer");
+    });
+    html.addEventListener("pointerleave", () => html.classList.remove("pointer"));
+  }
+
+  window.__org = { Graph, nodes, links, setFocus, decree, get state() { return { autoFit, busy, hover: hover && hover.id, focus: focus && focus.id }; } }; // for the console and for tests
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "lov-as-graph-bundle",
+  "private": true,
+  "description": "three.js and 3d-force-graph in one self-hosted file for site/org.html",
+  "type": "commonjs",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --format=iife --alias:three/webgpu=./stub-webgpu.js --outfile=../../site/graph3d.min.js"
+  },
+  "dependencies": {
+    "3d-force-graph": "^1.80.3",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}
