@@ -604,12 +604,12 @@
     const a = document.createElement("a");
     a.href = "#"; a.textContent = reduce ? "Slå på bevegelse" : "Slå av bevegelse";
     a.onclick = e => { e.preventDefault(); try { localStorage.lovMotion = reduce ? "1" : "0"; } catch (e) {} location.reload(); };
-    document.querySelector("footer").append(" · ", a);
+    document.getElementById("lang").before(a, " · "); // the language link stays last
   }
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05w  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05x  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `spin ${spin.toFixed(2)}  up ${cam.up.toArray().map(c => c.toFixed(2)).join(" ")}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;

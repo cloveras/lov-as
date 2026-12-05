@@ -366,7 +366,7 @@ Måle-ID-en står øverst i filen og hører til eiendommen «løv.net» i Analyt
 | Mappe | Innhold |
 |---|---|
 | [`site/`](site/) | Det som ligger på serveren, fil for fil |
-| [`src/`](src/) | Kildene til `site/org.html`: [`org-head.html`](src/org-head.html), [`org-app.js`](src/org-app.js) og [`build.py`](src/build.py) |
+| [`src/`](src/) | Kildene til `site/org.html` og de engelske sidene: [`org-head.html`](src/org-head.html), [`org-app.js`](src/org-app.js), [`titles-en.tsv`](src/titles-en.tsv) og [`build.py`](src/build.py) |
 | [`src/bundle/`](src/bundle/) | Oppskriften på `site/graph3d.min.js` |
 | [`design/`](design/) | HTML-sidene logo, bannere, delebilde og galleriet øverst er laget fra |
 | [`design/linkedin/`](design/linkedin/) | Ferdige bilder til LinkedIn |
@@ -387,6 +387,7 @@ Filene i `site/`:
 | `og.png`, `favicon.ico`, `favicon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | Delebilde og ikoner |
 | `manifest.json`, `robots.txt`, `sitemap.xml`, `llms.txt` | For nettlesere, søkemotorer og språkmodeller |
 | `.htaccess` | Setter UTF-8 som tegnsett |
+| `en/index.html`, `en/org.html`, `en/org-2d.html`, `en/privacy.html` | De samme sidene på engelsk. Bygges, endres ikke for hånd |
 
 ## Bygge, endre og publisere
 
@@ -412,7 +413,7 @@ Bygg så 3D-siden på nytt:
 python3 src/build.py
 ```
 
-Skriptet setter sammen `src/org-head.html`, tittellisten fra `site/org-2d.html` og `src/org-app.js` til `site/org.html`.
+Skriptet setter sammen `src/org-head.html`, tittellisten fra `site/org-2d.html` og `src/org-app.js` til `site/org.html`. Det bygger også de engelske sidene i `site/en/`, se [Engelsk utgave](#engelsk-utgave). En ny eller endret tittel må derfor ha en linje i [`src/titles-en.tsv`](src/titles-en.tsv), ellers stopper skriptet og sier hvilken tittel som mangler.
 
 Regn så ut tallene i dette dokumentet på nytt, og før dem inn under Nøkkeltall, i figuren og i tabellen over lederne:
 
@@ -421,6 +422,17 @@ node tools/figures.mjs
 ```
 
 Skriptet kjører sidens egen kode, så tallene er det sidene tegner. Det stopper med en feilmelding hvis to titler ville fått samme lenke.
+
+### Engelsk utgave
+
+Forsiden, organisasjonskartet, reserveutgaven og personvernsiden finnes på engelsk under [løv.net/en/](https://xn--lv-lka.net/en/). Lenken «EN» står sist på linjen nederst på hver norske side, og «NO» på de engelske.
+
+De engelske sidene skrives ikke for hånd. `python3 src/build.py` lager dem av de norske ved å bytte ut ordene:
+
+- Titlene kommer fra [`src/titles-en.tsv`](src/titles-en.tsv): norsk tittel, tabulator, engelsk tittel, én linje per tittel. Ordspill er skrevet på nytt, ikke oversatt ord for ord. To titler kan ikke dele én engelsk tittel.
+- All annen tekst står som par av norsk og engelsk i [`src/build.py`](src/build.py). Endres en norsk tekst som har et slikt par, stopper skriptet til paret er rettet.
+
+En delt lenke til en tittel hører til språket den ble delt fra: `org.html#fusentast` og `en/org.html#harum-scarum`.
 
 ### Endre utseende eller oppførsel i 3D-kartet
 
@@ -462,7 +474,7 @@ Kameraet står ikke helt likt fra gang til gang, så bildene blir aldri identisk
 Nettstedet ligger i mappen `www-lov` på et webhotell hos Domeneshop. Publisering er å kopiere de endrede filene fra `site/` dit og sjekke at filene på [løv.net](https://xn--lv-lka.net/) er like de lokale:
 
 ```sh
-tools/publish.sh index.html org.html   # laster opp og sjekker disse
+tools/publish.sh index.html en/org.html   # laster opp og sjekker disse
 tools/publish.sh                       # sjekker alle filene i site/ mot løv.net
 ```
 

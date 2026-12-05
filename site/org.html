@@ -231,7 +231,7 @@
   <input type="search" aria-label="Søk etter tittel" placeholder="Søk etter tittel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
   <div id="hits"></div>
 </form>
-<footer><a class="quiet" href="./">Løv AS</a> · <a class="quiet" href="#" id="seek">Søk</a> · <a class="quiet" href="#" id="see">Visualiser</a> · <a class="quiet" href="personvern.html">Personvern</a></footer>
+<footer><a class="quiet" href="./">Løv AS</a> · <a class="quiet" href="#" id="seek">Søk</a> · <a class="quiet" href="#" id="see">Visualiser</a> · <a class="quiet" href="personvern.html">Personvern</a> · <a class="quiet" id="lang" href="en/org.html" hreflang="en" lang="en" title="English">EN</a></footer>
 
 <script src="graph3d.min.js"></script>
 <script>
@@ -2156,12 +2156,12 @@ const RANDOM_DOTTED = 40;
     const a = document.createElement("a");
     a.href = "#"; a.textContent = reduce ? "Slå på bevegelse" : "Slå av bevegelse";
     a.onclick = e => { e.preventDefault(); try { localStorage.lovMotion = reduce ? "1" : "0"; } catch (e) {} location.reload(); };
-    document.querySelector("footer").append(" · ", a);
+    document.getElementById("lang").before(a, " · "); // the language link stays last
   }
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05w  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05x  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `spin ${spin.toFixed(2)}  up ${cam.up.toArray().map(c => c.toFixed(2)).join(" ")}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;

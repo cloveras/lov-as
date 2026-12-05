@@ -7,7 +7,7 @@
 - Organisasjonsnummer: 938 636 087
 - Adresse: Kastellhagen 2, 1176 Oslo, Norge
 - Nettsted: https://xn--lv-lka.net/ (løv.net)
-- Språk: norsk bokmål
+- Språk: norsk bokmål og engelsk
 
 Nettstedet oppgir ikke e-postadresse, telefonnummer, ansatte, eiere eller investeringer. Opplysninger om dette finnes ikke her og bør ikke antas.
 
@@ -18,3 +18,4 @@ Løv AS is a private investment company in Oslo, Norway. Organisation number 938
 ## Sider
 
 - [Løv AS](https://xn--lv-lka.net/): forsiden, med navn, organisasjonsnummer og adresse
+- [Løv AS, English](https://xn--lv-lka.net/en/): the same page in English
