@@ -1024,7 +1024,7 @@ const RANDOM_DOTTED = 40;
     .nodeThreeObject(n => {
       const ball = new THREE.Mesh(BALL, new THREE.MeshBasicMaterial({ color: 0x000000 }));
       ball.scale.setScalar(n.r);
-      n.mat = ball.material;
+      n.mat = ball.material; n.ball = ball;
       // An unseen, larger ball around the small ones, so they can be hit with a pointer or a finger.
       const hit = new THREE.Mesh(HIT, UNSEEN);
       hit.scale.setScalar(Math.max(coarse ? 9 : 6, n.r + 2) / n.r);
@@ -1073,7 +1073,7 @@ const RANDOM_DOTTED = 40;
 
   // ---- Camera: turns slowly by itself, and keeps the whole cloud in view until the visitor takes over ----
   controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.autoRotateSpeed = 0.5; controls.minDistance = 30; controls.maxDistance = 3200;
+  controls.minDistance = 30; controls.maxDistance = 3200;
   const TILT = ASPECT > 1 ? 0.5 : 0.14; // radians above the disc's plane
   Graph.cameraPosition({ x: 0, y: 220 * Math.sin(TILT), z: 220 * Math.cos(TILT) }, { x: 0, y: 0, z: 0 });
   let busy = false, autoFit = true, flightEnds = 0, restTimer = 0, homeR = 800; // homeR = the distance that last held the whole cloud
@@ -1094,7 +1094,7 @@ const RANDOM_DOTTED = 40;
     showTip();
   }
   // A pulse takes TRAVEL ms to cross a line. The library moves pulses per frame, so the frame loop below sets the speed from the screen's own rate.
-  const TRAVEL = 1100;
+  const TRAVEL = 1100, popping = new Set();
   function pulse(n, flash) {
     if (!n.up || document.hidden) return;
     Graph.emitParticle(n.up);
@@ -1109,6 +1109,13 @@ const RANDOM_DOTTED = 40;
   }
   if (!reduce) {
     setInterval(() => { if (!lit) pulse(anyone(), 0.3); }, 140);
+    // Now and then one of the best connected titles pops: it swells and flashes, then settles. Only while nothing is hovered or chosen.
+    const hubs = [...nodes].sort((a, b) => b.deg - a.deg).slice(0, 60);
+    setInterval(() => {
+      const n = hubs[Math.floor(Math.random() * hubs.length)];
+      if (lit || document.hidden || n.pop) return;
+      n.pop = 1; popping.add(n); n.glow = Math.max(n.glow, 1);
+    }, 450);
     setTimeout(() => { decree(root); setInterval(() => { if (!focus && !document.hidden) decree(root); }, 18000); }, 5000);
   }
 
@@ -1215,6 +1222,14 @@ const RANDOM_DOTTED = 40;
       if (n.mat) n.mat.color.setScalar(n.b * GAIN + n.glow * (lit && !lit.has(n) ? 0.05 : 1.5));
     }
 
+    // A pop lasts 700 ms: up fast to about 1.6 times the size, then slowly back.
+    for (const n of popping) {
+      n.pop = Math.max(0, n.pop - dt / 700);
+      const t = 1 - n.pop;
+      if (n.ball) n.ball.scale.setScalar(n.r * (1 + 1.1 * Math.sin(Math.PI * t) * (1 - t)));
+      if (!n.pop) popping.delete(n);
+    }
+
     cam.updateMatrixWorld();
     // Fog follows the camera, whatever the distance: the near side is fully lit and the far side fades to a tenth.
     // GAIN on the balls and brighter lines make up for what the thicker fog takes from the middle.
@@ -1222,8 +1237,11 @@ const RANDOM_DOTTED = 40;
     scene.fog.density = Math.min(0.003, 1.25 / cam.position.distanceTo(controls.target));
     const idle = !busy && now > flightEnds;
     controls.autoRotate = !reduce && idle && !hover;
+    controls.autoRotateSpeed = focus ? 0.5 : 60 / 45; // 60 / speed = seconds per turn; the near side moves to the right
     if (idle && (autoFit || !reduce)) {
-      // A slow nod up and down on top of the turning, and breathing light. With reduced motion only the framing below runs.
+      // A slow nod up and down on top of the turning, and breathing: the cloud comes a little closer and glows, then backs off and dims.
+      // With reduced motion only the framing below runs.
+      const breath = reduce ? 0 : Math.sin(now * 0.0013);
       v.copy(cam.position).sub(controls.target);
       let r = v.length();
       const nod = reduce ? 0 : 0.1 * 0.00016 * Math.cos(now * 0.00016) * dt;
@@ -1236,11 +1254,11 @@ const RANDOM_DOTTED = 40;
           w.set(n.x, n.y, n.z).project(cam);
           fill = w.z > 1 ? 2 : Math.max(fill, Math.abs(w.x) / 0.92, Math.abs(w.y) / 0.86); // a title behind the camera: back off
         }
-        r += (r * fill - r) * (reduce ? 1 : 1 - Math.exp(-dt / 500));
+        r += (r * fill * (1 + 0.04 * breath) - r) * (reduce ? 1 : 1 - Math.exp(-dt / 500));
         homeR = r;
       }
       cam.position.set(controls.target.x + r * Math.sin(phi) * Math.sin(theta), controls.target.y + r * Math.cos(phi), controls.target.z + r * Math.sin(phi) * Math.cos(theta));
-      if (!reduce) { bloom.strength = BLOOM * (1 + 0.14 * Math.sin(now * 0.0009)); dust.rotation.y += dt * 0.000012; }
+      if (!reduce) { bloom.strength = BLOOM * (1 - 0.3 * breath); dust.rotation.y += dt * 0.000012; }
     }
 
     cam.updateMatrixWorld();
