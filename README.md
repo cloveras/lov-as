@@ -37,7 +37,7 @@ Dette er alt nettsiden sier om selskapet. Organisasjonskartet lenger ned er oppd
 
 ## Forsiden
 
-Forsiden er svart, med navnet, én linje om hva selskapet er, og organisasjonsnummer og adresse nederst. Et mykt lys driver over flaten, én runde på 40 sekunder, og navnet får et langsomt skinn hvert 14. sekund. Når musen er på siden, følger lyset pekeren.
+Forsiden er svart, med navnet, én linje om hva selskapet er, og organisasjonsnummer og adresse nederst. Et mykt lys driver over flaten, én runde på 40 sekunder, og navnet får et langsomt skinn hvert 14. sekund. Når musen er på siden, følger lyset pekeren, og på en telefon følger det fingeren så lenge den ligger på skjermen.
 
 <p>
   <img src="docs/img/forside.jpg" alt="Forsiden på skjerm, med «Org» midt i et blink" width="68%">

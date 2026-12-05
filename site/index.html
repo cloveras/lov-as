@@ -120,8 +120,8 @@
 
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; }
-  /* Phones: a double tap must not zoom the page in, and text keeps its set size. Pinch zoom still works. */
-  html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  /* Phones: a finger drag moves the light instead of the page, a double tap does not zoom, and text keeps its set size. Pinch zoom still works. */
+  html { touch-action: manipulation; touch-action: pinch-zoom; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
     background: #000;
     color: #fff;
@@ -146,7 +146,7 @@
     transition: opacity 1.4s ease;
   }
 
-  /* While the mouse is on the page, the drifting light fades out and one that trails the pointer fades in. */
+  /* While the mouse is on the page, or a finger on the screen, the drifting light fades out and one that trails the pointer fades in. */
   html::before {
     content: "";
     position: fixed;
@@ -275,17 +275,18 @@
   <span><a class="quiet" href="org.html">Org</a>.nr. 938&nbsp;636&nbsp;087</span><span>Kastellhagen&nbsp;2, 1176&nbsp;Oslo</span><span><a href="personvern.html">Personvern</a></span>
 </footer>
 <script>
-  // The light follows the mouse while it is on the page; the slow drift takes over when it leaves.
+  // The light follows the mouse while it is on the page, and a finger while it touches; the slow drift takes over when it leaves or lifts.
   (() => {
     try { if (localStorage.lovMotion === "1") document.documentElement.classList.add("moves"); } catch (e) {} // no storage (private mode), no wink
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const root = document.documentElement, frame = 12;
-    addEventListener("pointermove", e => {
-      if (e.pointerType !== "mouse") return;
+    const follow = e => {
       root.style.setProperty("--mx", (e.clientX - frame) / (innerWidth - 2 * frame) * 100 + "%");
       root.style.setProperty("--my", (e.clientY - frame) / (innerHeight - 2 * frame) * 100 + "%");
       root.classList.add("pointer");
-    });
+    };
+    addEventListener("pointerdown", follow);
+    addEventListener("pointermove", follow);
     root.addEventListener("pointerleave", () => root.classList.remove("pointer"));
   })();
 </script>
