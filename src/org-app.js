@@ -132,7 +132,7 @@
   controls.addEventListener("start", touched);
   // A finger leaves no pointer behind, but the library keeps the spot it last touched as hovered.
   // That title would stay lit and the turning would stay off for good, so a touch never counts as hovering.
-  stage.addEventListener("pointerdown", e => { closeFind(); finger = e.pointerType === "touch"; if (finger && hover) { hover = null; relight(); } }, true);
+  stage.addEventListener("pointerdown", e => { closeFind(); closePicture(); finger = e.pointerType === "touch"; if (finger && hover) { hover = null; relight(); } }, true);
   stage.addEventListener("pointermove", e => { if (e.pointerType === "mouse") finger = false; }, true);
   controls.addEventListener("end", rest);
 
@@ -180,6 +180,7 @@
   }
   function setFocus(n) {
     focus = n; autoFit = false; hint.style.display = "none";
+    if (n !== portrait) { portrait = null; face.hidden = true; } // the picture belongs to the title it got
     history.replaceState(null, "", n ? "#" + linkTo(n) : location.pathname + location.search); // the address follows the choice, without adding to the back button's list
     relight();
     if (n) {
@@ -187,7 +188,9 @@
       let reach = 0;
       n.near.forEach(m => { reach = Math.max(reach, Math.hypot(m.x - n.x, m.y - n.y, m.z - n.z)); });
       const half = cam.fov * Math.PI / 360, narrow = Math.min(Math.tan(half), Math.tan(half) * W / H); // the tighter of the two view angles
-      const d = Math.max(160, Math.min(700 / Math.min(1, W / H), reach * 0.75 / narrow + 40)), o = cam.position.clone().sub(new THREE.Vector3(n.x, n.y, n.z)).normalize().multiplyScalar(d);
+      let d = Math.max(160, Math.min(700 / Math.min(1, W / H), reach * 0.75 / narrow + 40));
+      if (n === portrait) d = Math.max(160, H / 2 / Math.tan(half) * 34 / (face.offsetWidth * 0.8)); // near enough that the boss and those under come clear of the picture: a link is 34 long, and lands at 1.6 times the picture's radius
+      const o = cam.position.clone().sub(new THREE.Vector3(n.x, n.y, n.z)).normalize().multiplyScalar(d);
       fly({ x: n.x + o.x, y: n.y + o.y, z: n.z + o.z }, { x: n.x, y: n.y, z: n.z });
       if (!reduce) setTimeout(() => focus === n && decree(n), 700);
     } else {
@@ -199,7 +202,7 @@
     flightEnds = performance.now() + 1700;
   }
   addEventListener("keydown", e => {
-    if (e.key === "Escape") { if (!closeFind() && focus) setFocus(null); }
+    if (e.key === "Escape") { if (!closeFind() && !closePicture() && focus) setFocus(null); }
     else if (e.key === "/" && find.hidden) { e.preventDefault(); openFind(); }
   });
 
@@ -230,7 +233,7 @@
     }));
     if (ask.value.trim() && !found.length) hits.append(Object.assign(document.createElement("p"), { textContent: "Ingen treff" }));
   }
-  function openFind() { find.hidden = false; hint.style.display = "none"; ask.value = ""; search(); ask.focus(); }
+  function openFind() { closePicture(); find.hidden = false; hint.style.display = "none"; ask.value = ""; search(); ask.focus(); }
   function closeFind() { if (find.hidden) return false; find.hidden = true; ask.blur(); return true; }
   function pick(n) { closeFind(); setFocus(n); }
   ask.addEventListener("input", search);
@@ -257,11 +260,78 @@
 
   // The icon in the box of a chosen title: a phone opens its own sharing sheet, anything else gets the link on the clipboard.
   document.getElementById("share").onclick = async () => {
+    if (portrait) return sharePicture();
     const url = location.href;
     if (coarse && navigator.share) { try { await navigator.share({ title: focus.name + " · Løv AS", url }); } catch (e) {} return; } // a closed sheet is no error
     try { await navigator.clipboard.writeText(url); tip.lastChild.textContent = "Lenken er kopiert"; setTimeout(showTip, 1600); }
     catch (e) { prompt("Kopier lenken", url); } // no clipboard (old browser, or not https)
   };
+
+  // ---- Visualiser: a picture from the visitor gets a title. All of it happens in this browser; the picture is never sent anywhere. ----
+  const picture = document.getElementById("picture"), file = picture.querySelector("input"), face = document.getElementById("face");
+  const ASK = "Velg et bilde, så finner kartet tittelen din. Bildet blir i nettleseren din og sendes ingen steder.";
+  let portrait = null; // the title the picture got, for as long as the picture is shown
+  function closePicture() { if (picture.hidden) return false; picture.hidden = true; return true; }
+  document.getElementById("see").onclick = e => { e.preventDefault(); closeFind(); picture.firstChild.textContent = ASK; picture.hidden = false; hint.style.display = "none"; };
+  picture.querySelector("button").onclick = () => file.click();
+  file.onchange = () => { const f = file.files[0]; file.value = ""; if (f) visualise(f); }; // emptied, so the same picture can be chosen again
+  async function visualise(blob) {
+    const img = new Image();
+    img.src = URL.createObjectURL(blob);
+    try { await img.decode(); } catch (e) { picture.firstChild.textContent = "Det bildet lot seg ikke åpne. Prøv et annet."; return; } finally { URL.revokeObjectURL(img.src); }
+    // A square from the middle of the picture, in grey.
+    const g = face.getContext("2d", { willReadFrequently: true }), side = Math.min(img.naturalWidth, img.naturalHeight), cell = new Array(64).fill(0);
+    g.fillRect(0, 0, 512, 512);
+    g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 512, 512);
+    const px = g.getImageData(0, 0, 512, 512), d = px.data;
+    for (let i = 0, at = 0; i < d.length; i += 4, at++) {
+      const grey = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+      d[i] = d[i + 1] = d[i + 2] = grey;
+      cell[(at >> 15) * 8 + (at >> 6 & 7)] += grey; // 8 by 8 cells of 64 by 64 points
+    }
+    g.putImageData(px, 0, 0);
+    // The title comes from the picture: each of the 64 cells is lighter or darker than the average, and that pattern picks one of the titles.
+    // So the same picture always gets the same title, also after a phone has saved it anew.
+    const mean = cell.reduce((a, b) => a + b) / 64;
+    let h = 2166136261;
+    for (const c of cell) h = Math.imul(h ^ (c > mean ? 1 : 2), 16777619);
+    portrait = nodes[(h >>> 0) % nodes.length];
+    closePicture(); face.hidden = false;
+    setFocus(portrait);
+  }
+  // One picture of it all, to share: the chart as it looks now, the portrait in the middle and the title underneath.
+  function snapshot(n) {
+    const gl = Graph.renderer().domElement, c = Object.assign(document.createElement("canvas"), { width: gl.width, height: gl.height }), g = c.getContext("2d");
+    const k = gl.width / W, x = c.width / 2, y = c.height / 2, r = face.offsetWidth / 2 * k, ring = () => { g.beginPath(); g.arc(x, y, r, 0, 7); };
+    Graph.postProcessingComposer().render(); // the chart's own canvas can only be read right after it is drawn
+    g.drawImage(gl, 0, 0);
+    g.drawImage(labels, 0, 0, c.width, c.height);
+    g.save(); g.shadowColor = "rgba(255,255,255,0.45)"; g.shadowBlur = 44 * k; ring(); g.fill(); g.restore(); // the glow
+    g.save(); ring(); g.clip(); g.drawImage(face, x - r, y - r, 2 * r, 2 * r); g.restore();
+    g.strokeStyle = "rgba(255,255,255,0.6)"; g.lineWidth = k; ring(); g.stroke();
+    const shade = g.createLinearGradient(0, c.height - 190 * k, 0, c.height); // darker towards the bottom, so the words can be read
+    shade.addColorStop(0, "rgba(0,0,0,0)"); shade.addColorStop(0.5, "rgba(0,0,0,0.8)");
+    g.fillStyle = shade; g.fillRect(0, c.height - 190 * k, c.width, 190 * k);
+    const write = (text, size, weight, alpha, up) => {
+      g.font = weight + " " + size * k + "px" + FONT.slice(FONT.indexOf(" "));
+      const fit = Math.min(1, (c.width - 48 * k) / g.measureText(text).width); // a long title is set smaller, never cut
+      if (fit < 1) g.font = weight + " " + size * k * fit + "px" + FONT.slice(FONT.indexOf(" "));
+      g.fillStyle = "rgba(255,255,255," + alpha + ")"; g.fillText(text, x, c.height - up * k);
+    };
+    g.textAlign = "center";
+    write(n.name, 24, "bold", 0.92, 96);
+    write((n.boss ? "Rapporterer til " + n.boss.name : "Rapporterer ikke til noen") + " · " + n.deg + (n.deg === 1 ? " forbindelse" : " forbindelser"), 13, "normal", 0.55, 70);
+    write("LØV AS · løv.net", 10, "normal", 0.4, 30);
+    return c;
+  }
+  async function sharePicture() {
+    const n = portrait, shot = snapshot(n), name = "lov-as-" + slug(n.name) + ".jpg";
+    const blob = await new Promise(done => shot.toBlob(done, "image/jpeg", 0.9)), made = new File([blob], name, { type: "image/jpeg" });
+    if (coarse && navigator.canShare && navigator.canShare({ files: [made] })) { try { await navigator.share({ files: [made], title: n.name + " · Løv AS" }); } catch (e) {} return; } // a closed sheet is no error
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name }); // anything else: the picture is saved as a file
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
 
   // ---- Tooltip ----
   let mouse = null;
@@ -318,6 +388,7 @@
     }
     list.sort((p, q) => q.rank - p.rank);
     const placed = [], balls = [];
+    if (portrait) { const r = face.offsetWidth / 2 + 6; placed.push([W / 2 - r, H / 2 - r, W / 2 + r, H / 2 + r]); } // no title half hidden behind the picture
     ctx.font = FONT; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 6;
     for (const l of list) {
       const half = (l.n.tw ??= ctx.measureText(l.n.name).width) / 2 + 5, box = [l.x - half, l.y - 12, l.x + half, l.y + 4];
@@ -450,7 +521,7 @@
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-06c  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-06f  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
@@ -474,7 +545,7 @@
     html.addEventListener("pointerleave", () => html.classList.remove("pointer"));
   }
 
-  window.__org = { Graph, nodes, links, setFocus, decree, get state() { return { autoFit, busy, hover: hover && hover.id, focus: focus && focus.id }; } }; // for the console and for tests
+  window.__org = { Graph, nodes, links, setFocus, decree, visualise, snapshot, get state() { return { autoFit, busy, hover: hover && hover.id, focus: focus && focus.id }; } }; // for the console and for tests
 })();
 </script>
 </body>
