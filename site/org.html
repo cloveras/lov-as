@@ -1723,10 +1723,24 @@ const RANDOM_DOTTED = 40;
       if (fit < 1) g.font = weight + " " + size * k * fit + "px" + FONT.slice(FONT.indexOf(" "));
       g.fillStyle = "rgba(255,255,255," + alpha + ")"; g.fillText(text, x, c.height - up * k);
     };
+    const top = g.createLinearGradient(0, 0, 0, 150 * k); // darker towards the top too, for the name
+    top.addColorStop(0.4, "rgba(0,0,0,0.8)"); top.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = top; g.fillRect(0, 0, c.width, 150 * k);
+    // The name as on the front page: thin, with air between the letters. Set letter by letter, since older Safari has no letterSpacing on a canvas.
+    const spaced = (text, size, weight, alpha, down, gap) => {
+      g.font = weight + " " + size * k + "px" + FONT.slice(FONT.indexOf(" "));
+      const air = gap * size * k, wide = ch => g.measureText(ch).width;
+      let at = x - ([...text].reduce((w, ch) => w + wide(ch), 0) + air * (text.length - 1)) / 2;
+      g.fillStyle = "rgba(255,255,255," + alpha + ")";
+      for (const ch of text) { g.fillText(ch, at, down * k); at += wide(ch) + air; }
+    };
+    g.textAlign = "left";
+    spaced("LØV AS", 22, 200, 0.92, 60, 0.5);
+    spaced("PRIVAT INVESTERINGSSELSKAP", 7.5, 400, 0.5, 82, 0.34);
     g.textAlign = "center";
     write(n.name, 24, "bold", 0.92, 96);
     write((n.boss ? "Rapporterer til " + n.boss.name : "Rapporterer ikke til noen") + " · " + n.deg + (n.deg === 1 ? " forbindelse" : " forbindelser"), 13, "normal", 0.55, 70);
-    write("LØV AS · løv.net", 10, "normal", 0.4, 30);
+    write("løv.net", 10, "normal", 0.4, 30);
     return c;
   }
   async function sharePicture() {
@@ -1926,7 +1940,7 @@ const RANDOM_DOTTED = 40;
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05m  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05n  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;

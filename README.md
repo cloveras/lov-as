@@ -296,13 +296,13 @@ De stiplede linjene kommer fra tre kilder. Av 258 som er definert, tegnes 256. D
   <img src="docs/img/org-mobil-sok.jpg" alt="Søk på telefon" width="30%">
 </p>
 
-Slik ser «Visualiser» ut: boksen som ber om et bilde, bildet der tittelen sitter, det samme bildet beskåret, og bildet som deles. Bildet i eksempelet er en tegnet figur.
+Slik ser «Visualiser» ut: boksen som ber om et bilde, bildet der tittelen sitter, det samme bildet beskåret, og bildet som deles. Det delte bildet har «LØV AS» og «Privat investeringsselskap» øverst, som på forsiden, og løv.net nederst. Bildet i eksempelet er en tegnet figur.
 
 <p>
   <img src="docs/img/org-mobil-bildeboks.jpg" alt="Boksen som ber om et bilde" width="24%">
-  <img src="docs/img/org-mobil-visualiser.jpg" alt="Et bilde har fått tittelen Lagets lege, og boksen sier hvordan det beskjæres" width="24%">
+  <img src="docs/img/org-mobil-visualiser.jpg" alt="Et bilde har fått tittelen Asteroidegruvedirektør (påtroppende), og boksen sier hvordan det beskjæres" width="24%">
   <img src="docs/img/org-mobil-beskaret.jpg" alt="Det samme bildet, zoomet inn og flyttet" width="24%">
-  <img src="docs/img/org-delebilde.jpg" alt="Bildet som deles: kartet, portrettet og tittelen" width="24%">
+  <img src="docs/img/org-delebilde.jpg" alt="Bildet som deles: Løv AS øverst, kartet, portrettet og tittelen" width="24%">
 </p>
 
 På telefon står skyen på høykant, kulene er større, gløden svakere og skriften i boksen med den valgte tittelen større. Et trykk velger tittelen, og et trykk til slipper den.
