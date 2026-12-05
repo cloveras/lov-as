@@ -234,14 +234,8 @@
     footer span + span { margin-top: 0.6em; }
   }
 
-  /* Links look like the text around them, with a hairline underline; hover inverts them. */
-  a {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.35em;
-  }
-  a.quiet { text-decoration: none; } /* unmarked until hovered */
+  /* Links look exactly like the text around them, unmarked; hover inverts them. */
+  a { color: inherit; text-decoration: none; }
   a:hover, a:focus-visible {
     background: currentColor;
     -webkit-text-fill-color: #000; /* text goes black while currentColor stays the text's own grey for the background */
