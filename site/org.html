@@ -218,6 +218,7 @@
     #hint { display: none; }
   }
 </style>
+<script src="stats.js"></script>
 </head>
 <body>
 <div id="stage" role="img" aria-label="Organisasjonskart for Løv AS: et nettverk av titler i tre dimensjoner"></div>
@@ -230,7 +231,7 @@
   <input type="search" aria-label="Søk etter tittel" placeholder="Søk etter tittel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
   <div id="hits"></div>
 </form>
-<footer><a class="quiet" href="./">Løv AS</a> · <a class="quiet" href="#" id="seek">Søk</a> · <a class="quiet" href="#" id="see">Visualiser</a></footer>
+<footer><a class="quiet" href="./">Løv AS</a> · <a class="quiet" href="#" id="seek">Søk</a> · <a class="quiet" href="#" id="see">Visualiser</a> · <a class="quiet" href="personvern.html">Personvern</a></footer>
 
 <script src="graph3d.min.js"></script>
 <script>
@@ -2012,7 +2013,7 @@ const RANDOM_DOTTED = 40;
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05o  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05p  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;

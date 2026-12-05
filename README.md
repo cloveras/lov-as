@@ -318,7 +318,7 @@ På telefon står skyen på høykant, kulene er større, gløden svakere og skri
 
 ## Teknikken
 
-Kartet er én HTML-fil og ett JavaScript-bibliotek som ligger på samme server. Ingenting hentes fra andre nettsteder.
+Kartet er én HTML-fil og ett JavaScript-bibliotek som ligger på samme server. Det eneste som hentes fra et annet nettsted, er statistikkskriptet fra Google, se [Statistikk](#statistikk).
 
 | Del | Hva |
 |---|---|
@@ -345,6 +345,12 @@ Det som er laget for denne siden, ligger i [`src/org-app.js`](src/org-app.js):
 
 ![Den flate reserveutgaven](docs/img/org-2d.jpg)
 
+### Statistikk
+
+Alle sidene laster [`site/stats.js`](site/stats.js), som sender sidevisninger til Google Analytics 4 uten å lagre noe på den besøkendes enhet. Oppskriften er [mySociety sin](https://github.com/mysociety/cookieless_ga4) (MIT): skriptet gir Googles kode en oppdiktet `_ga`-kapsel og kaster dem den prøver å skrive, og hver sidevisning får en ny, tilfeldig klient-ID. Derfor betyr «brukere» i rapportene sidevisninger, og ingen kjennes igjen fra én sidevisning til den neste.
+
+Måle-ID-en står øverst i filen og hører til eiendommen «løv.net» i Analytics-kontoen «Løv AS». [`personvern.html`](site/personvern.html) forklarer dette for dem som besøker nettstedet.
+
 ## Mappene
 
 | Mappe | Innhold |
@@ -362,6 +368,8 @@ Filene i `site/`:
 |---|---|
 | `index.html` | Forsiden |
 | `org.html` | Organisasjonskartet i 3D. Bygges, endres ikke for hånd |
+| `personvern.html` | Hva nettstedet registrerer om besøk. Lenket fra alle sidene, indekseres ikke |
+| `stats.js` | Statistikk til Google Analytics uten informasjonskapsler |
 | `org-2d.html` | Den flate reserveutgaven. Her ligger tittellisten |
 | `graph3d.min.js` | three.js og 3d-force-graph i én fil. Bygges |
 | `d3.min.js` | d3, til reserveutgaven |
