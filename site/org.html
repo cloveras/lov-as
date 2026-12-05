@@ -610,6 +610,22 @@ Eier
             Slabbedask
             Unnasluntrer
             Lathans
+            Flanør
+              Boulevardier
+              Dandy
+              Laps
+              Bohem
+              Levemann
+          Fusentast
+            Rotekopp
+            Surrehue
+            Vimsekopp
+            Somlekopp
+          Tomsemikkel
+            Tullebukk
+            Fjompenisse
+            Klossmajor
+            Bajas
           Prosjektleder
             Prosjektleder (avtroppende)
             Prosjekteier
@@ -701,6 +717,11 @@ Eier
           Mental trener
           Dørselger
           Kramkar
+          Støvsugerselger
+          Leksikonselger
+          Bruktbilselger
+          Loddselger
+          Telefonselger (midt i middagen)
         Utroper
         Plakatklistrer
       Produktdirektør (CPO)
@@ -884,6 +905,38 @@ Eier
           Gründerhusbestyrer
           Meetup-arrangør
           Pizza- og ølansvarlig
+      Eiendomsdirektør
+        Eiendomsbesitter
+          Gårdeier
+            Husvert
+            Vicevert
+            Gårdsgutt
+            Leieboer (oppsagt)
+          Grunneier
+            Bortfester
+            Tomtespekulant
+            Nabo (i tvist)
+          Godseier
+            Proprietær
+            Forpakter
+            Skogeier
+              Arborist
+              Skogvokter
+              Trepleier (ufaglært)
+        Arkitekt
+          Landskapsarkitekt
+          Interiørarkitekt
+          Byplanlegger
+          Luftslottarkitekt
+          Arkitekt (uten oppdrag)
+        Byggherre
+          Entreprenør
+          Byggmester
+          Takstmann
+        Eiendomsmegler
+          Eiendomsmegler (optimistisk)
+          Boligstylist
+          Visningsvert
       Juridisk direktør (CLO)
         Advokat
           Djevelens advokat
@@ -1055,6 +1108,17 @@ Eier
           Selfanger
           Fangstmann
             Pelsjeger
+          Skipsreder
+            Partsreder
+            Skipsmegler
+            Befrakter
+            Skipshandler
+          Fisker
+            Notbas
+            Egner
+            Sjarkfisker
+            Fiskehandler
+            Sportsfisker (uten fangst)
         Grovsmed
           Hovslager
           Kleinsmed
@@ -1356,6 +1420,14 @@ const DOTTED_PAIRS = [
   ["Mentor (uoppfordret)", "Besserwisser"],
   ["Holder of the Negatives from Last Year's Christmas Party", "Juleborddirektør"],
   ["Chief Bearer of Grudge (CBG)", "Kverulant"],
+  ["Grunneier", "Grunneierkontakt"],
+  ["Eiendomsbesitter", "Rentenist"],
+  ["Arkitekt", "Sjefsarkitekt"],
+  ["Luftslottarkitekt", "Chief Vision Officer"],
+  ["Tomtespekulant", "Investeringsdirektør (CIO)"],
+  ["Skipsreder", "Skipper"],
+  ["Arborist", "Tømmermerker"],
+  ["Fisker", "Chef de cuisine"],
 ];
 /* Titles that several people hold. */
 const SEVERAL = new Set([
@@ -1940,7 +2012,7 @@ const RANDOM_DOTTED = 40;
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05n  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05o  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
