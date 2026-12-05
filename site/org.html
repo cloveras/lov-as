@@ -92,7 +92,7 @@
     color: rgba(255, 255, 255, 0.45);
   }
   /* The search box borrows the look of the box with the chosen title, and sits at the top, clear of a phone's keyboard. */
-  #find {
+  #find, #picture {
     position: fixed;
     z-index: 6;
     top: 36px;
@@ -108,8 +108,8 @@
     line-height: 1.35;
     color: rgba(255, 255, 255, 0.88);
   }
-  #find[hidden] { display: none; }
-  #find input, #find button {
+  #find[hidden], #picture[hidden], #face[hidden] { display: none; }
+  #find input, #find button, #picture button {
     display: block;
     width: 100%;
     margin: 0;
@@ -127,12 +127,29 @@
   }
   #find input::placeholder { color: rgba(255, 255, 255, 0.35); }
   #find input::-webkit-search-cancel-button { display: none; }
-  #find button, #find p { border-top: 1px solid rgba(255, 255, 255, 0.1); }
-  #find button { padding: 7px 12px 8px; cursor: pointer; }
-  #find button.on, #find button:hover { background: rgba(255, 255, 255, 0.12); }
+  #find button, #find p, #picture button { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+  #find button, #picture button { padding: 7px 12px 8px; cursor: pointer; }
+  #find button.on, #find button:hover, #picture button:hover, #picture button:focus-visible { background: rgba(255, 255, 255, 0.12); }
   #find small, #find p { font-size: 11px; color: rgba(255, 255, 255, 0.45); }
   #find small { margin-left: 0.7em; }
   #find p { margin: 0; padding: 7px 12px 8px; }
+  /* Visualiser: the box that asks for a picture, and the picture itself, round and grey like a ball, where the chosen title sits. */
+  #picture p { margin: 0; padding: 9px 12px 10px; color: rgba(255, 255, 255, 0.6); }
+  #face {
+    position: fixed;
+    z-index: 4;
+    left: 50%;
+    top: 50%;
+    width: min(38vw, 26vh, 200px);
+    height: auto;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    box-shadow: 0 0 44px rgba(255, 255, 255, 0.28);
+    pointer-events: none;
+    animation: in 1.2s ease-out 1.1s both; /* comes forward as the camera arrives */
+  }
   #hint, footer {
     position: fixed;
     left: 0;
@@ -160,15 +177,38 @@
     text-decoration: none;
     outline: none;
   }
+  /* Two icons, top right in the box of a chosen title: a picture for the title, and sharing. The box lets clicks through; the icons take them. */
+  #share, #portray {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: none;
+    padding: 10px 11px;
+    background: none;
+    border: 0;
+    color: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  #portray { right: 30px; }
+  #share svg, #portray svg { display: block; width: 14px; height: 14px; }
+  #share:hover, #share:focus-visible, #portray:hover, #portray:focus-visible { color: #fff; outline: none; }
+  #tip.shares #share, #tip.shares #portray { display: block; }
+  #tip.shares b { display: block; padding-right: 56px; }
   @keyframes in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes hint { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } }
   /* On a phone the box with the chosen title is read at arm's length: larger type, and nearly the full width. */
   @media (max-width: 500px) {
     #tip { max-width: calc(100vw - 56px); padding: 12px 16px 14px; font-size: 20px; line-height: 1.25; }
     #tip small { margin-top: 6px; font-size: 13px; line-height: 1.4; }
-    #find { width: calc(100vw - 56px); font-size: 18px; } /* 16 px or more also keeps iOS from zooming in on the field */
+    #share, #portray { padding: 14px 16px; } /* a finger needs more to hit */
+    #portray { right: 44px; }
+    #share svg, #portray svg { width: 18px; height: 18px; }
+    #tip.shares b { padding-right: 84px; }
+    #find, #picture { width: calc(100vw - 56px); font-size: 18px; } /* 16 px or more also keeps iOS from zooming in on the field */
     #find input { padding: 12px 16px 13px; }
-    #find button { padding: 10px 16px 11px; font-size: 16px; }
+    #find button, #picture button { padding: 10px 16px 11px; font-size: 16px; }
+    #picture p { padding: 12px 16px 13px; font-size: 14px; line-height: 1.45; }
     #find small { display: block; margin: 2px 0 0; font-size: 13px; }
     #find p { padding: 10px 16px 11px; font-size: 13px; }
   }
@@ -181,13 +221,15 @@
 <body>
 <div id="stage" role="img" aria-label="Organisasjonskart for Løv AS: et nettverk av titler i tre dimensjoner"></div>
 <canvas id="labels"></canvas>
-<div id="tip"><b></b><small></small></div>
+<div id="picture" hidden><p></p><button type="button">Velg bilde</button><input type="file" accept="image/*" hidden></div>
+<canvas id="face" width="512" height="512" hidden aria-hidden="true"></canvas>
+<div id="tip"><b></b><button id="portray" type="button" aria-label="Visualiser: velg et bilde og få en tittel" title="Visualiser"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M8 8.2a3.1 3.1 0 1 0 0-6.2 3.1 3.1 0 0 0 0 6.2zM2.5 14.5c0-2.9 2.4-4.4 5.5-4.4s5.5 1.5 5.5 4.4"/></svg></button><button id="share" type="button" aria-label="Del lenke til tittelen" title="Del lenke til tittelen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M8 10V1.5M5 4.5l3-3 3 3M5 7.5H2.5v7h11v-7H11"/></svg></button><small></small></div>
 <p id="hint"></p>
 <form id="find" role="search" hidden>
   <input type="search" aria-label="Søk etter tittel" placeholder="Søk etter tittel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
   <div id="hits"></div>
 </form>
-<footer><a class="quiet" href="./">Løv AS</a> · <a class="quiet" href="#" id="seek">Søk</a></footer>
+<footer><a class="quiet" href="./">Løv AS</a> · <a class="quiet" href="#" id="seek">Søk</a> · <a class="quiet" href="#" id="see">Visualiser</a></footer>
 
 <script src="graph3d.min.js"></script>
 <script>
@@ -540,6 +582,8 @@ Eier
           Sjåfør
           Sjåfør
           Sjåfør
+            Hjelpemann på bil
+          Flyttemann
         Ekspedisjonssjef
           Kontorsjef
             Soussjef
@@ -560,6 +604,11 @@ Eier
           Stresser
           Mellomleder for mellomledere
           Assisterende mellomleder
+          Døgenikt
+            Dagdriver
+            Slabbedask
+            Unnasluntrer
+            Lathans
           Prosjektleder
             Prosjektleder (avtroppende)
             Prosjekteier
@@ -781,6 +830,10 @@ Eier
         Chef
         Plongeur
         Sommelier
+          Vinkelner
+          Ølsommelier
+          Vannsommelier
+          Kjellermester
         Maître d'hôtel
           Hovmester
           Smørbrødjomfru
@@ -951,6 +1004,12 @@ Eier
               Vitenskapelig assistent
           Dosent
           Privatdosent
+          Filosof
+            Stoiker
+            Kyniker
+            Skeptiker
+            Sofist
+            Hobbyfilosof
         Doctor philosophiae
         Doctor honoris causa
         Magister artium
@@ -1002,6 +1061,12 @@ Eier
         Seniorrådgiver
         Spesialrådgiver
         Rådgiverens rådgiver
+        Besserwisser
+          Forståsegpåer
+          Synser
+          Kverulant
+          Flisespikker
+          Ordkløyver
         Utredningsleder
           Utreder
 `;
@@ -1078,6 +1143,12 @@ const DOTTED_PAIRS = [
   ["Diplomat", "Geopolitisk rådgiver"],
   ["Produktdirektør (CPO)", "Produkteier"],
   ["Utregningsleder", "Kreativ bokfører"],
+  ["Hjelpemann på bil", "Mekaniker i følgebilen"],
+  ["Filosof", "Evig student"],
+  ["Skeptiker", "Kobolt-skeptiker"],
+  ["Døgenikt", "Kontorplante"],
+  ["Kverulant", "Advokat"],
+  ["Besserwisser", "Tankeleder"],
 ];
 /* Titles that several people hold. */
 const SEVERAL = new Set([
@@ -1222,7 +1293,7 @@ const RANDOM_DOTTED = 40;
   controls.addEventListener("start", touched);
   // A finger leaves no pointer behind, but the library keeps the spot it last touched as hovered.
   // That title would stay lit and the turning would stay off for good, so a touch never counts as hovering.
-  stage.addEventListener("pointerdown", e => { closeFind(); finger = e.pointerType === "touch"; if (finger && hover) { hover = null; relight(); } }, true);
+  stage.addEventListener("pointerdown", e => { closeFind(); closePicture(); finger = e.pointerType === "touch"; if (finger && hover) { hover = null; relight(); } }, true);
   stage.addEventListener("pointermove", e => { if (e.pointerType === "mouse") finger = false; }, true);
   controls.addEventListener("end", rest);
 
@@ -1270,13 +1341,17 @@ const RANDOM_DOTTED = 40;
   }
   function setFocus(n) {
     focus = n; autoFit = false; hint.style.display = "none";
+    if (n !== portrait) { portrait = null; face.hidden = true; } // the picture belongs to the title it got
+    history.replaceState(null, "", n ? "#" + linkTo(n) : location.pathname + location.search); // the address follows the choice, without adding to the back button's list
     relight();
     if (n) {
       // Fly in along the line of sight and stop where the title and those it is tied to fill the view; the camera then turns around it.
       let reach = 0;
       n.near.forEach(m => { reach = Math.max(reach, Math.hypot(m.x - n.x, m.y - n.y, m.z - n.z)); });
       const half = cam.fov * Math.PI / 360, narrow = Math.min(Math.tan(half), Math.tan(half) * W / H); // the tighter of the two view angles
-      const d = Math.max(160, Math.min(700 / Math.min(1, W / H), reach * 0.75 / narrow + 40)), o = cam.position.clone().sub(new THREE.Vector3(n.x, n.y, n.z)).normalize().multiplyScalar(d);
+      let d = Math.max(160, Math.min(700 / Math.min(1, W / H), reach * 0.75 / narrow + 40));
+      if (n === portrait) d = Math.max(160, H / 2 / Math.tan(half) * 34 / (face.offsetWidth * 0.8)); // near enough that the boss and those under come clear of the picture: a link is 34 long, and lands at 1.6 times the picture's radius
+      const o = cam.position.clone().sub(new THREE.Vector3(n.x, n.y, n.z)).normalize().multiplyScalar(d);
       fly({ x: n.x + o.x, y: n.y + o.y, z: n.z + o.z }, { x: n.x, y: n.y, z: n.z });
       if (!reduce) setTimeout(() => focus === n && decree(n), 700);
     } else {
@@ -1288,7 +1363,7 @@ const RANDOM_DOTTED = 40;
     flightEnds = performance.now() + 1700;
   }
   addEventListener("keydown", e => {
-    if (e.key === "Escape") { if (!closeFind() && focus) setFocus(null); }
+    if (e.key === "Escape") { if (!closeFind() && !closePicture() && focus) setFocus(null); }
     else if (e.key === "/" && find.hidden) { e.preventDefault(); openFind(); }
   });
 
@@ -1319,7 +1394,7 @@ const RANDOM_DOTTED = 40;
     }));
     if (ask.value.trim() && !found.length) hits.append(Object.assign(document.createElement("p"), { textContent: "Ingen treff" }));
   }
-  function openFind() { find.hidden = false; hint.style.display = "none"; ask.value = ""; search(); ask.focus(); }
+  function openFind() { closePicture(); find.hidden = false; hint.style.display = "none"; ask.value = ""; search(); ask.focus(); }
   function closeFind() { if (find.hidden) return false; find.hidden = true; ask.blur(); return true; }
   function pick(n) { closeFind(); setFocus(n); }
   ask.addEventListener("input", search);
@@ -1332,6 +1407,94 @@ const RANDOM_DOTTED = 40;
   find.addEventListener("submit", e => { e.preventDefault(); if (found[at]) pick(found[at]); });
   document.getElementById("seek").onclick = e => { e.preventDefault(); openFind(); };
 
+  // ---- A link to a title: org.html#direktor-fungerende. A title several hold names its boss too: #soussjef/disponent. ----
+  // ponytail: several with one title under one boss share a link, and it opens the first of them
+  const slug = s => plain(s).replace(/ø/g, "o").replace(/æ/g, "ae").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const linkTo = n => slug(n.name) + (held.get(n.name) > 1 && n.boss ? "/" + slug(n.boss.name) : "");
+  function fromLink() {
+    let a = "", b;
+    try { [a, b] = decodeURIComponent(location.hash.slice(1)).split("/"); } catch (e) {} // a mangled link opens the whole chart
+    return a && nodes.find(n => slug(n.name) === a && (!b || n.boss && slug(n.boss.name) === b)) || null;
+  }
+  addEventListener("hashchange", () => { const n = fromLink(); if (n !== focus) setFocus(n); });
+  const linked = fromLink(); // the frame loop flies to it once the cloud has found its shape
+
+  // The icon in the box of a chosen title: a phone opens its own sharing sheet, anything else gets the link on the clipboard.
+  document.getElementById("share").onclick = async () => {
+    if (portrait) return sharePicture();
+    const url = location.href;
+    if (coarse && navigator.share) { try { await navigator.share({ title: focus.name + " · Løv AS", url }); } catch (e) {} return; } // a closed sheet is no error
+    try { await navigator.clipboard.writeText(url); tip.lastChild.textContent = "Lenken er kopiert"; setTimeout(showTip, 1600); }
+    catch (e) { prompt("Kopier lenken", url); } // no clipboard (old browser, or not https)
+  };
+
+  // ---- Visualiser: a picture from the visitor gets a title. All of it happens in this browser; the picture is never sent anywhere. ----
+  const picture = document.getElementById("picture"), file = picture.querySelector("input"), face = document.getElementById("face");
+  const ASK = "Velg et bilde, så finner kartet tittelen din. Bildet blir i nettleseren din og sendes ingen steder.";
+  let portrait = null; // the title the picture got, for as long as the picture is shown
+  function closePicture() { if (picture.hidden) return false; picture.hidden = true; return true; }
+  document.getElementById("see").onclick = e => { e.preventDefault(); closeFind(); picture.firstChild.textContent = ASK; picture.hidden = false; hint.style.display = "none"; };
+  document.getElementById("portray").onclick = document.getElementById("see").onclick; // the icon in a title's box asks the same as "Visualiser" below
+  picture.querySelector("button").onclick = () => file.click();
+  file.onchange = () => { const f = file.files[0]; file.value = ""; if (f) visualise(f); }; // emptied, so the same picture can be chosen again
+  async function visualise(blob) {
+    const img = new Image();
+    img.src = URL.createObjectURL(blob);
+    try { await img.decode(); } catch (e) { picture.firstChild.textContent = "Det bildet lot seg ikke åpne. Prøv et annet."; return; } finally { URL.revokeObjectURL(img.src); }
+    // A square from the middle of the picture, in grey.
+    const g = face.getContext("2d", { willReadFrequently: true }), side = Math.min(img.naturalWidth, img.naturalHeight), cell = new Array(64).fill(0);
+    g.fillRect(0, 0, 512, 512);
+    g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 512, 512);
+    const px = g.getImageData(0, 0, 512, 512), d = px.data;
+    for (let i = 0, at = 0; i < d.length; i += 4, at++) {
+      const grey = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+      d[i] = d[i + 1] = d[i + 2] = grey;
+      cell[(at >> 15) * 8 + (at >> 6 & 7)] += grey; // 8 by 8 cells of 64 by 64 points
+    }
+    g.putImageData(px, 0, 0);
+    // The title comes from the picture: each of the 64 cells is lighter or darker than the average, and that pattern picks one of the titles.
+    // So the same picture always gets the same title, also after a phone has saved it anew.
+    const mean = cell.reduce((a, b) => a + b) / 64;
+    let h = 2166136261;
+    for (const c of cell) h = Math.imul(h ^ (c > mean ? 1 : 2), 16777619);
+    portrait = nodes[(h >>> 0) % nodes.length];
+    closePicture(); face.hidden = false;
+    setFocus(portrait);
+  }
+  // One picture of it all, to share: the chart as it looks now, the portrait in the middle and the title underneath.
+  function snapshot(n) {
+    const gl = Graph.renderer().domElement, c = Object.assign(document.createElement("canvas"), { width: gl.width, height: gl.height }), g = c.getContext("2d");
+    const k = gl.width / W, x = c.width / 2, y = c.height / 2, r = face.offsetWidth / 2 * k, ring = () => { g.beginPath(); g.arc(x, y, r, 0, 7); };
+    Graph.postProcessingComposer().render(); // the chart's own canvas can only be read right after it is drawn
+    g.drawImage(gl, 0, 0);
+    g.drawImage(labels, 0, 0, c.width, c.height);
+    g.save(); g.shadowColor = "rgba(255,255,255,0.45)"; g.shadowBlur = 44 * k; ring(); g.fill(); g.restore(); // the glow
+    g.save(); ring(); g.clip(); g.drawImage(face, x - r, y - r, 2 * r, 2 * r); g.restore();
+    g.strokeStyle = "rgba(255,255,255,0.6)"; g.lineWidth = k; ring(); g.stroke();
+    const shade = g.createLinearGradient(0, c.height - 190 * k, 0, c.height); // darker towards the bottom, so the words can be read
+    shade.addColorStop(0, "rgba(0,0,0,0)"); shade.addColorStop(0.5, "rgba(0,0,0,0.8)");
+    g.fillStyle = shade; g.fillRect(0, c.height - 190 * k, c.width, 190 * k);
+    const write = (text, size, weight, alpha, up) => {
+      g.font = weight + " " + size * k + "px" + FONT.slice(FONT.indexOf(" "));
+      const fit = Math.min(1, (c.width - 48 * k) / g.measureText(text).width); // a long title is set smaller, never cut
+      if (fit < 1) g.font = weight + " " + size * k * fit + "px" + FONT.slice(FONT.indexOf(" "));
+      g.fillStyle = "rgba(255,255,255," + alpha + ")"; g.fillText(text, x, c.height - up * k);
+    };
+    g.textAlign = "center";
+    write(n.name, 24, "bold", 0.92, 96);
+    write((n.boss ? "Rapporterer til " + n.boss.name : "Rapporterer ikke til noen") + " · " + n.deg + (n.deg === 1 ? " forbindelse" : " forbindelser"), 13, "normal", 0.55, 70);
+    write("LØV AS · løv.net", 10, "normal", 0.4, 30);
+    return c;
+  }
+  async function sharePicture() {
+    const n = portrait, shot = snapshot(n), name = "lov-as-" + slug(n.name) + ".jpg";
+    const blob = await new Promise(done => shot.toBlob(done, "image/jpeg", 0.9)), made = new File([blob], name, { type: "image/jpeg" });
+    if (coarse && navigator.canShare && navigator.canShare({ files: [made] })) { try { await navigator.share({ files: [made], title: n.name + " · Løv AS" }); } catch (e) {} return; } // a closed sheet is no error
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name }); // anything else: the picture is saved as a file
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
   // ---- Tooltip ----
   let mouse = null;
   stage.addEventListener("pointermove", e => { mouse = e.pointerType === "mouse" ? e : null; placeTip(); });
@@ -1340,6 +1503,7 @@ const RANDOM_DOTTED = 40;
     const n = centre();
     tip.style.display = n ? "block" : "none";
     if (!n) return;
+    tip.classList.toggle("shares", n === focus && !(hover && mouse)); // the sharing icon only in the box at the bottom, for the chosen title
     tip.firstChild.textContent = n.name;
     tip.lastChild.textContent = (n.boss ? "Rapporterer til " + n.boss.name : "Rapporterer ikke til noen") + " · " + n.deg + (n.deg === 1 ? " forbindelse" : " forbindelser");
     placeTip();
@@ -1386,6 +1550,7 @@ const RANDOM_DOTTED = 40;
     }
     list.sort((p, q) => q.rank - p.rank);
     const placed = [], balls = [];
+    if (portrait) { const r = face.offsetWidth / 2 + 6; placed.push([W / 2 - r, H / 2 - r, W / 2 + r, H / 2 + r]); } // no title half hidden behind the picture
     ctx.font = FONT; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 6;
     for (const l of list) {
       const half = (l.n.tw ??= ctx.measureText(l.n.name).width) / 2 + 5, box = [l.x - half, l.y - 12, l.x + half, l.y + 4];
@@ -1431,6 +1596,7 @@ const RANDOM_DOTTED = 40;
   requestAnimationFrame(function frame(now) {
     const dt = Math.min(50, now - last); last = now;
     if (++frames === 45) Graph.linkDirectionalParticleSpeed((now - since) / 45 / TRAVEL);
+    if (frames === (reduce ? 3 : 160) && linked && !focus) setFocus(linked); // a link to a title: the layout moves one step per frame and is all but at rest by then (measured: 4 units left to go, on average)
 
     // Brightness eases towards its target; a pulse that arrives leaves a flash.
     for (const n of nodes) {
@@ -1517,7 +1683,7 @@ const RANDOM_DOTTED = 40;
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05i  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05h  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
@@ -1541,7 +1707,7 @@ const RANDOM_DOTTED = 40;
     html.addEventListener("pointerleave", () => html.classList.remove("pointer"));
   }
 
-  window.__org = { Graph, nodes, links, setFocus, decree, get state() { return { autoFit, busy, hover: hover && hover.id, focus: focus && focus.id }; } }; // for the console and for tests
+  window.__org = { Graph, nodes, links, setFocus, decree, visualise, snapshot, get state() { return { autoFit, busy, hover: hover && hover.id, focus: focus && focus.id }; } }; // for the console and for tests
 })();
 </script>
 </body>

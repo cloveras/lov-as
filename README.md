@@ -44,7 +44,7 @@ Forsiden er svart, med navnet, én linje om hva selskapet er, og organisasjonsnu
   <img src="docs/img/forside-mobil.jpg" alt="Forsiden på telefon" width="20%">
 </p>
 
-Ordet «Org» i «Org.nr.» nederst på siden er en lenke uten understrek. Den går til organisasjonskartet. Etter fem sekunder blinker ordet to ganger, slik det ser ut når musen peker på det. Det gjentar seg ti sekunder senere og deretter hvert 20. sekund. Med «reduser bevegelse» slått på blinker det bare hvis bevegelse er slått på i organisasjonskartet.
+Ordet «Org» i «Org.nr.» nederst på siden er en lenke uten understrek. Den går til organisasjonskartet. Etter tre sekunder begynner ordet å blinke, slik det ser ut når musen peker på det: ett kort blink annethvert sekund. Med «reduser bevegelse» slått på blinker det bare hvis bevegelse er slått på i organisasjonskartet.
 
 Forsiden er den eneste siden søkemotorer får indeksere. Den har beskrivelse, kanonisk adresse, Open Graph-bilde, strukturerte data (`Organization`, `WebSite` og `WebPage` i JSON-LD), og ved siden av ligger `robots.txt`, `sitemap.xml`, `llms.txt` og `manifest.json`. Organisasjonskartet er merket `noindex` og står ikke i nettstedskartet.
 
@@ -63,13 +63,13 @@ Kartet ligger på [løv.net/org.html](https://xn--lv-lka.net/org.html). Hver kul
 
 | | |
 |---|---|
-| Titler | 810 |
-| Ulike titler | 693 |
-| Ledere, altså titler med noen under seg | 178 |
-| Titler uten noen under seg | 632 |
+| Titler | 833 |
+| Ulike titler | 716 |
+| Ledere, altså titler med noen under seg | 183 |
+| Titler uten noen under seg | 650 |
 | Nivåer fra Eier og ned | 9 |
-| Rapporteringslinjer | 809 |
-| Stiplede forbindelser på tvers | 226 |
+| Rapporteringslinjer | 832 |
+| Stiplede forbindelser på tvers | 231 |
 | Titler med forbehold i parentes | 99 |
 
 Forbeholdene i parentes er slike som `(vikar)`, `(fungerende)`, `(påtroppende)`, `(i permisjon)`, `(på prøve)`, `(innleid)`, `(avviklet)`, `(med opprykk)`, `(med nedrykk)`, `(på papiret)`, `(i teorien)` og `(uten portefølje)`. Lengst ned i hierarkiet, på niende nivå, sitter Troisième secrétaire og Omgangsskolelærer.
@@ -91,13 +91,13 @@ flowchart LR
   ceo --> oldermann["Oldermann: 125"]
   ceo --> cto["Teknologidirektør (CTO): 110"]
   ceo --> gruve["Gruvedirektør: 70"]
-  ceo --> coo["Driftsdirektør (COO): 57"]
+  ceo --> coo["Driftsdirektør (COO): 64"]
   ceo --> cfo["Finansdirektør (CFO): 47"]
-  ceo --> rektor["Rector magnificus: 41"]
+  ceo --> rektor["Rector magnificus: 47"]
   ceo --> chro["Personaldirektør (CHRO): 36"]
   ceo --> hoff["Hoffmarskalk: 31"]
   ceo --> sport["Sportssjef: 30"]
-  ceo --> andre["16 andre ledere: 214"]
+  ceo --> andre["16 andre ledere: 224"]
 ```
 
 ### Lederne under administrerende direktør
@@ -107,9 +107,9 @@ flowchart LR
 | Oldermann | 125 | 56 | Bergmester, Havnefogd, Grovsmed, Boktrykker, Husholderske, Laugsmester, Skipper |
 | Teknologidirektør (CTO) | 110 | 24 | Chief AI Officer (CAIO), Sikkerhetsdirektør (CISO), Utviklingssjef, Plattformsjef, Distinguished Engineer |
 | Gruvedirektør | 70 | 10 | Sjefsgeolog, Gruvesjef, Sjef for sjeldne jordarter, Oppredningssjef, Batterimineralsjef |
-| Driftsdirektør (COO) | 57 | 8 | Ekspedisjonssjef, Mellomleder, Vaktmester, Chauffør, Resepsjonist, Direksjonssekretær |
+| Driftsdirektør (COO) | 64 | 8 | Ekspedisjonssjef, Mellomleder, Vaktmester, Chauffør, Resepsjonist, Direksjonssekretær |
 | Finansdirektør (CFO) | 47 | 15 | Regnskapsfører, Controller, Kapitalforvalter, Sjeføkonom, Skattefut, Myntmester |
-| Rector magnificus | 41 | 18 | Dekan, Prorektor, Bibliotekar, Første opponent, Evig student |
+| Rector magnificus | 47 | 18 | Dekan, Prorektor, Bibliotekar, Første opponent, Evig student, og Filosof under Dekan |
 | Personaldirektør (CHRO) | 36 | 7 | Personalsjef, Chief Happiness Officer, Evil Director of Human Resources, Kontorkatt, Kontorplante |
 | Hoffmarskalk | 31 | 18 | Dirigent, Hoffnarr, Trubadur, Livlege, Stallmester, Kammerherre, Amtmann |
 | Sportssjef | 30 | 14 | Lagkaptein, Lagets lege, Personlig trener, Upersonlig trener, Mekaniker i følgebilen |
@@ -118,15 +118,15 @@ flowchart LR
 | Markedsdirektør (CMO) | 23 | 18 | Thought leader, Tankeleder, Growth Hacker, Evangelist, Selger |
 | Juridisk direktør (CLO) | 21 | 12 | Advokat, Sakfører, Sorenskriver, Personvernombud, Compliance-direktør |
 | Pointy-Haired Boss | 20 | 11 | Engineer, Intern, Consultant (overpriset), Head of Marketing (rotte) |
-| Chef de cuisine | 16 | 6 | Souschef, Chef, Sommelier, Maître d'hôtel, Kaffekoker |
+| Chef de cuisine | 20 | 6 | Souschef, Chef, Sommelier, Maître d'hôtel, Kaffekoker |
 | Ansvarlig redaktør | 12 | 10 | Avismann, Sykkelreparatør, Oljesjeik, Ornitolog, Racerfører |
+| Rådgiver | 12 | 6 | Rådgiver (innleid), Seniorrådgiver, Spesialrådgiver, Utredningsleder, Besserwisser, Rådgiverens rådgiver |
 | Høvding | 11 | 11 | Sachem, Sagamore, Krigshøvding, Fredshøvding, Stifinner |
 | Risikodirektør (CRO) | 10 | 9 | Hufsa, Dommedagsprofet, Bekymringsansvarlig, Varsler |
 | Overdirektør | 9 | 4 | Direktør (fungerende), Direktør (uten portefølje), Underdirektør, Disponent |
 | People and Operations | 8 | 8 | Chief of Staff, Head of People, People Partner, Onboarding-ansvarlig, Offboarding-ansvarlig |
 | Visekonsernsjef | 8 | 5 | Konsernsjef (i permisjon), Konstituert nestleder, Bærekraftsdirektør, Transformasjonsdirektør |
 | Chief Vision Officer | 6 | 6 | Chief Synergy Officer, Senior Vice President of Buzzwords, Direktør for direktører |
-| Rådgiver | 6 | 5 | Rådgiver (innleid), Seniorrådgiver, Spesialrådgiver, Utredningsleder, Rådgiverens rådgiver |
 | Produktdirektør (CPO) | 6 | 3 | Senior produktsjef, Veikartansvarlig, Kravspesifikatør |
 | Supreme Ruler, Dogbert's New Ruling Class | 4 | 4 | Network Administrator (hund), Tech Support (hund) |
 
@@ -213,9 +213,9 @@ Oldermann leder de gamle håndverkene og embetene, og er den lederen i kartet so
 
 ### Forbindelser på tvers
 
-De stiplede linjene kommer fra tre kilder. Alle 226 som er definert, tegnes. En linje som treffer en forbindelse som finnes fra før, eller går fra en tittel til den selv, ville falt bort.
+De stiplede linjene kommer fra tre kilder. Av 232 som er definert, tegnes 231. Den siste faller bort fordi den treffer en forbindelse som finnes fra før, eller går fra en tittel til den selv.
 
-**59 par som er valgt for hånd.** Noen av dem:
+**65 par som er valgt for hånd.** Noen av dem:
 
 | Fra | Til |
 |---|---|
@@ -263,6 +263,8 @@ De stiplede linjene kommer fra tre kilder. Alle 226 som er definert, tegnes. En 
 | Peker på en kule med musen | Viser tittelen, hvem den rapporterer til og antall forbindelser |
 | Klikker eller trykker på en kule | Flyr inn, lyser opp tittelen, dem den er knyttet til og linjen opp til Eier, og sender en puls nedover til alle under |
 | Trykker Esc eller klikker på bakgrunnen | Flyr ut igjen |
+| Trykker dele-ikonet i boksen med den valgte tittelen | Deler en lenke til tittelen: på telefon åpnes delingsarket, ellers kopieres lenken |
+| Trykker «Visualiser» nederst, eller portrett-ikonet i boksen med den valgte tittelen, og velger et bilde | Gir bildet en tittel, flyr dit og viser bildet rundt og i gråtoner der tittelen sitter. Dele-ikonet lager da ett bilde av det hele |
 | Trykker «Søk» nederst, eller tasten / | Åpner et søkefelt øverst. Opptil seks titler som passer, vises mens du skriver, og den du velger, flyr kartet til |
 
 <p>
@@ -292,6 +294,8 @@ Det som er laget for denne siden, ligger i [`src/org-app.js`](src/org-app.js):
 - **Navn.** Titlene tegnes på et eget lerret over grafen, de med flest forbindelser først, og et navn som ville dekket et annet, tegnes ikke. Rundt en valgt tittel får også noen av kulene som driver forbi, navnet sitt: opptil tre foran den valgte og tre bak, omtrent like svake som kulene selv. Et navn blir stående så lenge kulen er i bildet, og samme tittel vises ikke to ganger.
 - **Form.** På brede skjermer er skyen en flat skive, på høye skjermer en søyle.
 - **Søk.** Feltet har samme utseende som boksen med den valgte tittelen. Treffene rangeres etter om tittelen begynner med det som er skrevet, så om et ord i den gjør det, og til slutt etter antall forbindelser. Aksenter spiller ingen rolle, så `secretaire` finner «Deuxième secrétaire». En tittel flere har, vises med sjefen bak.
+- **Lenke til en tittel.** Adressen følger den valgte tittelen, for eksempel `org.html#direktor-fungerende`, uten å legge noe i nettleserens historikk. En tittel flere har, får sjefen med: `org.html#soussjef/disponent`. Den som åpner en slik lenke, ser først hele skyen og flys så inn til tittelen. En lenke som ikke passer med noen tittel, åpner kartet som vanlig.
+- **Visualiser.** Bildet åpnes og behandles i nettleseren og sendes ingen steder; siden har ingen tjener som tar imot noe. Bildet beskjæres til et kvadrat fra midten og gjøres om til gråtoner. Tittelen regnes ut fra bildet: det deles i 8 × 8 felt, hvert felt er lysere eller mørkere enn snittet, og det mønsteret peker ut én av titlene. Samme bilde gir derfor alltid samme tittel, også etter at telefonen har lagret det på nytt. Kameraet går nær nok til at sjefen og de under kommer klar av bildet. Bildet som deles, settes sammen av kartet slik det ser ut i øyeblikket, portrettet og tittelen: på telefon åpnes delingsarket, ellers lagres det som fil.
 - **Myke overganger.** Rotasjonen bremser og tar seg opp over omtrent ett sekund, og kameraet flyr til og fra en tittel med myk start og myk stopp.
 - **Hensyn.** Med «reduser bevegelse» slått på står skyen stille, og kameraet flytter seg uten flyturer. Bunnteksten får da lenken «Slå på bevegelse», som slår bevegelsen på i den nettleseren.
 - **Feilsøking.** `org.html?debug` skriver sidens tilstand i hjørnet: redusert bevegelse, pekertype, valgt tittel, rotasjon, bilder per sekund og skriptfeil.
