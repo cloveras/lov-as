@@ -253,6 +253,7 @@
   // ponytail: several with one title under one boss share a link, and it opens the first of them
   const slug = s => plain(s).replace(/ø/g, "o").replace(/æ/g, "ae").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const linkTo = n => slug(n.name) + (held.get(n.name) > 1 && n.boss ? "/" + slug(n.boss.name) : "");
+  const urlTo = n => location.origin + location.pathname + "#" + linkTo(n); // what is shared: made from the title itself, not read from the address bar
   function fromLink() {
     let a = "", b;
     try { [a, b] = decodeURIComponent(location.hash.slice(1)).split("/"); } catch (e) {} // a mangled link opens the whole chart
@@ -265,7 +266,7 @@
   const shared = (n, method) => tell("share", { method, content_type: "tittel", content_id: n.name, item_id: n.name }); // counted when it has happened, so not for a sheet that was closed
   document.getElementById("share").onclick = async () => {
     if (portrait) return sharePicture();
-    const url = location.href;
+    const url = urlTo(focus);
     if (coarse && navigator.share) { try { await navigator.share({ title: focus.name + " · Løv AS", url }); shared(focus, "delingsark"); } catch (e) {} return; } // a closed sheet is no error
     try { await navigator.clipboard.writeText(url); shared(focus, "lenke kopiert"); tip.lastChild.textContent = "Lenken er kopiert"; setTimeout(showTip, 1600); }
     catch (e) { prompt("Kopier lenken", url); } // no clipboard (old browser, or not https)
@@ -382,7 +383,7 @@
   async function sharePicture() {
     const n = portrait, shot = snapshot(n), name = "lov-as-" + slug(n.name) + ".jpg";
     const blob = await new Promise(done => shot.toBlob(done, "image/jpeg", 0.9)), made = new File([blob], name, { type: "image/jpeg" });
-    const pack = { files: [made], title: n.name + " · Løv AS", text: n.name + " · Løv AS\n" + location.href }; // the link to the title goes in the text: a url beside files is dropped by some apps
+    const pack = { files: [made], title: n.name + " · Løv AS", text: n.name + " · Løv AS\n" + urlTo(n) }; // the link to the title goes in the text: a url beside files is dropped by some apps
     if (coarse && navigator.canShare && navigator.canShare(pack)) { try { await navigator.share(pack); shared(n, "bilde delt"); } catch (e) {} return; } // a closed sheet is no error
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name }); // anything else: the picture is saved as a file
     a.click(); shared(n, "bilde lagret");
@@ -577,7 +578,7 @@
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05s  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-05t  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `autoRotate ${controls.autoRotate}  speed ${controls.autoRotateSpeed.toFixed(2)}  theta ${Math.atan2(cam.position.x, cam.position.z).toFixed(2)}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
