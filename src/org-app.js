@@ -63,7 +63,7 @@
   const centre = () => hover || focus;
   const linkLit = l => path.has(l) || (centre() && (l.source === centre() || l.target === centre()));
   const BALL = new THREE.SphereGeometry(1, 20, 14), HIT = new THREE.SphereGeometry(1, 8, 6);
-  const UNSEEN = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+  const UNSEEN = new THREE.MeshBasicMaterial({ visible: false }); // never drawn, still hit by the pointer: 1176 fewer things to draw in every frame
 
   let Graph;
   try {
@@ -84,8 +84,9 @@
     .linkColor(l => lit ? (linkLit(l) ? "#ffffff" : "#141414") : l.dotted ? "#424242" : "#8c8c8c")
     .linkOpacity(0.5)
     .linkWidth(l => path.has(l) ? 0.8 : 0)
-    .linkDirectionalParticleWidth(3).linkDirectionalParticleSpeed(16.7 / 1100).linkDirectionalParticleResolution(8)
-    .linkDirectionalParticleColor(() => "#ffffff")
+    // One ball stands model for every pulse. Left to itself the library makes a geometry and a material for each pulse and never frees them:
+    // some 70 a second, which the browser then clears out in lumps, and the turning stops for a moment each time.
+    .linkDirectionalParticleSpeed(16.7 / 1100).linkDirectionalParticleThreeObject(new THREE.Mesh(new THREE.SphereGeometry(1.5, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })))
     // A title is pointed at only when the mouse moved onto it. As the cloud turns, titles drift in under a mouse that lies still:
     // those are left alone, or the turning would brake every other second. And a title that is held stays held when another passes in front.
     .onNodeHover(n => {
@@ -126,6 +127,7 @@
   }
   const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(dustAt, 3)),
     new THREE.PointsMaterial({ color: 0x8a8a8a, size: 1.2 * Math.min(devicePixelRatio || 1, 2), sizeAttenuation: false, transparent: true, opacity: 0.28, depthWrite: false, fog: false }));
+  dust.raycast = () => {}; // the pointer is looked for among the balls only: not in the dust, and not along the lines (see the frame loop)
   scene.add(dust);
 
   // ---- Camera: turns slowly by itself, and keeps the whole cloud in view until the visitor takes over ----
@@ -512,10 +514,15 @@
   // ROOM: the framing below counts on the worst angle of a whole turn, so most of the time the cloud is well inside it. A wide window has the most to spare.
   const ROOM = ASPECT > 1 ? 1.25 : 1.06;
   const GAIN = 1.8, NOD = 0.1, PASSERS = 3, HALF_TURN = Array.from({ length: 13 }, (_, i) => [Math.cos(i * Math.PI / 12), Math.sin(i * Math.PI / 12)]);
-  let last = performance.now(), frames = 0, since = last, lean = 0, spin = 0, away = null, slide = 0; // away = where the camera looked before a held title moved that point
+  let last = performance.now(), frames = 0, since = last, lean = 0, spin = 0, away = null, slide = 0, stalls = 0, longest = 0; // away = where the camera looked before a held title moved that point
   requestAnimationFrame(function frame(now) {
+    if (now - last > 40 && frames > 300) { stalls++; longest = Math.max(longest, now - last); } // for ?debug: frames that took far too long, after the start
     const dt = Math.min(50, now - last); last = now;
-    if (++frames === 45) Graph.linkDirectionalParticleSpeed((now - since) / 45 / TRAVEL);
+    if (++frames === 45) {
+      Graph.linkDirectionalParticleSpeed((now - since) / 45 / TRAVEL);
+      // The library looks for the pointer among all 1452 lines twenty times a second. No line can be pointed at, so they step aside.
+      scene.traverse(o => { if (o.isLine) o.constructor.prototype.raycast = () => {}; });
+    }
     if (frames === (reduce ? 3 : 160) && linked && !focus) setFocus(linked, "delt lenke"); // a link to a title: the layout moves one step per frame and is all but at rest by then (measured: 4 units left to go, on average)
 
     // Brightness eases towards its target; a pulse that arrives leaves a flash.
@@ -646,10 +653,11 @@
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-06b  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-06c  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
-        + `spin ${spin.toFixed(2)}  up ${cam.up.toArray().map(c => c.toFixed(2)).join(" ")}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
+        + `spin ${spin.toFixed(2)}  up ${cam.up.toArray().map(c => c.toFixed(2)).join(" ")}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}\n`
+        + `stalls ${stalls}  longest ${longest.toFixed(0)} ms  geometries ${Graph.renderer().info.memory.geometries}` + err;
       seen = frames;
     }, 500);
   }
