@@ -113,8 +113,8 @@
 </script>
 <style>
   /* Animatable custom properties: the light source drifts, the sheen sweeps. */
-  @property --x { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
-  @property --y { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
+  @property --x { syntax: "<percentage>"; inherits: true; initial-value: 30%; }
+  @property --y { syntax: "<percentage>"; inherits: true; initial-value: 20%; }
   @property --s { syntax: "<percentage>"; inherits: false; initial-value: -20%; }
 
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -133,34 +133,28 @@
     overflow: hidden;
   }
 
-  /* A soft light that drifts across the dark, one round in 40 seconds. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 12px; /* the 12px of pure black left around this panel is the frame */
-    background:
-      radial-gradient(60vmax 45vmax at var(--x) var(--y), rgba(255, 255, 255, 0.1), transparent 70%),
-      radial-gradient(80vmax 60vmax at calc(100% - var(--x)) calc(100% - var(--y)), rgba(255, 255, 255, 0.035), transparent 70%);
-    animation: drift 40s ease-in-out infinite alternate;
-    transition: opacity 1.4s ease;
-  }
+  /* Two soft lights that drift across the dark, one round in 40 seconds. The script at the bottom draws them, once; here they are only moved. */
+  #light, #spot { position: fixed; inset: 12px; overflow: hidden; pointer-events: none; transition: opacity 1.4s ease; } /* the 12px of pure black left around this panel is the frame */
+  #light { animation: drift 40s ease-in-out infinite alternate; }
+  #light b { position: absolute; inset: 0; transform: translate(var(--x), var(--y)); will-change: transform; } /* as large as the panel, so the percentages are of the panel */
+  #light b + b { transform: translate(calc(100% - var(--x)), calc(100% - var(--y))); }
+  #light canvas, #spot canvas { position: absolute; left: 0; top: 0; width: 84vmax; height: 63vmax; margin: -31.5vmax 0 0 -42vmax; }
+  #light b + b canvas { width: 112vmax; height: 84vmax; margin: -42vmax 0 0 -56vmax; }
 
   /* While the mouse is on the page, or a finger on the screen, the drifting light fades out and one that trails the pointer fades in.
      The light is a layer of its own that is only moved, never redrawn, so the graphics chip carries it and it keeps up with a finger on a phone. */
-  #spot { position: fixed; inset: 12px; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
-  #spot i {
-    position: absolute; left: 0; top: 0;
-    width: 92vmax; height: 72vmax; margin: -36vmax 0 0 -46vmax;
-    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.13), transparent 70%); /* tighter and lighter than the drifting one, so it is seen to follow */
+  #spot { opacity: 0; }
+  #spot canvas {
+    width: 64vmax; height: 50vmax; margin: -25vmax 0 0 -32vmax; /* tighter and lighter than the drifting one, so it is seen to follow */
     transform: translate3d(calc(50vw - 12px), calc(50vh - 12px), 0);
     will-change: transform;
     transition: transform 0.7s cubic-bezier(.2, .8, .2, 1);
   }
   html.pointer #spot { opacity: 1; }
-  html.pointer body::before { opacity: 0; animation-play-state: paused; } /* the drift is out of sight: no need to redraw it every frame */
+  html.pointer #light { opacity: 0; animation-play-state: paused; } /* the drift is out of sight: no need to move it */
   /* A finger is on the screen for a moment only: the light comes at once and sits under the finger. */
-  html.finger #spot, html.finger body::before { transition-duration: 0.2s; }
-  html.finger #spot i { transition: none; }
+  html.finger #spot, html.finger #light { transition-duration: 0.2s; }
+  html.finger #spot canvas { transition: none; }
   @keyframes drift {
     25%  { --x: 70%; --y: 30%; }
     50%  { --x: 60%; --y: 75%; }
@@ -168,7 +162,7 @@
     100% { --x: 40%; --y: 25%; }
   }
 
-  /* Film grain: hides banding in the near-black gradient and gives the black a surface. */
+  /* Film grain: gives the black a surface. */
   body::after {
     content: "";
     position: fixed;
@@ -266,7 +260,8 @@
 <script src="stats.js"></script>
 </head>
 <body>
-<div id="spot" aria-hidden="true"><i></i></div>
+<div id="light" aria-hidden="true"><b><canvas data-peak="0.1"></canvas></b><b><canvas data-peak="0.035"></canvas></b></div>
+<div id="spot" aria-hidden="true"><canvas data-peak="0.13"></canvas></div>
 <main>
   <h1>LØV AS</h1>
   <p>Privat investeringsselskap</p>
@@ -275,11 +270,23 @@
   <span><a class="quiet" href="org.html">Org</a>.nr. 938&nbsp;636&nbsp;087</span><span>Kastellhagen&nbsp;2, 1176&nbsp;Oslo</span><span><a href="personvern.html">Personvern</a><span class="lang"><a href="en/" hreflang="en" lang="en" title="English">EN</a></span></span>
 </footer>
 <script>
+  // Each light is drawn once, with noise in it, and from then on only moved. A gradient this dark has some twenty grey levels to go through
+  // and shows them as rings; the noise blends each level into the next, and the light fades out along a curve with no edge to it.
+  for (const c of document.querySelectorAll("canvas[data-peak]")) {
+    const w = c.width = 960, h = c.height = 720, g = c.getContext("2d"), image = g.createImageData(w, h), px = image.data;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+      const fall = Math.cos(Math.min(1, Math.hypot((x + 0.5) / w * 2 - 1, (y + 0.5) / h * 2 - 1)) * Math.PI / 2);
+      px[i] = px[i + 1] = px[i + 2] = 255;
+      px[i + 3] = c.dataset.peak * 255 * fall * fall + Math.random() - 0.5; // rounded to a whole level on the way in: up or down by chance, right on average
+    }
+    g.putImageData(image, 0, 0);
+  }
+
   // The light follows the mouse while it is on the page, and a finger while it touches; the slow drift takes over when it leaves or lifts.
   (() => {
     try { if (localStorage.lovMotion === "1") document.documentElement.classList.add("moves"); } catch (e) {} // no storage (private mode), no wink
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const root = document.documentElement, frame = 12, spot = document.querySelector("#spot i");
+    const root = document.documentElement, frame = 12, spot = document.querySelector("#spot canvas");
     let lift;
     const leave = () => root.classList.remove("pointer", "finger");
     const follow = e => {
