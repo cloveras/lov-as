@@ -165,11 +165,11 @@
   }
   if (!reduce) {
     setInterval(() => { if (!lit) pulse(anyone(), 0.3); }, 140);
-    // Now and then one of the best connected titles pops: it swells and flashes, then settles. Only while nothing is hovered or chosen.
+    // Now and then one of the best connected titles pops: it swells and flashes, then settles. Not while a title is chosen.
     const hubs = [...nodes].sort((a, b) => b.deg - a.deg).slice(0, 60);
     setInterval(() => {
       const n = hubs[Math.floor(Math.random() * hubs.length)];
-      if (lit || document.hidden || n.pop) return;
+      if (focus || document.hidden || n.pop) return;
       n.pop = 1; popping.add(n); n.glow = Math.max(n.glow, 1);
     }, 450);
     setTimeout(() => { decree(root); setInterval(() => { if (!focus && !document.hidden) decree(root); }, 18000); }, 5000);
@@ -497,8 +497,10 @@
   resize();
 
   // ---- Every frame ----
+  // ROOM: the framing below counts on the worst angle of a whole turn, so most of the time the cloud is well inside it. A wide window has the most to spare.
+  const ROOM = ASPECT > 1 ? 1.25 : 1.06;
   const GAIN = 1.8, NOD = 0.1, PASSERS = 3, HALF_TURN = Array.from({ length: 13 }, (_, i) => [Math.cos(i * Math.PI / 12), Math.sin(i * Math.PI / 12)]);
-  let last = performance.now(), frames = 0, since = last, lean = 0, spin = 0;
+  let last = performance.now(), frames = 0, since = last, lean = 0, spin = 0, away = null, slide = 0; // away = where the camera looked before a held title moved that point
   requestAnimationFrame(function frame(now) {
     const dt = Math.min(50, now - last); last = now;
     if (++frames === 45) Graph.linkDirectionalParticleSpeed((now - since) / 45 / TRAVEL);
@@ -510,7 +512,9 @@
       n.b += (target - n.b) * (1 - Math.exp(-dt / 130));
       n.glow *= Math.exp(-dt / 420);
       // A pulse through a title outside the chosen ones is turned down with it, or the pulses light the background up again.
-      if (n.mat) n.mat.color.setScalar(n.b * GAIN + n.glow * (lit && !lit.has(n) ? 0.05 : 1.5));
+      // A pop behind a hovered title still shows, as a short flash of its own.
+      const dimmed = lit && !lit.has(n);
+      if (n.mat) n.mat.color.setScalar(n.b * GAIN + n.glow * (dimmed ? 0.05 : 1.5) + (dimmed && n.pop ? 0.3 * Math.sin(Math.PI * (1 - n.pop)) : 0));
     }
 
     // A pop lasts 700 ms: up fast to about 1.6 times the size, then slowly back.
@@ -539,13 +543,33 @@
     scene.fog.density = Math.min(0.003, 1.25 / cam.position.distanceTo(controls.target));
     const idle = !busy && now > flightEnds;
     // The turning speeds up and slows down gently, around the camera's up. 60 / speed = seconds per turn; negative: the near side moves to the left.
-    spin += ((!reduce && idle && !hover ? (focus ? -0.5 : -60 / 45) : 0) - spin) * (1 - Math.exp(-dt / 900));
+    // A title under the mouse is held still on the screen, so it can be read. With the whole cloud in view the rest keeps turning, slowly, around it;
+    // closer in, the turning stops.
+    const whole = cam.position.distanceTo(controls.target) > homeR * 0.7;
+    spin += ((!reduce && idle ? (hover ? (whole ? -0.4 : 0) : focus ? -0.5 : -60 / 55) : 0) - spin) * (1 - Math.exp(-dt / 900));
     up.copy(cam.up).normalize();
     if (!flight && Math.abs(spin) > 0.004) {
-      v.copy(cam.position).sub(controls.target).applyAxisAngle(up, -2 * Math.PI * spin / 60 * dt / 1000);
-      cam.position.copy(controls.target).add(v);
+      const turn = -2 * Math.PI * spin / 60 * dt / 1000;
+      if (hover && hover.x !== undefined) {
+        // Around the upright line through the held title: the camera and the point it looks at go round together, and the title stays put.
+        away ??= controls.target.clone();
+        w.set(hover.x, hover.y, hover.z);
+        controls.target.sub(w).applyAxisAngle(up, turn).add(w);
+        cam.position.sub(w).applyAxisAngle(up, turn).add(w);
+      } else {
+        v.copy(cam.position).sub(controls.target).applyAxisAngle(up, turn);
+        cam.position.copy(controls.target).add(v);
+      }
     }
-    if (idle && (autoFit || !reduce)) {
+    if (flight) away = null; // a flight has its own place to look at
+    else if (away && !hover) {
+      // Let go of: the view slides back to where it looked before the held title moved it.
+      w.copy(away).sub(controls.target);
+      slide = Math.min(1, slide + dt / 900); // sets off gently
+      if (w.length() < 0.5) away = null;
+      else { w.multiplyScalar((1 - Math.exp(-dt / 900)) * slide); controls.target.add(w); cam.position.add(w); }
+    } else slide = 0;
+    if (idle && !hover && (autoFit || !reduce)) {
       // A slow nod up and down on top of the turning, and breathing: the cloud comes a little closer and glows, then backs off and dims.
       // With reduced motion only the framing below runs.
       const breath = reduce ? 0 : Math.sin(now * 0.0013);
@@ -573,7 +597,7 @@
             for (const [c, t] of HALF_TURN) {
               const d = r - rho * c * cosE - y * sinE; // how far in front of the camera
               if (d <= 0) { fill = 2; break; } // a title behind the camera: back off
-              fill = Math.max(fill, rho * t / (d * tan * cam.aspect) / 0.92, Math.abs(y * cosE - rho * c * sinE) / (d * tan) / 0.86);
+              fill = Math.max(fill, rho * t / (d * tan * cam.aspect) / (0.92 * ROOM), Math.abs(y * cosE - rho * c * sinE) / (d * tan) / (0.86 * ROOM));
             }
           }
         }
@@ -587,7 +611,8 @@
 
     // With a picture, the chosen title is drawn a tenth of the height below the middle, so the line of bosses above it has room.
     // The view is shifted, not the camera, so the turning still goes around the title; the picture slides down with it.
-    const low = portrait ? Math.round(H * 0.1) : 0;
+    // On a wide window the whole cloud is seen from above and its near edge hangs low, so it is lifted a little to sit in the middle.
+    const low = portrait ? Math.round(H * 0.1) : !focus && ASPECT > 1 ? -Math.round(H * 0.07) : 0;
     if (sink !== low) {
       sink += (low - sink) * (1 - Math.exp(-dt / 250));
       if (Math.abs(low - sink) < 0.5) sink = low;
@@ -609,7 +634,7 @@
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-05x  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-06a  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `spin ${spin.toFixed(2)}  up ${cam.up.toArray().map(c => c.toFixed(2)).join(" ")}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;
@@ -620,6 +645,18 @@
   hint.textContent = coarse
     ? "Dra for å snu · Knip for å zoome · Trykk på en tittel"
     : "Dra for å snu · Rull for å zoome · Klikk på en tittel";
+
+  // Each light is drawn once, with noise in it, and from then on only moved. A gradient this dark has some ten grey levels to go through
+  // and shows them as rings; the noise blends each level into the next, and the light fades out along a curve with no edge to it.
+  for (const c of document.querySelectorAll("canvas[data-peak]")) {
+    const w = c.width = 960, h = c.height = 720, g = c.getContext("2d"), image = g.createImageData(w, h), px = image.data;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+      const fall = Math.cos(Math.min(1, Math.hypot((x + 0.5) / w * 2 - 1, (y + 0.5) / h * 2 - 1)) * Math.PI / 2);
+      px[i] = px[i + 1] = px[i + 2] = 255;
+      px[i + 3] = c.dataset.peak * 255 * fall * fall + Math.random() - 0.5; // rounded to a whole level on the way in: up or down by chance, right on average
+    }
+    g.putImageData(image, 0, 0);
+  }
 
   // The light in the panel follows the mouse while it is on the page (same as index.html).
   if (!reduce) {
