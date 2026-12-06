@@ -59,6 +59,7 @@
   // ---- Scene ----
   let W = innerWidth - 24, H = innerHeight - 24, sink = 0; // sink: how far below the middle the chosen title is drawn, in pixels
   let finger = coarse, hover = null, focus = null, lit = null, path = new Set(); // lit = the titles kept bright while one is hovered or chosen
+  let under = null, moved = -1e9; // under = the title the library finds under the pointer; moved = when the mouse last moved
   const centre = () => hover || focus;
   const linkLit = l => path.has(l) || (centre() && (l.source === centre() || l.target === centre()));
   const BALL = new THREE.SphereGeometry(1, 20, 14), HIT = new THREE.SphereGeometry(1, 8, 6);
@@ -85,12 +86,19 @@
     .linkWidth(l => path.has(l) ? 0.8 : 0)
     .linkDirectionalParticleWidth(3).linkDirectionalParticleSpeed(16.7 / 1100).linkDirectionalParticleResolution(8)
     .linkDirectionalParticleColor(() => "#ffffff")
-    .onNodeHover(n => { hover = finger ? null : n || null; relight(); })
+    // A title is pointed at only when the mouse moved onto it. As the cloud turns, titles drift in under a mouse that lies still:
+    // those are left alone, or the turning would brake every other second. And a title that is held stays held when another passes in front.
+    .onNodeHover(n => {
+      under = n || null;
+      if (finger || !under) hover = null; else if (performance.now() - moved < 300) hover = under; else return;
+      relight();
+    })
     .onNodeClick(n => setFocus(n === focus ? null : n))
     .onBackgroundClick(() => setFocus(null))
     .onNodeDrag(() => { touched(); })
     .onNodeDragEnd(n => { n.fx = n.fy = n.fz = undefined; rest(); })
-    .cooldownTime(reduce ? 0 : 25000).warmupTicks(reduce ? 300 : 0);
+    .cooldownTime(reduce ? 0 : 25000).warmupTicks(reduce ? 300 : 0)
+    .d3AlphaMin(0.001); // the layout is at rest after some 300 steps; working it for the full 25 seconds cost one frame in three on a 120 Hz screen
 
   // Forces. Gravity is weaker across than down on a wide window and the other way on a tall one,
   // so the cloud becomes a disc on a laptop and a column on a phone. It turns around the upright axis either way.
@@ -136,7 +144,11 @@
   // A finger leaves no pointer behind, but the library keeps the spot it last touched as hovered.
   // That title would stay lit and the turning would stay off for good, so a touch never counts as hovering.
   stage.addEventListener("pointerdown", e => { closeFind(); closePicture(); finger = e.pointerType === "touch"; if (finger && hover) { hover = null; relight(); } }, true);
-  stage.addEventListener("pointermove", e => { if (e.pointerType === "mouse") finger = false; }, true);
+  stage.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    finger = false; moved = performance.now();
+    if (hover !== under) { hover = under; relight(); } // the mouse moved while a title lay under it: now it is pointed at
+  }, true);
   controls.addEventListener("end", rest);
 
   // ---- Light: what is lit, pulses along the lines, a decree from the top ----
@@ -565,9 +577,9 @@
     else if (away && !hover) {
       // Let go of: the view slides back to where it looked before the held title moved it.
       w.copy(away).sub(controls.target);
-      slide = Math.min(1, slide + dt / 900); // sets off gently
+      slide = Math.min(1, slide + dt / 1500); // sets off gently, and takes its time: no faster than the turning itself
       if (w.length() < 0.5) away = null;
-      else { w.multiplyScalar((1 - Math.exp(-dt / 900)) * slide); controls.target.add(w); cam.position.add(w); }
+      else { w.multiplyScalar((1 - Math.exp(-dt / 2500)) * slide); controls.target.add(w); cam.position.add(w); }
     } else slide = 0;
     if (idle && !hover && (autoFit || !reduce)) {
       // A slow nod up and down on top of the turning, and breathing: the cloud comes a little closer and glows, then backs off and dims.
@@ -634,7 +646,7 @@
   if (dbg) {
     let seen = 0;
     setInterval(() => {
-      dbg.textContent = `build 2026-12-06a  fps ${(frames - seen) * 2}\n`
+      dbg.textContent = `build 2026-12-06b  fps ${(frames - seen) * 2}\n`
         + `os-reduce ${still}  reduce ${reduce}  coarse ${coarse}  finger ${finger}  hidden ${document.hidden}\n`
         + `busy ${busy}  autoFit ${autoFit}  hover ${hover && hover.name}  focus ${focus && focus.name}\n`
         + `spin ${spin.toFixed(2)}  up ${cam.up.toArray().map(c => c.toFixed(2)).join(" ")}  r ${cam.position.length().toFixed(0)}  pops ${popping.size}` + err;

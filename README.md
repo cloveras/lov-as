@@ -298,7 +298,7 @@ De stiplede linjene kommer fra tre kilder. 278 er definert, og 277 tegnes. En fo
 | Ingenting | Skyen snur seg mot venstre, én runde på 55 sekunder, og gløden puster. Lyspulser går mellom titlene, og de best forbundne kulene popper én og én |
 | Drar | Ruller skyen fritt i alle retninger, også over toppen og rundt igjen |
 | Ruller eller kniper | Zoomer |
-| Peker på en kule med musen | Viser tittelen, hvem den rapporterer til og antall forbindelser. Kulen blir stående stille under pekeren. Med hele skyen i bildet dreier resten sakte videre rundt den, og kulene i bakgrunnen popper fortsatt; nærmere inn stopper dreiingen |
+| Peker på en kule med musen | Viser tittelen, hvem den rapporterer til og antall forbindelser. Kulen blir stående stille under pekeren. Det gjelder bare når musen selv flyttes bort på kulen: en kule som driver inn under en mus som ligger i ro, teller ikke, så dreiingen går jevnt. Med hele skyen i bildet dreier resten sakte videre rundt den, og kulene i bakgrunnen popper fortsatt; nærmere inn stopper dreiingen |
 | Klikker eller trykker på en kule | Flyr inn, lyser opp tittelen, dem den er knyttet til og linjen opp til Eier, og sender en puls nedover til alle under |
 | Trykker Esc eller klikker på bakgrunnen | Flyr ut igjen |
 | Trykker dele-ikonet i boksen med den valgte tittelen | Deler en lenke til tittelen: på telefon åpnes delingsarket, ellers kopieres lenken |
